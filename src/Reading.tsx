@@ -82,12 +82,12 @@ export default function Reading({
     <figure className="sheet-table">
       <div tabIndex={0} role="region" aria-label={table.caption}>
         <table>
-          <caption>{countries(table.caption)}</caption>
+          <caption>{rich(table.caption)}</caption>
           <thead>
             <tr>
               {table.columns.map((c, j) => (
                 <th key={j} scope="col">
-                  {countries(c)}
+                  {rich(c)}
                 </th>
               ))}
             </tr>
@@ -108,12 +108,12 @@ export default function Reading({
                           <ArrowUpRight />
                         </button>
                       ) : (
-                        countries(cell)
+                        rich(String(cell))
                       )}
                     </td>
                   ) : (
                     <th key={j} scope="row">
-                      {countries(cell)}
+                      {rich(String(cell))}
                     </th>
                   ),
                 )}
@@ -122,7 +122,7 @@ export default function Reading({
           </tbody>
         </table>
       </div>
-      {!current.plot && <figcaption>{countries(table.foot)}</figcaption>}
+      {!current.plot && <figcaption>{rich(table.foot)}</figcaption>}
     </figure>
   )
   const check = current?.check
@@ -231,7 +231,7 @@ export default function Reading({
             {nextPrev}
             <div className="sheet-meta">{countries(current.label)}</div>
             <div key={current.page} onMouseUp={choose} onTouchEnd={choose}>
-              <h1>{countries(current.title)}</h1>
+              <h1>{rich(current.title)}</h1>
               {table && current.plot && (
                 <>
                   <ReadingChart plot={current.plot} table={table} />
@@ -287,7 +287,7 @@ export default function Reading({
               {check && (
                 <div className="sheet-note">
                   <b>校註　</b>
-                  {countries(check[0])}{' '}
+                  {rich(check[0])}{' '}
                   {check[2] && (
                     <a href={check[2]} target="_blank" rel="noopener noreferrer">
                       {countries(check[1])} ↗

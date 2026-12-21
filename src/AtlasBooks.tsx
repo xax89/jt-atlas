@@ -1,3 +1,6 @@
+import { GlossaryText, OpenGlossary } from './GlossaryText'
+import { bilingual } from './glossary'
+import { useContext } from 'react'
 import { Afterword } from './Afterword'
 import { countries } from './CountryText'
 import { useEffect, useRef, useState } from 'react'
@@ -142,7 +145,7 @@ export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; pers
             </div>
             <h2>{b.title}</h2>
             <p>
-              {b.author} · {b.edition}
+              <GlossaryText text={b.author} /> · <GlossaryText text={b.edition} />
             </p>
             <div>
               <small>
@@ -242,6 +245,12 @@ function NotDownloaded({ retry, nav }: { retry: () => void; nav: Navigate }) {
       </div>
     </div>
   )
+}
+function ReadingTerms({ terms }: { terms: string[] }) {
+  const open = useContext(OpenGlossary)
+  return <div className="row smallspace">{terms.map((term) => (
+    <button className="chip" key={term} onClick={() => open(term)}>{bilingual(term)}</button>
+  ))}</div>
 }
 type ReaderProps = {
   id: string
@@ -343,7 +352,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
         <article className="sheet-paper editorial volume-paper" key={id}>
           {turn}
           <div className="sheet-meta">{countries(e.chapter)}</div>
-          <h1>{countries(e.title)}</h1>
+          <h1><GlossaryText text={e.title} /></h1>
           <small>
             {countries(e.ref)}　·　{displayDate(e)}
           </small>
@@ -371,7 +380,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
             <summary>來源與版本</summary>
             <p>{countries(cite)}</p>
             <p>
-              {b.author} ·{' '}
+              <GlossaryText text={b.author} /> ·{' '}
               {b.code === 'd'
                 ? '書頁依印刷頁碼，PDF 頁次另列。'
                 : b.code === 'f'
@@ -389,12 +398,12 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
               ))}
               {data.view && (
                 <blockquote>
-                  <b>作者觀點</b>　{countries(data.view)}
+                  <b>作者觀點</b>　<GlossaryText text={data.view} />
                 </blockquote>
               )}
               {data.caution && (
                 <div className="sheet-note">
-                  <b>校註</b>　{countries(data.caution)}
+                  <b>校註</b>　<GlossaryText text={data.caution} />
                 </div>
               )}
             </>
@@ -404,6 +413,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
             <p role="status">正在讀取本章…</p>
           )}
           <Afterword id={id} />
+          <ReadingTerms terms={e.terms} />
           <Trails id={id} nav={nav} />
           {!!goodsFor(e).length && (
             <div className="row">
@@ -467,20 +477,20 @@ function CompareCell({ id, nav, text, only }: { id: string; nav: Navigate; text:
         <b>{shortName(id)}</b>
         <small>{e ? displayDate(e) : s ? period(s) : '書頁 ' + p?.page}</small>
       </div>
-      <h3>{countries(nameOf(id))}</h3>
-      <p>{countries(text)}</p>
+      <h3><GlossaryText text={nameOf(id)} /></h3>
+      <p><GlossaryText text={text} /></p>
       {!only && (
         <details>
           <summary>書中脈絡與觀點</summary>
-          <p>{countries(excerpt(id))}</p>
+          <p><GlossaryText text={excerpt(id)} /></p>
           {data?.view ? (
             <p>
-              <b>作者觀點</b>　{countries(data.view)}
+              <b>作者觀點</b>　<GlossaryText text={data.view} />
             </p>
           ) : (
-            <p>{countries(data?.detail || s?.detail || p?.body)}</p>
+            <p><GlossaryText text={data?.detail || s?.detail || p?.body} /></p>
           )}
-          {data?.caution && <p>校註　{countries(data.caution)}</p>}
+          {data?.caution && <p>校註　<GlossaryText text={data.caution} /></p>}
         </details>
       )}
       <Afterword id={id} />
@@ -580,10 +590,10 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
       <div className="eyebrow">
         {pair.relation}　／　{unique(pair.refs.map(shortName)).length} 本書
       </div>
-      <h1>{countries(pair.title)}</h1>
+      <h1><GlossaryText text={pair.title} /></h1>
       {!only && (
         <div className="shared-point">
-          <b>編者補充 · 跨書整理</b>　{countries(pair.common)}
+          <b>編者補充 · 跨書整理</b>　<GlossaryText text={pair.common} />
         </div>
       )}
       <div className="row between">
@@ -618,7 +628,7 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
         ))}
       </div>
       <div className="sheet-note">
-        <b>對讀時留意</b>　{countries(pair.limit)}
+        <b>對讀時留意</b>　<GlossaryText text={pair.limit} />
       </div>
       <div className="row smallspace">
         <button className="btn primary" onClick={() => nav.card(pair.key)}>

@@ -1,3 +1,4 @@
+import { originalOf } from './glossary'
 import { additional, entries, labelFor, shortName, displayDate, goodsName } from './shelf'
 import { crossCards } from './connections'
 import { recall, reasoning, comparisons } from './cardPrompts'
@@ -53,6 +54,7 @@ export const searchStory = (s: Story, q: string) =>
       s.n,
       topics[s.n - 1],
       s.terms.join(' '),
+      s.terms.map(originalOf).join(' '),
       s.time.flat().join(' '),
       keys(s.places)
         .map((n) => n + ' ' + (locations[n]?.[3] || ''))

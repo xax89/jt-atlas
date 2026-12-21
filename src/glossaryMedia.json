@@ -1,0 +1,1410 @@
+{
+  "ABB": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:ABB_logo.svg",
+    "artist": "The original uploader was Vargklo at English Wikipedia .",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q52825-474b4ad386.webp"
+  },
+  "BP": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Bp_textlogo.svg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q152057-152b37bab3.webp"
+  },
+  "ICCO": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:ICCO.svg",
+    "artist": "Furfur",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q1667326-4763cacfe8.webp"
+  },
+  "ICE": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_IntercontinentalExchange.svg",
+    "artist": "— Quicksilver T @",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q841458-d0ba9c3d2b.webp"
+  },
+  "IEA": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:International_Energy_Agency_(IEA)_logo.svg",
+    "artist": "International Energy Agency",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q826700-4c82618d6b.webp"
+  },
+  "KKBOX": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:KKBOX_logo.svg",
+    "artist": "kkbox",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q10851252-4bd054d941.webp"
+  },
+  "KakaoBank": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:KakaoBank_logo.svg",
+    "artist": "Kakao Corp.",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q33570421-43d2fcc760.webp"
+  },
+  "LBMA": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:London_Bullion_Market_logo.svg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q55648272-a60cd234fd.webp"
+  },
+  "NYMEX": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:New_York_Mercantile_Exchange_logo.svg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q120233-328c62cfb1.webp"
+  },
+  "OECD": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:OECD_logo.svg",
+    "artist": "cflm ( talk )",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q41550-60fff09a22.webp"
+  },
+  "SIPRI": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:LogoName_RGB_SIPRI.jpg",
+    "artist": "ClaireFanch",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q1140407-6ba9fc48ca.webp"
+  },
+  "SpaceX": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:SpaceX_logo_black.svg",
+    "artist": "SpaceX",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q193701-062ba10498.webp"
+  },
+  "Spotify": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:2024_Spotify_Logo.svg",
+    "artist": "Spotify AB, Dinamo Typefaces",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q689141-3c63542bf2.webp"
+  },
+  "USGS": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:USGS_logo_green.svg",
+    "artist": "U.S. Government",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q193755-bc47ea5897.webp"
+  },
+  "Uber": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Uber_logo_2018.svg",
+    "artist": "Wolff Olins, in collaboration with Uber's Brand Team [ 1 ]",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q780442-63bf2ccd9e.webp"
+  },
+  "WGC": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:World_Gold_Council_logo.svg",
+    "artist": "World Gold Council",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q1391345-3323f3ed5a.webp"
+  },
+  "世界衛生組織": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:World_Health_Organization_emblem_(cropped).svg",
+    "artist": "Font: Adrian Frutiger Logotype: The World Health Organization",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q7817-0ac9bf1f56.webp"
+  },
+  "世界貿易組織": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:World_Trade_Organization_(logo_and_wordmark).svg",
+    "artist": "World Trade Organization",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q7825-870a89c302.webp"
+  },
+  "亞桑傑": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Julian_Assange_at_2025_Cannes_The_Six_Billion_Dollar_Man_Photocall_(cropped).jpg",
+    "artist": "Kacy Bao / WikiPortraits",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q360-47dc4d1bcb.webp"
+  },
+  "亞洲基礎設施投資銀行": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:AIIB_logo.svg",
+    "artist": "Asian Infrastructure Investment Bank",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q18109843-ca37da9b30.webp"
+  },
+  "亞當斯密": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:AdamSmith.jpg",
+    "artist": "Etching created by Cadell and Davies (1811), John Horsburgh (1828) or R.C. Bell (1872).",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q9381-29be1580cb.webp"
+  },
+  "亞馬遜公司": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Amazon_2024.svg",
+    "artist": "Amazon.com, Inc., Koto, and NaN (typeface creator)",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q3884-a6dff51139.webp"
+  },
+  "伯格斯坦": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:C-fred-bergsten.jpg",
+    "artist": "Jtrippwiki",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "glossary-Q5006458-8dc5e02e79.webp"
+  },
+  "佐科威": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Joko_Widodo_2019_official_portrait.jpg",
+    "artist": "Ministry of State Secretariat of the Republic of Indonesia (Kementerian Sekretariat Negara Republik Indonesia)",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q3318231-43dcacc642.webp"
+  },
+  "佛里曼": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Thomas_Friedman_2005_(5).jpg",
+    "artist": "Charles Haynes",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "glossary-Q310950-85cf9be281.webp"
+  },
+  "全球基金": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:The_global_fund.svg",
+    "artist": "The Global Fund",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q1414657-c8d8cde30f.webp"
+  },
+  "凱因斯": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Keynes_1933.jpg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q9317-35d37eea67.webp"
+  },
+  "加加林": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Yuri_Gagarin_portrait.png",
+    "artist": "Mos.ru",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q7327-515eaccdb0.webp"
+  },
+  "加夫里洛夫": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B5%D1%80%D0%B3%D0%B5%D0%B9_%D0%93%D0%B0%D0%B2%D1%80%D0%B8%D0%BB%D0%BE%D0%B2_(duma.gov.ru).jpg",
+    "artist": "Duma.gov.ru",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q4131198-3ca5f0b108.webp"
+  },
+  "北約": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:NATO_OTAN_landscape_logo.svg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q7184-812d25ca37.webp"
+  },
+  "卡達菲": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Muammar_al-Gaddafi_in_2010_(cropped).jpg",
+    "artist": "© European Union, 2026",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q19878-71904011f4.webp"
+  },
+  "卡麥隆": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:David_Cameron_Official_Portrait_2023_(cropped).jpg",
+    "artist": "Lauren Hurley / No 10 Downing Street",
+    "license": "OGL 3",
+    "licenseUrl": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3",
+    "file": "glossary-Q192-d4940a9a59.webp"
+  },
+  "印度儲備銀行": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Reserve_Bank_of_India_logo.svg",
+    "artist": "Government of the United Kingdom , Government of India & Swapnil1101",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q944085-efd268363d.webp"
+  },
+  "台積電": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:TSMC_wordmark.svg",
+    "artist": "Taiwan Semiconductor Manufacturing Company Limited",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q713418-b4c5076a93.webp"
+  },
+  "史諾登": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Libreplanet_2016_-_Edward_Snowden_Keynote.png",
+    "artist": "Free Software Foundation",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q13424289-3bd87a4dbf.webp"
+  },
+  "史達林": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:StalinCropped1943.jpg",
+    "artist": "Franklin D. Roosevelt Library Public Domain Photographs",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q855-415bb5c398.webp"
+  },
+  "哈德遜研究所": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Hudson_Institute_logo.svg",
+    "artist": "Hudson Institute",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q2915369-e9cc92cedb.webp"
+  },
+  "哈拉瑞": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:MKr364751_Yuval_Noah_Harari_(Frankfurter_Buchmesse_2024).jpg",
+    "artist": "Martin Kraft",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q2484404-e897a41a52.webp"
+  },
+  "哈紹吉": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Jamal_Khashoggi_in_March_2018_(cropped).jpg",
+    "artist": "April Brady / POMED",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q1262052-00f0106509.webp"
+  },
+  "哈迪": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Abdrabbuh_Mansur_Hadi.jpg",
+    "artist": "U.S Defense Department",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q57480-daf40ba6a3.webp"
+  },
+  "國際清算銀行": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_Bank_f%C3%BCr_Internationalen_Zahlungsausgleich.svg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q309195-c57af1c32d.webp"
+  },
+  "國際貨幣基金": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:IMF-Seal_ENG_RGB.svg",
+    "artist": "US Dept of Treasury. Note that while the IMF is independent, at its creation in 1945 it asked the US DoT to create the logo. Since the creation was done by Federal employees in the course of their duties, it is PD.",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q7804-9057fae095.webp"
+  },
+  "塞西": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:AbdelFattah_Elsisi_(cropped).jpg",
+    "artist": "Ministry of Communications and Information Technology in Egypt",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q307871-979db9c8b8.webp"
+  },
+  "太空總署": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:NASA_logo.svg",
+    "artist": "National Aeronautics and Space Administration",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q23548-c2f3421e35.webp"
+  },
+  "孟晚舟": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:%E5%AD%9F%E6%99%9A%E8%88%9F_Meng_Wanzhou_2022.jpg",
+    "artist": "中国新闻网",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "file": "glossary-Q59485866-1a8fa1c1b2.webp"
+  },
+  "安倍晉三": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Shinz%C5%8D_Abe_20120501.jpg",
+    "artist": "Prime Minister of Japan Official",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q132345-1fd970b616.webp"
+  },
+  "安川電機": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Yaskawa_logo.svg",
+    "artist": "Störm",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q2620239-8a6b697159.webp"
+  },
+  "尤努斯": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Muhammad_Yunus_(cropped).jpg",
+    "artist": "University of Salford Press Office",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q43969-ba825fe1f6.webp"
+  },
+  "尼克森": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Richard_Nixon_presidential_portrait.jpg",
+    "artist": "Department of Defense. Department of the Army. Office of the Deputy Chief of Staff for Operations. U.S. Army Audiovisual Center. (ca. 1974 - 05/15/1984)",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q9588-6eaae4347b.webp"
+  },
+  "川崎重工": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Kawasaki_Heavy_Industries_Logo.svg",
+    "artist": "Kawasaki Heavy Industries, Ltd.",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q748148-0075a5eb7d.webp"
+  },
+  "川普": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025)_(3x4).jpg",
+    "artist": "Daniel Torok",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q22686-cc7dfc9aef.webp"
+  },
+  "巴克萊銀行": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Barclays_wordmark.svg",
+    "artist": "Barclays",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q245343-6d56f53d15.webp"
+  },
+  "巴席爾": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Omar_al-Bashir,_12th_AU_Summit,_090202-N-0506A-137_cropped.jpg",
+    "artist": "U.S. Navy photo by Mass Communication Specialist 2nd Class Jesse B. Awalt",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q57265-00486f3bd7.webp"
+  },
+  "巴格達迪": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Mugshot_of_Abu_Bakr_al-Baghdadi,_2004.jpg",
+    "artist": "U.S Army",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q2821724-a438fd2d7b.webp"
+  },
+  "布朗": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Gordon_Brown_(2008).jpg",
+    "artist": "Unknown photographer",
+    "license": "OGL 3",
+    "licenseUrl": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3",
+    "file": "glossary-Q10648-a4b24422f3.webp"
+  },
+  "布蘭森": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:5.3.10RichardBransonByDavidShankbone.jpg",
+    "artist": "User:David Shankbone",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "file": "glossary-Q194419-a572351d13.webp"
+  },
+  "彭斯": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Mike_Pence_official_Vice_Presidential_portrait.jpg",
+    "artist": "D. Myles Cullen",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q24313-4591424b21.webp"
+  },
+  "微軟": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Microsoft_logo_(2012).svg",
+    "artist": "Microsoft Corporation — Jason Wells",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q2283-efcb02f68d.webp"
+  },
+  "德仁": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Emperor_Naruhito_20250611_(54582524056,_cropped).jpg",
+    "artist": "Presidencia de Guatemala",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q217096-451497cef8.webp"
+  },
+  "戈巴契夫": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:GorbachevMS.jpg",
+    "artist": "Leo Medvedev/Лев Леонидович Медведев",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q30487-f9c323fb10.webp"
+  },
+  "戴克拉克": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Frederik_Willem_de_Klerk,_1990.jpg",
+    "artist": "Library Am Guisanplatz ( de ) , Collection Rutishauser",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q151813-416618619c.webp"
+  },
+  "戴高樂": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:De_Gaulle-OWI_(cropped)_(c)(2).jpg",
+    "artist": "Office of War Information, Overseas Picture Division. [1] The image prefix (LC-USW3) at the Library of Congress image page matches that of pictures from the OWI collection (see prefix list here .",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q2042-fb8bf426a6.webp"
+  },
+  "摩根大通": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_of_JPMorganChase_2024.svg",
+    "artist": "JPMorgan Chase & Co.",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q192314-9f6e8d8761.webp"
+  },
+  "文在寅": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:President_Moon_Jae_In.jpg",
+    "artist": "Government of the Republic of Korea",
+    "license": "KOGL Type 1",
+    "licenseUrl": "http://www.kogl.or.kr/info/licenseType1.do",
+    "file": "glossary-Q21001-56f99bca30.webp"
+  },
+  "日本央行": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:%E6%97%A5%E6%9C%AC%E9%8A%80%E8%A1%8C%E3%83%AD%E3%82%B4.svg",
+    "artist": "日本銀行",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q333101-e54e15d3d6.webp"
+  },
+  "日本發那科": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Fanuc_logo.svg",
+    "artist": "FANUC Robotics",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q212116-048c2b3e29.webp"
+  },
+  "普丁": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Putin_V_2026_08_10.png",
+    "artist": "Kremlin.ru",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q7747-3da87246ec.webp"
+  },
+  "朴槿惠": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Park_Geun-hye_presidential_portrait.png",
+    "artist": "대한민국 국가기록원",
+    "license": "KOGL Type 1",
+    "licenseUrl": "http://www.kogl.or.kr/info/licenseType1.do",
+    "file": "glossary-Q138048-323ada1d40.webp"
+  },
+  "朴正熙": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Park_Chung_Hee_(%EB%B0%95%EC%A0%95%ED%9D%AC)_Presidential_Portrait.jpg",
+    "artist": "Korea.net / Korean Culture and Information Service (Photographer name)",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "glossary-Q14356-178690c86e.webp"
+  },
+  "李世乭": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Lee_Se-Dol_-_2016_(cropped).jpg",
+    "artist": "LG Electronics",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q486559-844edf50d0.webp"
+  },
+  "李明博": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Lee_Myung-bak_presidential_portrait.jpg",
+    "artist": "대한민국 국가기록원",
+    "license": "KOGL Type 1",
+    "licenseUrl": "http://www.kogl.or.kr/info/licenseType1.do",
+    "file": "glossary-Q14342-707478febd.webp"
+  },
+  "李登輝": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Lee_Teng-hui_official_portrait.png",
+    "artist": "李登輝基金會（Lee Teng-hui Foundation）",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q315528-c688d5f092.webp"
+  },
+  "杜特蒂": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:President_Rodrigo_Duterte_portrait_(half-body_crop).jpg",
+    "artist": "Government of the Philippines",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q457786-9f5653308f.webp"
+  },
+  "杜達耶夫": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Dzhokhar_Dudayev_(black_background).jpg",
+    "artist": "Dmitry Borko",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q179846-71a7974b7c.webp"
+  },
+  "柏南克": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Ben_Bernanke_official_portrait.jpg",
+    "artist": "United States Federal Reserve",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q201795-bc911253ee.webp"
+  },
+  "查維茲": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Hugo_Ch%C3%A1vez_in_Bras%C3%ADlia_2011_(3x4_cropped)_(2).jpg",
+    "artist": "Roberto Stuckert Filho",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "glossary-Q8440-b4d0c1bb8f.webp"
+  },
+  "柯文哲": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:%E6%9F%AF%E6%96%87%E5%93%B2_IMG_9322-1_(14300234412)_(cropped_2).jpg",
+    "artist": "KP",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q18113714-1db7e9a6ca.webp"
+  },
+  "柯林頓": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Bill_Clinton.jpg",
+    "artist": "Bob McNeely, The White House [ 1 ]",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q1124-f25d7211cd.webp"
+  },
+  "柴契爾": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Margaret_Thatcher_(1983).jpg",
+    "artist": "Rob Bogaerts",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "file": "glossary-Q7416-f7c8dd67cf.webp"
+  },
+  "桑柏格": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Greta_Thunberg_in_May_2026_(cropped_3x4).jpg",
+    "artist": "Kushal Das",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q56434717-5b8f4464fb.webp"
+  },
+  "梅伊": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Official_portrait_of_Baroness_May_of_Maidenhead_crop_2.jpg",
+    "artist": "Roger Harris",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "file": "glossary-Q264766-6c21dcc8ef.webp"
+  },
+  "梅克爾": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Angela_Merkel._Tallinn_Digital_Summit.jpg",
+    "artist": "EU2017EE Estonian Presidency",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q567-e0ccf0656f.webp"
+  },
+  "梭羅": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Benjamin_D._Maxham_-_Henry_David_Thoreau_-_Restored_-_greyscale_-_straightened.jpg",
+    "artist": "B. D. Maxham",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q131149-444000f76b.webp"
+  },
+  "樂施會": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_Oxfam_01.svg",
+    "artist": "Oxfam",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q267941-ec79f44d6f.webp"
+  },
+  "橋水": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Bridgewater_Associates.png",
+    "artist": "Bridgewater Associates",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q652431-91058a23af.webp"
+  },
+  "歐亞經濟聯盟": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Emblem_of_the_Eurasian_Economic_Union.svg",
+    "artist": "Eurasian Commission vector version by Thommy",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q4173083-22a6e5a88f.webp"
+  },
+  "歐巴馬": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg",
+    "artist": "Official White House Photo by Pete Souza",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q76-a66adc5606.webp"
+  },
+  "歐洲央行": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_European_Central_Bank.svg",
+    "artist": "European Central Bank",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q8901-b6ad86da0f.webp"
+  },
+  "歐洲穩定機制": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:ESM_Logo.svg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q1130098-c963039a56.webp"
+  },
+  "歐洲議會": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:European_Parliament_logo.svg",
+    "artist": "European Union",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q8889-323fbb47e5.webp"
+  },
+  "歐盟": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg",
+    "artist": "User:Verdy p , User:-xfi- , User:Paddu , User:Nightstallion , User:Funakoshi , User:Jeltz , User:Dbenbenn , User:Zscout370",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q458-525ff51488.webp"
+  },
+  "歐盟執委會": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:European_Commission.svg",
+    "artist": "European Commission",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q8880-47f4acc50e.webp"
+  },
+  "毛澤東": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Mao_Tse_Tung.jpg",
+    "artist": "Chen Zhengqing (1917–1966)",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q5816-17c05a7c4c.webp"
+  },
+  "洛桑森格": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Lobsang_Sangay,_Tibetan_Prime_Minister_(cropped).jpg",
+    "artist": "*christopher*",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q41443-52c073611d.webp"
+  },
+  "海莉": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Nikki_Haley_official_photo.jpg",
+    "artist": "United States Department of State",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q11668-f7cd1eef1d.webp"
+  },
+  "澤倫斯基": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:New_Year%27s_Eve_from_President_of_Ukraine_Volodymyr_Zelensky_(31-12-2025)_(cropped).jpg",
+    "artist": "President.gov.ua",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q3874799-61e03a1f98.webp"
+  },
+  "熱比婭": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Rebiya_Kadeer_(2).jpg",
+    "artist": "Panel_-_Guaranteeing_the_Rights_of_Minority_Women.jpg : United States Mission Geneva derivative work: FishInWater ( talk )",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q298133-3b85bdb49d.webp"
+  },
+  "狄托": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Josip_Broz_Tito_uniform_portrait.jpg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q9161-9a1cd40fe6.webp"
+  },
+  "玻利瓦爾": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Sim%C3%B3n_Bol%C3%ADvar_by_Acevedo_Bernal,_1922.jpg",
+    "artist": "Ricardo Acevedo Bernal",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q8605-1dd457bc1b.webp"
+  },
+  "瓜伊多": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Juan_Guaid%C3%B3_2019_portrait.jpg",
+    "artist": "Leo Alvarez",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q58833335-3e41289f8b.webp"
+  },
+  "甘地": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Mahatma-Gandhi,_studio,_1931.jpg",
+    "artist": "Elliott & Fry",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q1001-3e954633f2.webp"
+  },
+  "石油輸出國組織": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:OPEC_Logo.svg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q7795-08cece46e1.webp"
+  },
+  "穆巴拉克": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Hosni_Mubarak_-_Official_Photo.JPG",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q34105-9ed2f60dd6.webp"
+  },
+  "穆希": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Mohamed_Morsi-05-2013.jpg",
+    "artist": "Wilson Dias/ABr",
+    "license": "CC BY 3.0 br",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+    "file": "glossary-Q4631-540b9d5b44.webp"
+  },
+  "納坦雅胡": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Benjamin_Netanyahu,_February_2023.jpg",
+    "artist": "Avi Ohayon / Government Press Office of Israel",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "glossary-Q43723-c5fc48b333.webp"
+  },
+  "納札爾巴耶夫": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Nursultan_Nazarbayev_(2020-03-10)_(cropped).jpg",
+    "artist": "Kremlin.ru",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q57394-8a0a926e1e.webp"
+  },
+  "紐約梅隆銀行": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:BNY_Mellon.svg",
+    "artist": "BNY Mellon",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q589288-d8fec9c659.webp"
+  },
+  "維基解密": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Wikileaks_logo.svg",
+    "artist": "Original: Wikileaks , Nowikileaks Vector: Cirt",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "glossary-Q359-a53a6b842b.webp"
+  },
+  "羅斯福": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:FDR_1944_Color_Portrait.jpg",
+    "artist": "Leon Perskie",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q8007-ebcd7b1d8b.webp"
+  },
+  "羅賽芙": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:04-06-2024_Reuni%C3%A3o_com_a_Presidente_do_Novo_Banco_de_Desenvolvimento_Dilma_Rousseff_(53769684843)_(cropped).jpg",
+    "artist": "Vice-Presidência da República",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q40722-fd4c3ebc88.webp"
+  },
+  "羅默": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Paul_Romer,_2005_(cropped).jpg",
+    "artist": "The original uploader was Doerrb at English Wikipedia .",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "glossary-Q509262-c53497b311.webp"
+  },
+  "習近平": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Xi_Jinping_on_August_18,_2026_(cropped).jpg",
+    "artist": "Presidencia de la República del Ecuador",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q15031-306422bbe9.webp"
+  },
+  "老阿薩德": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Hafez_al-Assad_official_portrait.jpg",
+    "artist": "Government of Syria",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q118725-c6c1567868.webp"
+  },
+  "聯合國": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Emblem_of_the_United_Nations.svg",
+    "artist": "Joowwww",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q1065-5dff0afdb9.webp"
+  },
+  "聯準會": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Seal_of_the_United_States_Federal_Reserve_System.svg",
+    "artist": "U.S. Government",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q53536-1ac3c02c39.webp"
+  },
+  "胡佛": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:President_Hoover_portrait.jpg",
+    "artist": "Underwood & Underwood",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q35236-616b4460f0.webp"
+  },
+  "臉書": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:2023_Facebook_icon.svg",
+    "artist": "Facebook",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q355-1014d420fb.webp"
+  },
+  "艾爾多安": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:10.11.2026_-_Reuni%C3%A3o_Bilateral_com_o_Presidente_da_Turquia_-_55645239849_(Recep_Tayyip_Erdo%C4%9Fan).jpg",
+    "artist": "Lula Oficial",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q39259-c05dca6d1f.webp"
+  },
+  "艾西莫夫": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Isaac.Asimov01.jpg",
+    "artist": "Phillip Leonian [ 1 ] from New York World-Telegram & Sun. [ 2 ]",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q34981-6b06edbd83.webp"
+  },
+  "英國下議院": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:House_of_Commons_of_the_United_Kingdom_2018.svg",
+    "artist": "Charles Barry",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q11005-80d83e7d5d.webp"
+  },
+  "英國東印度公司": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_British_East_India_Company_(1801).svg",
+    "artist": "No machine-readable author provided. Yaddah assumed (based on copyright claims).",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q83164-48038867d6.webp"
+  },
+  "荷蘭東印度公司": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:VOC.svg",
+    "artist": "Unknown author Unknown author (vector graphics by Greatswrd )",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q159766-e06dbdb237.webp"
+  },
+  "莫拉萊斯": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Evo_Morales_Ayma_(cropped).jpg",
+    "artist": "EneasMx",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q42410-eb69e40892.webp"
+  },
+  "莫沙德": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Dr_Mohammad_Mosaddeq.jpg",
+    "artist": "International News Photos",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q123037-4927047c3d.webp"
+  },
+  "莫里森": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Scott_Morrison_portrait.jpg",
+    "artist": "Department of Prime Minister and Cabinet",
+    "license": "CC BY 3.0 au",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/au/deed.en",
+    "file": "glossary-Q7436908-64896afa7d.webp"
+  },
+  "華為": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Huawei_wordmark_2019.svg",
+    "artist": "Huawei",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q160120-e9369f5636.webp"
+  },
+  "華盛頓郵報": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Logo_of_The_Washington_Post_Newspaper.svg",
+    "artist": "The Washington Post",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q166032-eb55addb71.webp"
+  },
+  "華碩": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Asus_31_Years.svg",
+    "artist": "Asus, extracted by 17jiangz1",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q152864-8e8d49f36c.webp"
+  },
+  "萊恩": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Paul_Ryan_official_photo.jpg",
+    "artist": "US House Office of Photography",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q203966-11ecca464b.webp"
+  },
+  "葉爾欽": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%BE%D1%80%D0%B8%D1%81_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B5%D0%B2%D0%B8%D1%87_%D0%95%D0%BB%D1%8C%D1%86%D0%B8%D0%BD-1_(cropped)_(cropped).jpg",
+    "artist": "Kremlin.ru",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q34453-9278f20d8c.webp"
+  },
+  "葛林斯潘": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Alan_Greenspan_color_photo_portrait.jpg",
+    "artist": "While provided by the Bureau of Engraving and Printing, it is a Federal Reserve image.",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q193635-4edc48aa82.webp"
+  },
+  "葛蘭": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Fetullahgulen.png",
+    "artist": "VOA",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q488200-0d45b51508.webp"
+  },
+  "蔡英文": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:%E8%94%A1%E8%8B%B1%E6%96%87%E5%AE%98%E6%96%B9%E5%85%83%E9%A6%96%E8%82%96%E5%83%8F%E7%85%A7.png",
+    "artist": "Office of the President of the Republic of China",
+    "license": "Attribution",
+    "licenseUrl": "",
+    "file": "glossary-Q233984-fabe406fea.webp"
+  },
+  "蔣介石": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:%E8%94%A3%E4%B8%AD%E6%AD%A3%E7%B8%BD%E7%B5%B1%E7%8E%89%E7%85%A7.png",
+    "artist": "Office of the President of the Republic of China",
+    "license": "Attribution",
+    "licenseUrl": "",
+    "file": "glossary-Q16574-6293c3dc61.webp"
+  },
+  "薩利赫": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Ali_Abdullah_Saleh_-_Putin_meeting_2010-06-30_(cropped).jpg",
+    "artist": "Premier.gov.ru",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q483672-b2f1671ba5.webp"
+  },
+  "薩達姆": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Saddam_Hussein_at_trial,_July_2004.JPEG",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q1316-9b1133146f.webp"
+  },
+  "蘇瑟蘭": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Ivan_Sutherland_at_CHM.jpg",
+    "artist": "Dick Lyon",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "glossary-Q62866-709b9d7269.webp"
+  },
+  "蘇貞昌": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Su-DPP-Cropped.png",
+    "artist": "Voice of America",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q551904-336583653d.webp"
+  },
+  "蘋果公司": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Apple_logo_black.svg",
+    "artist": "Original: Rob Janoff",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q312-395ab08830.webp"
+  },
+  "諾德豪斯": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:William_Nordhaus_EM1B6043_(46234132921).jpg",
+    "artist": "Bengt Nyman",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q562481-879d2e15b1.webp"
+  },
+  "豐田汽車": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Toyota.svg",
+    "artist": "Toyota Motor Corporation",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q53268-7ee57471b9.webp"
+  },
+  "貝佐斯": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeff_Bezos_at_Amazon_Spheres_Grand_Opening_in_Seattle_-_2018_(39074799225)_(cropped).jpg",
+    "artist": "Seattle City Council from Seattle",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q312556-e1a069819f.webp"
+  },
+  "貝爾斯登": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Bear_Stearns_Logo.svg",
+    "artist": "Bear Stearns",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q813018-30d9a91f9c.webp"
+  },
+  "賴清德": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%B8%BD%E7%B5%B1_1.jpg",
+    "artist": "Office of the President of the Republic of China",
+    "license": "Attribution",
+    "licenseUrl": "",
+    "file": "glossary-Q3847080-a67c4f4024.webp"
+  },
+  "趙紫陽": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Bezoek_Chinese_premier_Zhao_Ziyang_,_met_premier_Lubbers_tijdens_regeringsdiner,_Bestanddeelnr_933-3563_(cropped).jpg",
+    "artist": "Rob Bogaerts / Anefo",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "file": "glossary-Q99829-318ffcee0c.webp"
+  },
+  "通用汽車": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:General_motors_logo_with_wordmark.svg",
+    "artist": "General Motors",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q81965-30643b68d3.webp"
+  },
+  "達利歐": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Web_Summit_2018_-_Forum_-_Day_2,_November_7_HM1_7481_(44858045925).jpg",
+    "artist": "Web Summit",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q7297378-5135711355.webp"
+  },
+  "達賴喇嘛": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Dalai_Lama_in_2012.jpg",
+    "artist": "Christopher Michel",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q17293-b78376d0e3.webp"
+  },
+  "鄉村銀行": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Grameen_Bank_Seal.svg",
+    "artist": "Grameen Bank",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q188567-e8275f72e8.webp"
+  },
+  "鄧小平": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Deng_Xiaoping_at_the_arrival_ceremony_for_the_Vice_Premier_of_China_(cropped).jpg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q16977-376b48ccf9.webp"
+  },
+  "金大中": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Kim_Dae-jung_presidential_portrait.jpg",
+    "artist": "대한민국 국가기록원",
+    "license": "KOGL Type 1",
+    "licenseUrl": "http://www.kogl.or.kr/info/licenseType1.do",
+    "file": "glossary-Q45785-6d46c2cd1d.webp"
+  },
+  "金日成": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Alt_Kim_Il_Sung_portrait.jpeg",
+    "artist": "Mark Fahey",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q41117-42a8fd1d50.webp"
+  },
+  "金正恩": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Kim_Jong-un_and_Vladimir_Putin_(2023-09-13)_12_(cropped).jpg",
+    "artist": "Mil.ru",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q56226-3e5aee71ba.webp"
+  },
+  "金正日": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Kim_Jong-il_on_August_24,_2011.jpg",
+    "artist": "Kremlin.ru",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q10665-0034f640af.webp"
+  },
+  "開放政府夥伴關係": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:OGP_logo_-_print_layers.png",
+    "artist": "Open Government Partnership",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "glossary-Q1331152-22109b43c4.webp"
+  },
+  "阿多諾": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Theodor_W._Adorno.jpg",
+    "artist": "Jeremy J. Shapiro",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "glossary-Q152388-7d9ba9ac3a.webp"
+  },
+  "阿姆斯壯": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Neil_Armstrong_pose.jpg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q1615-cdabe54591.webp"
+  },
+  "阿拉法特": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Leader_of_the_PLO,_Yasser_Arafat,_1996_Dan_Hadani_Archive.jpg",
+    "artist": "Gideon Markowiz / Photographer: Israel Press and Photo Agency ( I.P.P.A. ) / Dan Hadani collection , National Library of Israel / CC BY 4.0",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q34211-a6fa32c3d9.webp"
+  },
+  "阿爾登": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Jacinda_Ardern_-_Waitangi_2022_(cropped).jpg",
+    "artist": "New Zealand Government, Office of the Governor-General",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q3606816-24e748c7fd.webp"
+  },
+  "阿薩德": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:(cropped_2)_%D8%AF%DB%8C%D8%AF%D8%A7%D8%B1_%D8%A8%D8%B4%D8%A7%D8%B1_%D8%A7%D8%B3%D8%AF_%D9%88_%D9%87%DB%8C%D8%A6%D8%AA_%D9%87%D9%85%D8%B1%D8%A7%D9%87_%D8%A8%D8%A7_%D8%B3%DB%8C%D8%AF_%D8%B9%D9%84%DB%8C_%D8%AE%D8%A7%D9%85%D9%86%D9%87_%D8%A7%DB%8C%D8%8C_%DB%B1%DB%B0_%D8%AE%D8%B1%D8%AF%D8%A7%D8%AF_%DB%B1%DB%B4%DB%B0%DB%B3_(05).jpg",
+    "artist": "Khamenei.ir",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q44329-17c5ffe072.webp"
+  },
+  "陳水扁": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Chen_Shui_Bian_MOD.jpg",
+    "artist": "百楽兎",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "glossary-Q22368-601bff6ace.webp"
+  },
+  "雷曼兄弟": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_of_Lehman_Brothers.svg",
+    "artist": "Unknown author Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q212900-573bf470d7.webp"
+  },
+  "雷根": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Ronald_Reagan_1981_presidential_portrait.jpg",
+    "artist": "Michael Evans",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q9960-44428c80e4.webp"
+  },
+  "雷默": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:JoshuaRamoJI1.jpg",
+    "artist": "Joi Ito",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q6289742-e421fabafc.webp"
+  },
+  "霍克海姆": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:AdornoHorkheimerHabermasbyJeremyJShapiro2.png",
+    "artist": "Jjshapiro at English Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "glossary-Q76826-3573205c66.webp"
+  },
+  "韓國瑜": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E9%99%A2%E9%95%B7%E9%9F%93%E5%9C%8B%E7%91%9C.jpg",
+    "artist": "Legislative Yuan",
+    "license": "Attribution",
+    "licenseUrl": "",
+    "file": "glossary-Q8274095-2d6c558d02.webp"
+  },
+  "馬哈地": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Mahathir_Mohamad_13112018_(cropped).jpg",
+    "artist": "Kremlin.ru",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q181383-aae88c34de.webp"
+  },
+  "馬斯克": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Elon_Musk_(54816836217)_(cropped_2)_(b).jpg",
+    "artist": "Gage Skidmore",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "glossary-Q317521-5897dce174.webp"
+  },
+  "馬杜洛": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Nicol%C3%A1s_Maduro_in_2023_(cropped).jpg",
+    "artist": "Ricardo Stuckert",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q58132-66a3347932.webp"
+  },
+  "馬英九": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Ma_Ying-jeou_election_infobox.jpg",
+    "artist": "Office of the President, Republic of China",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "glossary-Q19216-c6dfc2652c.webp"
+  },
+  "高盛": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Goldman_Sachs_logo.svg",
+    "artist": "Goldman Sachs & Co. LLC",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q193326-e07ca3081e.webp"
+  },
+  "高通": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:Qualcomm-Logo.svg",
+    "artist": "Original: Qualcomm",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q544847-c203f8f287.webp"
+  },
+  "魯哈尼": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Hassan_Rouhani_2020.jpg",
+    "artist": "MojNews",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "file": "glossary-Q348144-63ad439f1b.webp"
+  },
+  "麻省理工學院": {
+    "kind": "logo",
+    "source": "https://commons.wikimedia.org/wiki/File:MIT_2023_red_logo.svg",
+    "artist": "Matthew Carter and others, owned by Massachusetts Institute of Technology",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "file": "glossary-Q49108-77b22d3aa7.webp"
+  },
+  "黑田東彥": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Haruhiko_Kuroda_at_ADB_Philippines_(crop).jpg",
+    "artist": "Asian Development Bank",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q5244721-61d8d96eaf.webp"
+  },
+  "齊普拉斯": {
+    "kind": "portrait",
+    "source": "https://commons.wikimedia.org/wiki/File:Alexis_Tsipras,_prime_minister_of_Greece.jpg",
+    "artist": "EU2017EE Estonian Presidency",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "file": "glossary-Q312015-c7c7148961.webp"
+  }
+}

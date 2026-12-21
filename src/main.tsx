@@ -1,3 +1,5 @@
+import { GlossaryText, GlossaryPicture, OpenGlossary } from './GlossaryText'
+import { annotatedLabel, bilingual, glossaryKeys, glossParts, hasOriginal, matchesGloss, originalOf } from './glossary'
 import { init, noFilter, readView, viewHash, type View } from './routes'
 import { useAtlasHistory } from './useAtlasHistory'
 import { useEffect, useState, useRef, useMemo, useCallback, Fragment } from 'react'
@@ -124,16 +126,6 @@ function Modal({ children, close, label }: { children: ReactNode; close: () => v
     </dialog>
   )
 }
-const properNames = new Set(
-  '宮崎正勝 哈拉瑞 達利歐 英格蘭銀行 美國聯準會 歐洲中央銀行 印度儲備銀行 國際清算銀行 國際貨幣基金組織 石油輸出國家組織 荷蘭東印度公司 英國東印度公司 東印度公司 南海公司 高盛 摩根大通 貝爾斯登 羅斯福 胡佛 凱因斯 凱恩斯 柏南克 葛林斯潘 聯邦準備理事會 聯邦準備銀行 亞當斯密 諾德豪斯 羅默 羅斯福 蘇貞昌 賴清德 李明博 蘇丹總統巴席爾 阿薩德 穆罕默德 雷默 薩達姆 尼克森 伯格斯坦 普丁 澤倫斯基 歐巴馬 英國下議院 金正日 金日成 卡達菲 阿塞德 葉爾欽 戈巴契夫 雷根 尼克森 毛澤東 鄧小平 蔣介石 陳水扁 李登輝 納坦雅胡 默克爾 歐盟執委會 日本銀行 聯準會 世界銀行 東協 美聯準會 中國人民銀行 世界資源研究所 SIPRI WTO OECD OPEC 微軟 蘋果 亞馬遜公司 高通 華為 臉書 馬斯克 桑柏格 柯文哲 孟晚舟 德仁 梅伊 高盛 ABB 華碩 日本發那科 通用汽車'.split(
-    ' ',
-  ),
-)
-const allTerms = new Set([
-  ...keys(defs).filter((t) => t.length > 1),
-  ...properNames,
-  ...stories.flatMap((s) => s.terms).filter((t) => t.length > 1),
-])
 const today = (time: number) => new Date(time).toLocaleDateString('zh-TW')
 const filterStory = (s: Story, v: View) =>
   (v.kind === '全部' || (s.n ? chapter(s.n) === v.kind : topicOf(s).includes(v.kind))) && byScope(s, v)
@@ -315,7 +307,7 @@ function App() {
       ...(reset ? noFilter : {}),
     })
   const word = (name: string) => {
-    if (!Object.hasOwn(defs, name)) return toast('這個詞暫無釋義。')
+    if (!hasOriginal(name) && !Object.hasOwn(defs, name)) return toast('這個詞暫無釋義。')
     setKeyword(name)
     popup('term')
   }
@@ -463,41 +455,17 @@ function App() {
         : '',
     )
   }
-  function rich(text: string, s?: Story) {
-    const parts = (s ? unique(s.terms) : [...allTerms].filter((t) => text.includes(t))).sort(
-      (a, b) => b.length - a.length,
-    )
-    if (!parts.length) return countries(text)
-    const escaped = parts.map((t) => t.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&'))
-    return text.split(new RegExp('(' + escaped.join('|') + ')', 'g')).map((t, i) =>
-      !Object.hasOwn(defs, t) && (properNames.has(t) || purple.has(t)) ? (
-        <strong className="violet" key={i}>
-          {countries(t)}
-        </strong>
-      ) : parts.includes(t) && !Object.hasOwn(defs, t) ? (
-        <strong key={i} className="unlinked-term">
-          {countries(t)}
-        </strong>
-      ) : parts.includes(t) ? (
-        <button
-          key={i}
-          className={purple.has(t) || properNames.has(t) ? 'term violet' : 'term'}
-          onClick={() => word(t)}
-        >
-          {countries(t)}
-        </button>
-      ) : (
-        <Fragment key={i}>{countries(t)}</Fragment>
-      ),
-    )
+  function rich(text: string, seen = new Set<string>()) {
+    return <GlossaryText parts={glossParts(text, seen)} />
   }
   function pageText(text: string) {
+    const seen = new Set<string>()
     const sentences = text.split(/(?<=。)/)
     return sentences.map((part, i) =>
       markedSentences.has(part.trim()) ? (
-        <mark key={i}>{rich(part)}</mark>
+        <mark key={i}>{rich(part, seen)}</mark>
       ) : (
-        <Fragment key={i}>{rich(part)}</Fragment>
+        <Fragment key={i}>{rich(part, seen)}</Fragment>
       ),
     )
   }
@@ -563,7 +531,7 @@ function App() {
       : []
     const foundBooks = volumes.filter((b) => normalize(b.title + b.author + b.edition).includes(q))
     const foundGoods = products.filter((p) => normalize(p).includes(q))
-    const terms = keys(defs).filter((t) => normalize(t + defs[t]).includes(q)),
+    const terms = glossaryKeys.filter((t) => matchesGloss(t, query) || normalize(defs[t] || '').includes(q)),
       privateList = notes.filter((n) => normalize(n.body + n.title + n.tag).includes(q)),
       personalMatches = cards.filter((c) => data['card:' + c.id] && normalize(c.q + c.a).includes(q))
     return (
@@ -724,7 +692,7 @@ function App() {
                 <div className="row">
                   {terms.map((t) => (
                     <button className="btn" key={t} onClick={() => word(t)}>
-                      {countries(t)}
+                      {countries(bilingual(t))}
                     </button>
                   ))}
                 </div>
@@ -747,14 +715,14 @@ function App() {
   }
 
   function detail(s: Story) {
-    const defined = s.terms.filter((t) => Object.hasOwn(defs, t))
+    const defined = s.terms.filter(hasOriginal)
     if (!s.n)
       return (
         <>
           <div className="s-meta">
             {shortName(s.id)}　／　{period(s)} · {byline(s.id)}
           </div>
-          <h1>{countries(s.title)}</h1>
+          <h1>{rich(s.title)}</h1>
           <div className="role-list">
             {Object.entries(s.places).map(([name, role]) => (
               <button key={name} onClick={() => openPlace(name)}>
@@ -799,7 +767,7 @@ function App() {
           <div className="row smallspace">
             {defined.map((t) => (
               <button className="chip" key={t} onClick={() => word(t)}>
-                {countries(t)}
+                {countries(bilingual(t))}
               </button>
             ))}
           </div>
@@ -823,13 +791,14 @@ function App() {
             keys(o.places).filter((k) => s.places[k]).length > 1),
       )
       .slice(0, 5)
+    const seen = new Set<string>()
     const paragraphs = s.summary.split(/(?<=。)/).filter(Boolean)
     return (
       <>
         <div className="s-meta">
           {chapter(s.n)}篇　{num(s.n)}　／　{period(s)}
         </div>
-        <h1>{countries(s.title)}</h1>
+        <h1>{rich(s.title)}</h1>
         <div className="role-list">
           {Object.entries(s.places).map(([p, r]) => (
             <button key={p} onClick={() => openPlace(p)}>
@@ -847,21 +816,21 @@ function App() {
           <p>
             {paragraphs.map((p, i) =>
               markedSentences.has(p.trim()) ? (
-                <mark key={i}>{rich(p, s)}</mark>
+                <mark key={i}>{rich(p, seen)}</mark>
               ) : (
-                <Fragment key={i}>{rich(p, s)}</Fragment>
+                <Fragment key={i}>{rich(p, seen)}</Fragment>
               ),
             )}
           </p>
           {v.detail && (
             <>
               <h3>背景與影響</h3>
-              <p>{rich(s.detail, s)}</p>
+              <p>{rich(s.detail)}</p>
               <h3>議題導讀 · {countries(topics[s.n - 1])}</h3>
-              <p>{rich(entry.intro, s)}</p>
+              <p>{rich(entry.intro)}</p>
               <ul>
                 {entry.highlights.map((line, i) => (
-                  <li key={i}>{rich(line, s)}</li>
+                  <li key={i}>{rich(line)}</li>
                 ))}
               </ul>
               <small>導讀參照書頁 {entry.pages.join('、')}</small>
@@ -871,7 +840,7 @@ function App() {
                   <div className={v.when === t ? 'hot' : ''} key={i}>
                     <b>{countries(t)}</b>
                     <span>
-                      {rich(txt, s)}{' '}
+                      {rich(txt)}{' '}
                       <button className="text-btn" onClick={() => readPage(page)}>
                         書頁 {page}
                         <ArrowUpRight />
@@ -915,7 +884,7 @@ function App() {
         <div className="row">
           {defined.map((t) => (
             <button className={'chip ' + (purple.has(t) ? 'violet' : '')} key={t} onClick={() => word(t)}>
-              {countries(t)}
+              {countries(bilingual(t))}
             </button>
           ))}
         </div>
@@ -1376,7 +1345,7 @@ function App() {
     const s = findStory(v.focus) || stories[0]
     const items = [
       ...s.terms
-        .filter((name) => Object.hasOwn(defs, name))
+        .filter(hasOriginal)
         .map((name) => ({ name, type: '詞條', action: () => word(name) })),
       ...keys(s.places).map((name) => ({ name, type: '地點', action: () => openPlace(name, true) })),
       ...notesFor(s.id).map((n) => ({ name: n.title || '我的筆記', type: '筆記', action: () => write(n.id) })),
@@ -1637,7 +1606,7 @@ function App() {
                   <small>
                     {e.kind} ／ 卷首大事 · 書頁 {e.page}
                   </small>
-                  {countries(e.summary)}
+                  {countries(annotatedLabel(e.summary))}
                 </span>
                 <ChevronRight />
               </button>
@@ -1715,12 +1684,13 @@ function App() {
         />
         {v.mode === 'lex' ? (
           <div className="index-grid">
-            {keys(defs)
-              .filter((k) => normalize(k + defs[k]).includes(normalize(v.needle)))
+            {glossaryKeys
+              .filter((k) => matchesGloss(k, v.needle) || normalize(defs[k] || '').includes(normalize(v.needle)))
               .map((k) => (
                 <button className="index-entry left" key={k} onClick={() => word(k)}>
                   <b className={purple.has(k) ? 'violet' : 'term'}>{countries(k)}</b>
-                  <p>{countries(defs[k])}</p>
+                  {originalOf(k) !== k && <p className="gloss-heading">{originalOf(k)}</p>}
+                  {defs[k] && <p>{countries(defs[k])}</p>}
                 </button>
               ))}
           </div>
@@ -1731,8 +1701,8 @@ function App() {
               .map((s) => (
                 <section className="index-entry" key={s.id}>
                   <small>{countries(source(s))}</small>
-                  <h2>{countries(s.title)}</h2>
-                  <p>{rich(s.summary, s)}</p>
+                  <h2>{rich(s.title)}</h2>
+                  <p>{rich(s.summary)}</p>
                   <div className="row between">
                     <button className="text-btn" onClick={() => openStory(s.id)}>
                       閱讀脈絡
@@ -1924,6 +1894,7 @@ function App() {
     )
   }
   return (
+    <OpenGlossary.Provider value={word}>
     <div className="app">
       <header className="mast">
         <button className="brand" onClick={() => go({}, true)} title="回到世界全圖">
@@ -2126,20 +2097,22 @@ function App() {
                 <h1 className={purple.has(keyword) ? 'violet' : 'term'}>{countries(keyword)}</h1>
                 {star('term:' + keyword)}
               </div>
-              <p>
-                {Object.hasOwn(defs, keyword)
-                  ? countries(defs[keyword])
-                  : '這個詞在下列書段出現。點選標題，查看書中如何使用。'}
-              </p>
-              <small>編者依下列案例及相關章節整理</small>
+              {originalOf(keyword) !== keyword && <p className="gloss-heading">{originalOf(keyword)}</p>}
+              {Object.hasOwn(defs, keyword) && <p>{countries(defs[keyword])}</p>}
+              <GlossaryPicture term={keyword} />
               {stories
-                .filter((s) => s.terms.includes(keyword))
+                .filter((s) => s.terms.includes(keyword) || [s.title, s.summary, s.detail].some((t) => t.includes(keyword)))
                 .map((s) => (
                   <div key={s.id}>
                     {slice(s)}
                     <small>{countries(source(s))}</small>
                   </div>
                 ))}
+              {reading.filter((p) => [p.title, p.body, p.fig].some((t) => t?.includes(keyword))).slice(0, 8).map((p) => (
+                <button key={p.page} className="story-item" onClick={() => readPage(p.page)}>
+                  <span>{countries(p.title)}<small>書頁 {p.page}</small></span><ChevronRight />
+                </button>
+              ))}
               <h3>相關筆記</h3>
               {notes
                 .filter((n) => n.body.includes(keyword))
@@ -2186,6 +2159,7 @@ function App() {
         </div>
       )}
     </div>
+    </OpenGlossary.Provider>
   )
 }
 import Compare from './Compare'

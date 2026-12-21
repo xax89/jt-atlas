@@ -1,3 +1,4 @@
+import { GlossaryText } from './GlossaryText'
 import { useState } from 'react'
 import { Copy, ChartNoAxesCombined, MapPinned } from 'lucide-react'
 import { PlotBody } from './ReadingChart'
@@ -44,7 +45,7 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
           <thead>
             <tr>
               {headings.map((h, i) => (
-                <th key={i}>{countries(h)}</th>
+                <th key={i}><GlossaryText text={h} /></th>
               ))}
             </tr>
           </thead>
@@ -52,7 +53,7 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
             {f.data.map((r, i) => (
               <tr key={i}>
                 {r.map((v, k) => (
-                  <td key={k}>{typeof v === 'number' ? formatValue(v) : countries(v)}</td>
+                  <td key={k}>{typeof v === 'number' ? formatValue(v) : <GlossaryText text={v} />}</td>
                 ))}
               </tr>
             ))}
@@ -70,7 +71,7 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
             {plot?.kind || (table ? '比較表' : '圖解')}　{countries(f.ref)}
           </span>
         </div>
-        <h2>{countries(f.title)}</h2>
+        <h2><GlossaryText text={f.title} /></h2>
         {!plot && (
           <small>
             {countries(f.period || '未單列統計年')}
@@ -103,7 +104,7 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
         {plot?.kind === '圓環圖' && plot.slices.some((s) => /^其他|^其餘/.test(s.label)) && (
           <small>各項合計 100%。其餘項為全體扣除列示項目後的占比。</small>
         )}
-        <p className="fig-reading">{countries(f.note)}</p>
+        <p className="fig-reading"><GlossaryText text={f.note} /></p>
         <div className="row between">
           <small>{f.source ? countries('原書列示 · ' + f.source) : '依本節圖文整理'}</small>
           {asMetric(f) && (

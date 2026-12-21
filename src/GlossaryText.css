@@ -1,0 +1,8 @@
+.gloss-link { display: inline; font: inherit; text-align: inherit; }
+.gloss-original { color: #4e605a; font-size: .9em; overflow-wrap: anywhere; font-weight: 400; }
+.gloss-heading { margin: 0 0 1rem; font-weight: 550; color: #40574e; overflow-wrap: anywhere; }
+.gloss-picture { margin: 1rem 0; }
+.gloss-picture img { display: block; max-width: 100%; width: auto; height: auto; max-height: 15rem; border-radius: 4px; }
+.gloss-picture.logo img { max-width: min(100%, 15rem); max-height: 6rem; background: white; padding: .65rem; box-sizing: border-box; }
+.gloss-picture figcaption { margin-top: .45rem; font-size: .76rem; color: #53625b; overflow-wrap: anywhere; }
+.gloss-picture a { color: inherit; text-decoration: underline; }

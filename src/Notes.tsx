@@ -1,3 +1,4 @@
+import { bilingual, glossParts, hasOriginal } from './glossary'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -102,6 +103,36 @@ function decorateCountries(root: Element) {
   }
 }
 
+// Work on sanitized text nodes so note identifiers, links, code and stored Markdown keep their meaning.
+function decorateGlossary(root: Element) {
+  const doc = root.ownerDocument
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  const nodes: Text[] = []
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text)
+  const seen = new Map<Element, Set<string>>()
+  for (const node of nodes) {
+    const parent = node.parentElement
+    if (!parent || parent.closest('a,button,code,pre,del,[data-kind]')) continue
+    const block = parent.closest('p,li,td,th,blockquote,h1,h2,h3,h4,h5,h6') || parent
+    const names = seen.get(block) || new Set<string>()
+    seen.set(block, names)
+    const parts = glossParts(node.data, names)
+    if (!parts.some((p) => p.term)) continue
+    const fragment = doc.createDocumentFragment()
+    for (const part of parts) {
+      if (!part.term) { fragment.append(part.text); continue }
+      const button = doc.createElement('button')
+      button.type = 'button'
+      button.dataset.kind = '術語'
+      button.dataset.key = part.term
+      button.textContent = part.text
+      fragment.append(button)
+      if (part.original) fragment.append('（' + part.original + '）')
+    }
+    node.replaceWith(fragment)
+  }
+}
+
 // Use inline tokens so literal syntax inside code blocks stays untouched.
 function renderMarkdown(text: string, all: Note[]) {
   const parser = new Marked({
@@ -133,7 +164,7 @@ function renderMarkdown(text: string, all: Note[]) {
           if (token.mark) return '<mark>' + escapeHtml(token.mark) + '</mark>'
           const label = destination(token.kind, token.key, all)
           if (!label) return '<del>' + escapeHtml(token.raw) + '</del>'
-          if (token.kind !== '事件' && token.kind !== '筆記' && !Object.hasOwn(defs, token.key))
+          if (token.kind !== '事件' && token.kind !== '筆記' && !hasOriginal(token.key) && !Object.hasOwn(defs, token.key))
             return '<strong data-kind="' + token.kind + '">' + escapeHtml(label) + '</strong>'
           return (
             '<button type="button" data-kind="' +
@@ -141,7 +172,7 @@ function renderMarkdown(text: string, all: Note[]) {
             '" data-key="' +
             escapeHtml(token.key) +
             '">' +
-            escapeHtml(label) +
+            escapeHtml(token.kind === '事件' || token.kind === '筆記' ? label : bilingual(label)) +
             '</button>'
           )
         },
@@ -184,6 +215,7 @@ function renderMarkdown(text: string, all: Note[]) {
     ALLOW_DATA_ATTR: false,
   })
   if (!body) return ''
+  decorateGlossary(body)
   decorateCountries(body)
   return body.innerHTML
 }
@@ -239,7 +271,7 @@ function exportMarkdown(batch: Note[], all: Note[], plain: boolean) {
       const body = n.body
         .replace(wikiLink, (s, kind, key) => {
           const label = destination(kind, key, all)
-          return label ? '**' + label + '**' : s
+          return label ? '**' + (kind === '事件' || kind === '筆記' ? label : bilingual(label)) + '**' : s
         })
         .replace(/==(.+?)==/g, '**$1**')
       return header + '\n\n' + body
