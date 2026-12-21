@@ -12,8 +12,10 @@
   const catalog = prefix + 'catalog'
   const url = (path) => new URL(path, root).href
   const marker = url('__offline_public__')
-  const parts = ['政治', '經濟', '社會']
+  const core = ['政治', '經濟', '社會']
+  const parts = [...core, ...manifest.files.map((f) => f.section).filter(Boolean)]
   const pack = (version) => prefix + 'files:' + version
+  const bucket = (s) => s.bucket || pack(s.version)
   const get = async () => (await caches.match(marker, { cacheName: catalog }))?.json()
   async function put(record) {
     const cache = await caches.open(catalog)
@@ -25,18 +27,19 @@
   async function inspect() {
     const saved = await get()
     if (!saved) return
-    const cache = await caches.open(pack(saved.version))
+    const cache = await caches.open(bucket(saved))
     const names = new Set((await cache.keys()).map((request) => request.url))
     return { ...saved, complete: saved.files.every((path) => names.has(url(path))) }
   }
 
   // The active version changes only after all public files have passed integrity checks.
   async function install(sections, previous) {
-    const id = pack(manifest.version)
+    const files = manifest.files.filter((f) => !f.section || sections.includes(f.section))
+    const id = pack(manifest.version) + '-' + (previous?.bucket?.endsWith('-1') ? '2' : '1')
     const destination = await caches.open(id)
-    const old = previous ? pack(previous.version) : ''
+    const old = previous ? bucket(previous) : ''
     try {
-      for (const file of manifest.files) {
+      for (const file of files) {
         const path = url(file.name)
         if (old) {
           const cached = await caches.match(path, { cacheName: old })
@@ -62,10 +65,11 @@
       }
       await put({
         sections,
+        bucket: id,
         version: manifest.version,
-        size: manifest.size,
-        files: manifest.files.map((file) => file.name),
-        hashes: Object.fromEntries(manifest.files.map((file) => [file.name, file.hash])),
+        size: files.reduce((s, f) => s + f.bytes, 0),
+        files: files.map((file) => file.name),
+        hashes: Object.fromEntries(files.map((file) => [file.name, file.hash])),
       })
     } catch (err) {
       if (id !== old) await caches.delete(id)
@@ -78,7 +82,12 @@
   async function handle({ command, section }) {
     const state = await inspect()
     if (command === 'remove' || command === 'save') {
-      const target = section === '全部' ? parts : parts.filter((p) => p === section)
+      const target =
+        section === '全部'
+          ? parts
+          : section === 'w'
+            ? core
+            : parts.filter((p) => p === section || (/^[abc]$/.test(section) && p.startsWith(section + '-')))
       if (!target.length) throw Error('invalid')
       const selected = new Set(state?.sections || [])
       for (const p of target) command === 'save' ? selected.add(p) : selected.delete(p)
@@ -89,8 +98,12 @@
           if (name.startsWith(prefix + 'files:')) await caches.delete(name)
         }
         await caches.delete(catalog)
-      } else if (command === 'remove' || (state?.complete && state.version === manifest.version)) {
-        await put({ ...state, sections })
+      } else if (
+        state?.complete &&
+        state.version === manifest.version &&
+        state.sections.join() === sections.join()
+      ) {
+        return handle({ command: 'status' })
       } else {
         await install(sections, state)
       }
@@ -101,6 +114,7 @@
     return {
       version: manifest.version,
       size: manifest.size,
+      baseSize: manifest.files.filter((f) => !f.section).reduce((s, f) => s + f.bytes, 0),
       sections: after?.sections || [],
       savedVersion: after?.version || '',
       savedSize: after?.size || 0,
@@ -141,15 +155,17 @@
     )
       return
     const parsed = new URL(req.url)
-    if (
-      parsed.hash &&
-      !/^#(?:(?:place|event)=[^&;=]+|page=[0-9]{1,3}|pages|charts(?:=[0-9]{1,3})?)$/.test(parsed.hash)
-    )
-      return
+    if (parsed.hash) {
+      const keys = parsed.hash.slice(1).split('&')
+      const allowed =
+        /^(?:(?:place|event|read|cross|supply|good|books|layers|metric)=[a-zA-Z\d_%.,-]{0,400}|(?:from|to|figure|unknown)=\d{1,4}|page=\d{1,3}|pages|figures=all|charts(?:=\d{1,3})?)$/
+      if (!keys.every((x) => allowed.test(x))) return
+    }
     const path = parsed.pathname.slice(root.pathname.length) || 'index.html'
     // Only same-origin public shell assets are eligible. OAuth callbacks bypass this handler.
     if (
       !manifest.files.some((file) => file.name === path) &&
+      !/^chapters\/[a-c]-\d{3}-[a-f0-9]{12}\.json$/.test(path) &&
       !/^assets\/[A-Za-z0-9_.-]+\.(js|css|woff2?|png|svg|webp)$/.test(path)
     )
       return
@@ -158,7 +174,7 @@
         try {
           const saved = await get()
           if (saved?.files.includes(path)) {
-            const response = await caches.match(url(path), { cacheName: pack(saved.version) })
+            const response = await caches.match(url(path), { cacheName: bucket(saved) })
             if (response) return response
           }
         } catch {
@@ -168,4 +184,4 @@
       })(),
     )
   })
-})({"version":"0e8d0463dd523e3a","size":2110328,"files":[{"name":"index.html","hash":"f89b10ee1c40bdfb6939e82789c8b1a6cab03cbed958fdf477a4d92a5a9a99d6","bytes":862},{"name":"manifest.webmanifest","hash":"d9e0b1e714adb3deac5fb9e8cca762efc89296ec82967280d5a39cd9ec4782ff","bytes":325},{"name":"privacy.html","hash":"1ed3ac3444525217a75105d4d35eb58fbbc7093c2469fc7aebbd98ab39b7c848","bytes":4743},{"name":"icon.svg","hash":"21859196251479eb61e0897c78fbcf394ef07565117646951ee14b9f5960f7dc","bytes":428},{"name":"icon-192.png","hash":"80112f725882809b1fd22be4d95c4cdfe6e48b8d192ca4d4e509f8168046571a","bytes":7093},{"name":"icon-512.png","hash":"d8911d9304d5f12c151de14543d728fe2c6b1ae82369d6a046f1653d1e0dcd4d","bytes":21130},{"name":"world.json","hash":"04342cdc1e3016bcd7db1630de95684d67b79fe3c8c460321e87aef469502394","bytes":756420},{"name":"world-atlas-license.txt","hash":"8048290dfdb6e83fbed17e8985c8cfc4ce9da9b842642f3d3e497280790cfa31","bytes":734},{"name":"assets/edition-2020-D58k4yBT.js","hash":"ac09377b846ae5ab706de8487d0e66b0e88266becca2c32964774e99b6e0f6a5","bytes":475122},{"name":"assets/index-Cpg1mBB8.css","hash":"a40cf40f95b336cbc7a3717e8e599ab717badf9b444effab65c2323b21e8c7a5","bytes":51704},{"name":"assets/index-l2Pk5HiH.js","hash":"527e636da838cb365134e668067fca822e9fd8ae0a34a13e8dacc5679e7fcb0c","bytes":791767}]})
+})({"version":"3e9551cd62a0ae24","size":2559725,"files":[{"name":"index.html","hash":"811bba3f5e8e0ed79e7d6c34c7cff8e43091189ce0f0cb190bb8a729ef833505","bytes":977,"section":""},{"name":"manifest.webmanifest","hash":"d9e0b1e714adb3deac5fb9e8cca762efc89296ec82967280d5a39cd9ec4782ff","bytes":325,"section":""},{"name":"privacy.html","hash":"1ed3ac3444525217a75105d4d35eb58fbbc7093c2469fc7aebbd98ab39b7c848","bytes":4743,"section":""},{"name":"icon.svg","hash":"21859196251479eb61e0897c78fbcf394ef07565117646951ee14b9f5960f7dc","bytes":428,"section":""},{"name":"icon-192.png","hash":"80112f725882809b1fd22be4d95c4cdfe6e48b8d192ca4d4e509f8168046571a","bytes":7093,"section":""},{"name":"icon-512.png","hash":"d8911d9304d5f12c151de14543d728fe2c6b1ae82369d6a046f1653d1e0dcd4d","bytes":21130,"section":""},{"name":"world.json","hash":"04342cdc1e3016bcd7db1630de95684d67b79fe3c8c460321e87aef469502394","bytes":756420,"section":""},{"name":"world-atlas-license.txt","hash":"8048290dfdb6e83fbed17e8985c8cfc4ce9da9b842642f3d3e497280790cfa31","bytes":734,"section":""},{"name":"assets/book-index-Czb0lQ04.js","hash":"218c5357dc5b89dd7ed5c8335a68a59bd79833ab2f9fc0d20ca302890eb70854","bytes":190491,"section":""},{"name":"assets/edition-2020-CNhHW-dH.js","hash":"f03547f31435b0de73ab653d727e9b549ac8d7e539fad3483c9b9cb2a1735336","bytes":475317,"section":""},{"name":"assets/index-CNgF61kF.css","hash":"d2927cb0e093baeb4507784fdc58f9d980182e87d855ac84f966fd18847ab38d","bytes":62471,"section":""},{"name":"assets/index-D7cP25k_.js","hash":"178a1a8c006a1232e82f40c1f42d93099fe6526bf66dcd3ccdd0a12738becbbc","bytes":853195,"section":""},{"name":"chapters/a-001-07cc874378fb.json","hash":"07cc874378fb06c2620833070d074ad9c5260d8bbc14ebf0ec9582880cb061b2","bytes":461,"section":"a-001"},{"name":"chapters/a-002-80b7074615e0.json","hash":"80b7074615e03f3f7960ada4d5e04df9520dcbbaa5f6363daf733750166a029b","bytes":6779,"section":"a-002"},{"name":"chapters/a-003-24ac0f1e2d3a.json","hash":"24ac0f1e2d3a0418f6c221ad14a32d21dab93e2ea22a7d97797597936a0f0bd6","bytes":9506,"section":"a-003"},{"name":"chapters/a-004-485756399ef4.json","hash":"485756399ef41eb193753e701920d60a0a3aaf53bf2bd571ed705a0fbb2e3843","bytes":3927,"section":"a-004"},{"name":"chapters/a-005-d738c34e3b60.json","hash":"d738c34e3b603a743516fcfc29fd76300f1c36edcf58269a2fd9ba8464530cab","bytes":3199,"section":"a-005"},{"name":"chapters/a-006-563a03e4012e.json","hash":"563a03e4012e389f89919a45d4e18fe83571133b4702d6be04ae232c45491f8d","bytes":3588,"section":"a-006"},{"name":"chapters/a-007-1228ce002dca.json","hash":"1228ce002dca6e1fdcc8fb04e73fc05bd561f33b61b4a74c45f0610ef95b7480","bytes":3216,"section":"a-007"},{"name":"chapters/a-008-235737383b8b.json","hash":"235737383b8b8e27365ee29346ea568851654dd87455f9769e4bed580be0617b","bytes":1429,"section":"a-008"},{"name":"chapters/a-009-183311f4c943.json","hash":"183311f4c9438f607f6ae5e60b3c827b731513d3906f0ddf24de625f088f1b39","bytes":3847,"section":"a-009"},{"name":"chapters/a-010-477011e3f0ed.json","hash":"477011e3f0ed3a4e5efaa060b6959cc0d3d81012dd8e95c84838db7ae6691d12","bytes":5546,"section":"a-010"},{"name":"chapters/a-011-adcc51d7cf71.json","hash":"adcc51d7cf712bddee27592f988a047c2c83033cc7e2e733d4bca8cefa9b78b1","bytes":4102,"section":"a-011"},{"name":"chapters/a-012-a3c70f258a1d.json","hash":"a3c70f258a1d3af3491790d95b4bc8738863ff26e1652e39737004fc46e8bc44","bytes":3847,"section":"a-012"},{"name":"chapters/b-001-2c70d10326e9.json","hash":"2c70d10326e935275bb294ffb210937149e3543b6fd9224c5aa660315ba89bb0","bytes":259,"section":"b-001"},{"name":"chapters/b-002-0b5a9b58f510.json","hash":"0b5a9b58f5102a837ea761b553d26cf75becef1bbedb8f5c786732258db74316","bytes":1768,"section":"b-002"},{"name":"chapters/b-003-ce7dd522e95e.json","hash":"ce7dd522e95e91ebc14ef0b59055de8aded4c67be5294846f402eb1eeb0cbcbe","bytes":8666,"section":"b-003"},{"name":"chapters/b-004-2a8c18427c3f.json","hash":"2a8c18427c3f05d455593a6842c9554fe621c3dc768371334f9291b88dc91219","bytes":7043,"section":"b-004"},{"name":"chapters/b-005-cd7b270e86ae.json","hash":"cd7b270e86ae6cebcf7fc130ede7d564a870abb28d287088b46e259944291633","bytes":9782,"section":"b-005"},{"name":"chapters/b-006-75ed0a970a48.json","hash":"75ed0a970a48d515ae2637f02d6c3c8e51320210a0ae93e56866699d3db67ac8","bytes":7497,"section":"b-006"},{"name":"chapters/b-007-7f3de5d3520a.json","hash":"7f3de5d3520a9adb66fda244d91285c7c149b18c3ab13f28685651d9a2d5ba72","bytes":14639,"section":"b-007"},{"name":"chapters/b-008-fe303c670639.json","hash":"fe303c67063986279d3d4d9d889d9e5ed1e18246fab705f5401d9c33870a7e4a","bytes":10975,"section":"b-008"},{"name":"chapters/b-009-880551e1a8fe.json","hash":"880551e1a8fe8cdd20d07514bd7b0dfd11fe847098a927ea45faaaaf811d1b14","bytes":611,"section":"b-009"},{"name":"chapters/b-010-204a3554cec6.json","hash":"204a3554cec61490f264780b813cb0e0b5397c3f23d55a4410cd39927be30646","bytes":10540,"section":"b-010"},{"name":"chapters/c-001-94caed0a1cc3.json","hash":"94caed0a1cc3134fb6eca8ab50ee740895ab613460b9ede785a52871fc711421","bytes":548,"section":"c-001"},{"name":"chapters/c-002-8c5de7a2d69b.json","hash":"8c5de7a2d69b92697e3ccce897f45e6e3bc7966efb2ce594a5c3bbde85424098","bytes":3724,"section":"c-002"},{"name":"chapters/c-003-64126f0c68ee.json","hash":"64126f0c68eec5e4aab1fa9a262dbe1c3b107962eee3ebacbce6dc40c3bd6544","bytes":26344,"section":"c-003"},{"name":"chapters/c-004-69bf37d5af90.json","hash":"69bf37d5af905592c36913c9d73478ec2911be2e13467d8f17e8728014ff9467","bytes":8528,"section":"c-004"},{"name":"chapters/c-005-30f4ce2f0b48.json","hash":"30f4ce2f0b48ad92e5e0371a7878b42a9e1c7b532fc38019922b14585d5b28d3","bytes":22731,"section":"c-005"},{"name":"chapters/c-006-beed2b7221fb.json","hash":"beed2b7221fb925f5b7d27abf0f164d32837d6b39946eee8d17f8009115314a2","bytes":3299,"section":"c-006"}]})
