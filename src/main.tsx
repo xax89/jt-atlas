@@ -1248,7 +1248,10 @@ function App() {
         )}
         <hr />
         <p className="muted">
-          底圖採用{' '}
+          <a href="./privacy.html" target="_blank" rel="noreferrer">
+            隱私權與資料管理
+          </a>
+          　·　底圖採用{' '}
           <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">
             Natural Earth
           </a>{' '}

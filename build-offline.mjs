@@ -7,6 +7,7 @@ const dist = resolve('dist')
 const leaf = [
   'index.html',
   'manifest.webmanifest',
+  'privacy.html',
   'icon.svg',
   'icon-192.png',
   'icon-512.png',

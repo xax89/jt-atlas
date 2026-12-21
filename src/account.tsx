@@ -601,6 +601,12 @@ function Login({ account, close }: { account: Account; close: () => void }) {
   return (
     <>
       <p>訪客可以直接閱讀。登入後可保存個人筆記、卡片和自評，並在手機與電腦同步。</p>
+      <p className="muted">
+        選用 Google 登入時，Supabase 會取得你的基本個人資料與信箱，用於驗證身分與管理私人空間。
+        <a href="./privacy.html" target="_blank" rel="noreferrer">
+          隱私權與資料管理
+        </a>
+      </p>
       {api ? (
         <>
           {google === 'enabled' ? (
