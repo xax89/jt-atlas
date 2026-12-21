@@ -129,7 +129,7 @@
     sans-serif;
 }
 .jt-geo-pin:is(:hover, :focus-visible) .jt-geo-label {
-  fill: #a5341a;
+  font-weight: 800;
 }
 .jt-geo-tools {
   display: grid;

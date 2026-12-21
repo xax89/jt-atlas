@@ -820,7 +820,7 @@ export default function AtlasMap({
                         className={'jt-geo-label' + (label.badge ? ' jt-geo-feature' : '')}
                         fontSize={label.size}
                         y=".03em"
-                        fill={label.badge ? (memory ? color : red) : ink}
+                        fill={label.badge && memory ? color : ink}
                       >
                         {name}
                       </text>
