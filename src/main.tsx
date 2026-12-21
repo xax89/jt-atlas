@@ -160,6 +160,12 @@ function App() {
   const story = findStory(v.id),
     place = v.place
   const active = useMemo(() => stories.filter((s) => filterStory(s, v)), [v.kind, v.lo, v.hi])
+  const picks = useMemo(() => {
+    const featured = ['ma-xi', 'yen', 'long-term-care']
+      .map((id) => active.find((s) => s.id === id))
+      .filter((s): s is Story => !!s)
+    return unique([...featured, ...active]).slice(0, 3)
+  }, [active])
   const local = place ? active.filter((s) => s.places[place]) : active
   const mapStories = story ? [story] : place ? local : active
   const visible = unique(mapStories.flatMap((s) => keys(s.places)).concat(place ? [place] : []))
@@ -296,12 +302,16 @@ function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+  const publicPath =
+    location.pathname +
+    (story
+      ? '#' + new URLSearchParams({ event: story.id })
+      : v.tab === 0 && place
+        ? '#' + new URLSearchParams({ place })
+        : '')
   useEffect(() => {
-    let qs = new URLSearchParams()
-    if (story) qs.set('event', story.id)
-    else if (v.tab === 0 && place) qs.set('place', place)
     if (!location.hash.includes('access_token') && !location.search.includes('code='))
-      history.replaceState(null, '', location.pathname + (qs.size ? '#' + qs : ''))
+      history.replaceState(null, '', publicPath)
     document.title = (story?.title || (v.tab ? pages[v.tab] : place) || 'JT Atlas') + '｜世界知識圖誌'
     pane.current?.scrollTo(0, 0)
   }, [topicsKey])
@@ -798,7 +808,7 @@ function App() {
                 aria-label="複製公開網址"
                 onClick={() =>
                   navigator.clipboard
-                    .writeText(location.origin + location.pathname + location.hash)
+                    .writeText(location.origin + publicPath)
                     .then(() => toast('已複製公開網址'))
                     .catch(() => toast('請從網址列複製連結'))
                 }
@@ -817,14 +827,33 @@ function App() {
           <div className="reader-in">{story ? detail(story) : region()}</div>
         </aside>
       ) : (
-        <div className="atlas-foot">
-          <h1>{v.memory ? '我的記憶地圖' : '從一個地方，讀懂它與世界的關係。'}</h1>
-          <p>{v.memory ? '有自評才會著色，閱讀進度另計。' : '點選地圖上的標記，或選擇右側的起點。'}</p>
-          <button className="btn primary start" onClick={() => openPlace('台灣', true)}>
-            <Compass size={22} />
-            從台灣出發
-          </button>
-        </div>
+        <>
+          <div className="atlas-foot">
+            <h1>{v.memory ? '我的記憶地圖' : '從一個地方，讀懂它與世界的關係。'}</h1>
+            <p>{v.memory ? '有自評才會著色，閱讀進度另計。' : '點選地圖上的標記，或選擇右側的起點。'}</p>
+            <button className="btn primary start" onClick={() => openPlace('台灣', true)}>
+              <Compass size={22} />
+              從台灣出發
+            </button>
+          </div>
+          {!v.memory && picks.length > 0 && (
+            <section className="mobile-picks" aria-label="從事件出發">
+              <div className="row between">
+                <h2>從事件出發</h2>
+                <button className="text-btn" onClick={() => tab(1)}>
+                  查看全部 {active.length} 則 <ChevronRight size={16} />
+                </button>
+              </div>
+              {picks.map((s) => (
+                <button key={s.id} className="pick" onClick={() => openStory(s.id)}>
+                  <span data-kind={chapter(s.n)}>{chapter(s.n)}</span>
+                  <strong>{s.title}</strong>
+                  <ArrowUpRight size={18} />
+                </button>
+              ))}
+            </section>
+          )}
+        </>
       )}
     </div>
   )
