@@ -1,0 +1,140 @@
+.ja-account {
+  box-sizing: border-box;
+  width: min(540px, calc(100vw - 24px));
+  max-width: none;
+  max-height: min(89vh, 90dvh);
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 18px 90px #173f3950;
+}
+.ja-account::backdrop {
+  background: #102d2c70;
+  backdrop-filter: blur(3px);
+}
+.ja-account .ja-content {
+  padding: 0 clamp(16px, 4vw, 26px) 22px;
+  overflow-wrap: anywhere;
+}
+.ja-account .ja-heading {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 1;
+  background: var(--paper);
+  padding: 18px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.ja-account .ja-heading h2 {
+  font: 700 1.4rem var(--serif);
+  margin: 0;
+  color: var(--green);
+}
+.ja-account .ja-heading .btn {
+  padding: 8px;
+}
+.ja-account h3 {
+  font-weight: 650;
+  font-size: 1rem;
+  margin: 0 0 8px;
+  color: var(--green);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ja-account p {
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: var(--muted);
+  margin: 9px 0 13px;
+}
+.ja-account p:last-child {
+  margin-bottom: 0;
+}
+.ja-account .ja-wide {
+  width: 100%;
+  justify-content: center;
+  min-height: 45px;
+}
+.ja-account section,
+.ja-account details {
+  margin-top: 17px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.ja-account .ja-info {
+  padding: 14px;
+  margin-top: 14px;
+  border-radius: 8px;
+  background: #e9efe6;
+}
+.ja-account .ja-danger,
+.ja-account [role='alert'] {
+  color: #9d3b22;
+}
+.ja-account summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--green);
+  font-size: 0.95rem;
+}
+.ja-account label {
+  display: block;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.ja-account :is(input:not([type='checkbox']):not([hidden]), textarea) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 16px;
+  background: #fffef9;
+  color: var(--ink);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.ja-account button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ja-account .ja-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.ja-account pre {
+  padding: 10px;
+  background: #fffdf7;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-height: 210px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  margin: 4px 0 0;
+}
+@media (max-width: 450px) {
+  .ja-account .ja-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ja-account .btn {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

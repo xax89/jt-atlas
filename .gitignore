@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+.env*
+!.env.example
+*.pdf
+*.txt.bak
+*.log
+*.zip
+*.pem
