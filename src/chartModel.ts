@@ -9,6 +9,7 @@ type ChartData =
   | {
       kind: '圓環圖'
       slices: { label: string; share: number; amount?: number }[]
+      selectedCount?: number
       total: number
       context: string
     }
@@ -17,7 +18,7 @@ type ChartData =
   | { kind: '百格圖'; foods: { name: string; loss: number; kept: number }[] }
   | { kind: '時間軸'; events: { date: string; title: string; note: string }[] }
 type Trade = { country: string; share: number }
-export const formatValue = (value: number) => value.toLocaleString('zh-TW', { maximumFractionDigits: 2 })
+export const formatValue = (value: number) => value.toLocaleString('zh-TW', { maximumFractionDigits: 8 })
 function quantity(text: string) {
   // Read only the explicitly mapped column, never a number inside an arbitrary paragraph.
   const m = /^(?:約\s*)?([\d,]+(?:\.\d+)?)\s*(?:%|億|萬|萬人|萬平方公里|份|年)?$/.exec(text)

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { Marked } from 'marked'
-import { findStory, normalize, notesOf, num, source, stamp, stories, unique } from './model'
+import { findStory, normalize, notesOf, num, source, stamp, allStories as stories, unique } from './model'
 import type { Doc, Note } from './model'
 import './Notes.css'
 
@@ -30,6 +30,7 @@ type Props = {
 }
 
 const blocks = ['一句話重點', '背景', '角色', '時間線', '原因', '結果', '比較', '延伸閱讀', '來源與回鏈']
+import { labelFor, entries } from './shelf'
 const titleOf = (n: Note) => n.title.trim() || '未命名筆記'
 const escapeHtml = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -173,7 +174,9 @@ function exportMarkdown(batch: Note[], all: Note[], plain: boolean) {
     const refs = incoming(n, all).map(titleOf)
     const header = [
       '# ' + titleOf(n),
-      story ? '> 《圖解簡明世界局勢》' + source(story) + ' · ' + story.title : n.story && '> 事件 ' + n.story,
+      story
+        ? '> ' + (story.n ? '《圖解簡明世界局勢》' : '') + source(story) + ' · ' + story.title
+        : n.story && '> 事件 ' + n.story,
       n.tag && '> 標籤　' + n.tag,
       refs.length && '> 回鏈　' + refs.join('、'),
     ]
@@ -255,7 +258,7 @@ function prepareImport(batch: Note[], existing: Note[]) {
 function StoryOptions() {
   return stories.map((s) => (
     <option key={s.id} value={s.id}>
-      {num(s.n)}　{s.title}
+      {s.n ? num(s.n) : s.id.toUpperCase()}　{s.title}
     </option>
   ))
 }
@@ -276,13 +279,40 @@ export default function Notes({ data, patch, openStory, term, initialId, initial
   const current = notes.find((n) => n.id === id)
   const story = current && findStory(current.story)
 
-  function create(storyId = '') {
+  function create(input = '') {
+    const refs = input.split('|').filter(Boolean)
+    const storyId = refs.map((x) => x.split('@')[0]).find((k) => findStory(k)) || ''
+    const refsText =
+      refs.length > 1 || refs.some((r) => r.includes('@') || entries.has(r) || /^p\d+$/.test(r))
+        ? refs
+            .map((ref) => {
+              const [id, n] = ref.split('@')
+              const figure = entries.get(id)?.figures[Number(n)]
+              const link = /^p\d+$/.test(id)
+                ? '#page=' + id.slice(1)
+                : entries.has(id)
+                  ? '#read=' + id + (figure ? '&figure=' + n : '')
+                  : '#event=' + id
+              return (
+                '- [' +
+                labelFor(id) +
+                (figure ? ' · ' + figure.ref + ' ' + figure.title : '') +
+                '](' +
+                location.origin +
+                location.pathname +
+                link +
+                ')' +
+                (findStory(id) ? ' [[事件/' + id + ']]' : '')
+              )
+            })
+            .join('\n')
+        : ''
     const note: Note = {
       id: stamp(),
       title: findStory(storyId)?.title || '',
       story: storyId,
       tag: '',
-      body: '',
+      body: refsText ? '\n\n### 來源\n' + refsText + '\n' : '',
     }
     patch({ ['note:' + note.id]: note })
     setId(note.id)
@@ -570,7 +600,8 @@ export default function Notes({ data, patch, openStory, term, initialId, initial
         {story && (
           <button className="jn-source" onClick={() => openStory(story.id)}>
             <BookOpen size={16} />
-            《圖解簡明世界局勢》{source(story)}　回到事件
+            {story.n ? '《圖解簡明世界局勢》' : ''}
+            {source(story)}　回到事件
           </button>
         )}
         <div className="jn-between jn-tabs">

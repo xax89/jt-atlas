@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { reading, pageIndex, annual, tables, findPages } from '../src/readingIndex'
+import { items } from '../src/shelf'
 import { stories, topics, locations, categories, chapter, baseCards } from '../src/model'
 import guide from '../src/guide.json'
 
@@ -37,7 +38,8 @@ test('67 題導讀、地圖和事件年表的引頁可開啟，每個地點都�
     assert.equal(pageIndex.get(story.page)?.n, story.n, story.id)
     for (const [, , p] of story.time) assert.ok(pageIndex.has(p), story.id + ' ' + p)
   }
-  for (const place of Object.keys(locations)) assert.ok(findPages({ bookPlace: place }).length, place)
+  for (const place of Object.keys(locations))
+    assert.ok(findPages({ bookPlace: place }).length || items.some((e) => e.places[place]), place)
   assert.equal(new Set(baseCards.map((c) => c.id)).size, baseCards.length)
 })
 test('比較表欄數相符，圖表、校註和書頁可交叉篩選與搜尋', () => {

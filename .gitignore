@@ -4,7 +4,16 @@ dist/
 .env*
 !.env.example
 *.pdf
+*.epub
+*.azw3
+*.mobi
+*.csv
+*.tsv
+*.opf
 *.txt.bak
 *.log
 *.zip
 *.pem
+
+src/catalog.generated.json
+public/chapters/

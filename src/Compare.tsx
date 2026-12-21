@@ -23,7 +23,7 @@ const original: Edition = {
   id: 'world-2020',
   title: '圖解簡明世界局勢',
   edition: '2020 年版',
-  published: '2019 年 12 月（預行編目）',
+  published: '2020 年 12 月 5 日（版權頁初版一刷）',
   events: stories.map((s) => ({
     eventId: s.id,
     period: period(s),
@@ -221,7 +221,7 @@ export default function Compare({ initial, openStory }: { initial: string; openS
           <h2>{name(original)}</h2>
           <p>
             {all.length === 1
-              ? '目前僅收錄這一本書，尚無可對讀版本。'
+              ? '目前只有這本書的 2020 年版。也可到「跨書對讀」比較不同作品。'
               : '這件事目前只有一份來源。請改選標有「可對讀」的事件。'}
           </p>
         </div>

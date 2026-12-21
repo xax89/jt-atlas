@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   baseCards,
+  fullDeck,
   cardKinds,
   chapter,
   defs,
@@ -246,7 +247,7 @@ test('個人修改沿用識別碼，重建卡庫不重複、不復活刪卡，�
   const added: Card = { ...edit, id: 'local-copy' }
   const data: Doc = { ['card:' + edit.id]: edit, ['card:' + added.id]: added }
   const current = personalCards(data)
-  assert.equal(current.length, baseCards.length + 1)
+  assert.equal(current.length, fullDeck.length + 1)
   assert.deepEqual(
     current.filter((c) => c.id === edit.id),
     [edit],

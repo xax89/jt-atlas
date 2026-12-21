@@ -17,7 +17,12 @@ import type { BookPage, PageFilter } from './readingIndex'
 import './Reading.css'
 import ReadingChart from './ReadingChart'
 
+import { CopyRef } from './BookFigure'
+import { Trails } from './AtlasBooks'
+import type { Navigate } from './AtlasBooks'
+import { goodsName, products } from './shelf'
 type Props = {
+  nav: Navigate
   filter: PageFilter
   paper: number
   update: (changes: Partial<PageFilter>, paper?: number) => void
@@ -28,12 +33,13 @@ type Props = {
   rich: (text: string) => ReactNode
   choose: (e: SyntheticEvent) => void
   selection: string
-  makeCard: (text: string, story: string, prompt: string, citation: string) => void
+  makeCard: (text: string, story: string, prompt: string, citation: string, ref?: string) => void
 }
 function itemLabel(p: BookPage) {
   return [p.plot ? p.plot.kind : p.table ? '表' : '', p.check ? '註' : ''].filter(Boolean).join(' · ')
 }
 export default function Reading({
+  nav,
   filter,
   paper,
   update,
@@ -233,6 +239,37 @@ export default function Reading({
                   </details>
                 </>
               )}
+              <Trails id={'p' + current.page} nav={nav} />
+              <div className="row">
+                <button className="text-btn" onClick={() => nav.write('p' + current.page)}>
+                  引用此頁到筆記
+                </button>
+                <CopyRef
+                  text={
+                    '《圖解簡明世界局勢》2020 年版 · 書頁 ' +
+                    current.page +
+                    ' / PDF ' +
+                    (current.page + 4) +
+                    ' · ' +
+                    current.title
+                  }
+                />
+              </div>
+              {current.page === 215 && (
+                <div className="related-books">
+                  <h3>從原料看供應鏈</h3>
+                  <div className="row">
+                    {current.table?.rows
+                      .map(([n]) => goodsName(n))
+                      .filter((name) => products.includes(name))
+                      .map((name) => (
+                        <button key={name} className="chip" onClick={() => nav.products(name)}>
+                          {name}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
               <p>{rich(current.body)}</p>
               {current.fig && (
                 <section className="sheet-figure">
@@ -279,6 +316,7 @@ export default function Reading({
                     '',
                     current.title + '｜' + (selection ? '選文說明了什麼？' : '重點是什麼？'),
                     '2020 年版 · 書頁 ' + current.page + ' / PDF ' + (current.page + 4),
+                    'p' + current.page,
                   )
                 }
               >

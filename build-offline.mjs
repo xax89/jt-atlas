@@ -20,10 +20,19 @@ const assets = (await readdir(resolve(dist, 'assets')))
   .map((file) => 'assets/' + file)
 if (!assets.some((name) => name.endsWith('.js'))) throw Error('No Vite JavaScript assets found')
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
+const chapterFiles = (await readdir(resolve(dist, 'chapters')))
+  .filter((name) => /^[abc]-\d{3}-[a-f0-9]{12}\.json$/.test(name))
+  .sort()
+  .map((name) => 'chapters/' + name)
 const files = await Promise.all(
-  [...leaf, ...assets].map(async (name) => {
+  [...leaf, ...assets, ...chapterFiles].map(async (name) => {
     const bytes = await readFile(resolve(dist, name))
-    return { name, hash: sha(bytes), bytes: bytes.length }
+    return {
+      name,
+      hash: sha(bytes),
+      bytes: bytes.length,
+      section: name.startsWith('chapters/') ? name.split('/')[1].slice(0, 5) : '',
+    }
   }),
 )
 const manifest = {
@@ -45,8 +54,10 @@ function service(manifest) {
   const catalog = prefix + 'catalog'
   const url = (path) => new URL(path, root).href
   const marker = url('__offline_public__')
-  const parts = ['政治', '經濟', '社會']
+  const core = ['政治', '經濟', '社會']
+  const parts = [...core, ...manifest.files.map((f) => f.section).filter(Boolean)]
   const pack = (version) => prefix + 'files:' + version
+  const bucket = (s) => s.bucket || pack(s.version)
   const get = async () => (await caches.match(marker, { cacheName: catalog }))?.json()
   async function put(record) {
     const cache = await caches.open(catalog)
@@ -58,18 +69,19 @@ function service(manifest) {
   async function inspect() {
     const saved = await get()
     if (!saved) return
-    const cache = await caches.open(pack(saved.version))
+    const cache = await caches.open(bucket(saved))
     const names = new Set((await cache.keys()).map((request) => request.url))
     return { ...saved, complete: saved.files.every((path) => names.has(url(path))) }
   }
 
   // The active version changes only after all public files have passed integrity checks.
   async function install(sections, previous) {
-    const id = pack(manifest.version)
+    const files = manifest.files.filter((f) => !f.section || sections.includes(f.section))
+    const id = pack(manifest.version) + '-' + (previous?.bucket?.endsWith('-1') ? '2' : '1')
     const destination = await caches.open(id)
-    const old = previous ? pack(previous.version) : ''
+    const old = previous ? bucket(previous) : ''
     try {
-      for (const file of manifest.files) {
+      for (const file of files) {
         const path = url(file.name)
         if (old) {
           const cached = await caches.match(path, { cacheName: old })
@@ -95,10 +107,11 @@ function service(manifest) {
       }
       await put({
         sections,
+        bucket: id,
         version: manifest.version,
-        size: manifest.size,
-        files: manifest.files.map((file) => file.name),
-        hashes: Object.fromEntries(manifest.files.map((file) => [file.name, file.hash])),
+        size: files.reduce((s, f) => s + f.bytes, 0),
+        files: files.map((file) => file.name),
+        hashes: Object.fromEntries(files.map((file) => [file.name, file.hash])),
       })
     } catch (err) {
       if (id !== old) await caches.delete(id)
@@ -111,7 +124,12 @@ function service(manifest) {
   async function handle({ command, section }) {
     const state = await inspect()
     if (command === 'remove' || command === 'save') {
-      const target = section === '全部' ? parts : parts.filter((p) => p === section)
+      const target =
+        section === '全部'
+          ? parts
+          : section === 'w'
+            ? core
+            : parts.filter((p) => p === section || (/^[abc]$/.test(section) && p.startsWith(section + '-')))
       if (!target.length) throw Error('invalid')
       const selected = new Set(state?.sections || [])
       for (const p of target) command === 'save' ? selected.add(p) : selected.delete(p)
@@ -122,8 +140,12 @@ function service(manifest) {
           if (name.startsWith(prefix + 'files:')) await caches.delete(name)
         }
         await caches.delete(catalog)
-      } else if (command === 'remove' || (state?.complete && state.version === manifest.version)) {
-        await put({ ...state, sections })
+      } else if (
+        state?.complete &&
+        state.version === manifest.version &&
+        state.sections.join() === sections.join()
+      ) {
+        return handle({ command: 'status' })
       } else {
         await install(sections, state)
       }
@@ -134,6 +156,7 @@ function service(manifest) {
     return {
       version: manifest.version,
       size: manifest.size,
+      baseSize: manifest.files.filter((f) => !f.section).reduce((s, f) => s + f.bytes, 0),
       sections: after?.sections || [],
       savedVersion: after?.version || '',
       savedSize: after?.size || 0,
@@ -174,15 +197,17 @@ function service(manifest) {
     )
       return
     const parsed = new URL(req.url)
-    if (
-      parsed.hash &&
-      !/^#(?:(?:place|event)=[^&;=]+|page=[0-9]{1,3}|pages|charts(?:=[0-9]{1,3})?)$/.test(parsed.hash)
-    )
-      return
+    if (parsed.hash) {
+      const keys = parsed.hash.slice(1).split('&')
+      const allowed =
+        /^(?:(?:place|event|read|cross|supply|good|books|layers|metric)=[a-zA-Z\d_%.,-]{0,400}|(?:from|to|figure|unknown)=\d{1,4}|page=\d{1,3}|pages|figures=all|charts(?:=\d{1,3})?)$/
+      if (!keys.every((x) => allowed.test(x))) return
+    }
     const path = parsed.pathname.slice(root.pathname.length) || 'index.html'
     // Only same-origin public shell assets are eligible. OAuth callbacks bypass this handler.
     if (
       !manifest.files.some((file) => file.name === path) &&
+      !/^chapters\/[a-c]-\d{3}-[a-f0-9]{12}\.json$/.test(path) &&
       !/^assets\/[A-Za-z0-9_.-]+\.(js|css|woff2?|png|svg|webp)$/.test(path)
     )
       return
@@ -191,7 +216,7 @@ function service(manifest) {
         try {
           const saved = await get()
           if (saved?.files.includes(path)) {
-            const response = await caches.match(url(path), { cacheName: pack(saved.version) })
+            const response = await caches.match(url(path), { cacheName: bucket(saved) })
             if (response) return response
           }
         } catch {

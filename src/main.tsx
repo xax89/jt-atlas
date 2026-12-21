@@ -5,7 +5,6 @@ import { createRoot } from 'react-dom/client'
 import {
   BookOpen,
   MapPinned,
-  LibraryBig,
   Network,
   Search,
   UserRound,
@@ -21,26 +20,18 @@ import {
   NotebookPen,
   Map as MapIcon,
   Layers,
-  BookMarked,
   Plus,
-  Clock3,
   Compass,
-  GraduationCap,
-  Download,
-  Check,
   Share2,
-  Copy,
-  History,
   RotateCcw,
-  CalendarRange,
   ChartNoAxesCombined,
   Globe2,
-  Highlighter,
   List,
 } from 'lucide-react'
 import {
   keys,
-  stories,
+  stories as originalStories,
+  allStories as stories,
   locations,
   defs,
   topics,
@@ -50,7 +41,6 @@ import {
   num,
   chapter,
   source,
-  categories,
   years,
   unique,
   searchStory,
@@ -60,7 +50,7 @@ import {
   personalCards,
   findStory,
 } from './model'
-import type { Story, Card, Doc } from './model'
+import type { Story, Card } from './model'
 import './style.css'
 import AtlasMap from './Map'
 import Reading from './Reading'
@@ -70,8 +60,37 @@ import Notes from './Notes'
 import Cards from './Cards'
 import { useAccount } from './account'
 
+import {
+  AtlasDoors,
+  Stacks,
+  Duplex,
+  BookReader,
+  CombinedCharts,
+  Supply,
+  Trails,
+  NewDetail,
+  figureMatch,
+} from './AtlasBooks'
+import type { Navigate } from './AtlasBooks'
+import {
+  entries,
+  volumes,
+  items,
+  bookOf,
+  byScope,
+  blankScope,
+  productMap,
+  shortName,
+  products,
+  topicOf,
+  kindFor,
+} from './shelf'
+import { combineEvents, timelineRows, byline } from './events'
+import { pairs } from './connections'
+import { Filters, scopeParams, scopeState, scopeLabel } from './MapFilters'
+import { metricChoices, metricFor } from './indicators'
 const pages = ['關係地圖', '議題索引', '事件年表', '知識筆記', '複習中心', '我的書庫']
-const noFilter = { kind: '全部', lo: 0, hi: 0 }
+const noFilter = { kind: '全部', ...blankScope }
 const init = {
   ...noFilter,
   tab: 0,
@@ -82,6 +101,16 @@ const init = {
   needle: '',
   topic: 0,
   paper: 0,
+  volumeId: '',
+  figure: -1,
+  cross: '',
+  commodity: '',
+  offset: 0,
+  shelfQuery: '',
+  shelfKind: '',
+  differences: false,
+  selection: [] as string[],
+  drawer: 0,
   pageFilter: clearPages,
   card: '',
   story: '',
@@ -96,6 +125,23 @@ const start = Math.min(...allYears),
   end = Math.max(...allYears)
 function initial() {
   const url = new URLSearchParams(location.hash.slice(1))
+  const scope = scopeState(url)
+  scope.metric = metricFor(url.get('metric') || '')?.key || ''
+  const id = url.get('read') || ''
+  if (entries.has(id))
+    return {
+      ...init,
+      tab: 1,
+      mode: 'book',
+      volumeId: id,
+      figure: url.has('figure') ? Number(url.get('figure')) : -1,
+    }
+  if (url.has('cross')) return { ...init, tab: 1, mode: 'cross', cross: url.get('cross') || '' }
+  if (url.has('supply')) {
+    const product = normalize(url.get('supply') || '')
+    return { ...init, tab: 1, mode: 'supply', commodity: products.includes(product) ? product : '黃豆' }
+  }
+  if (url.has('figures')) return { ...init, ...scope, tab: 1, mode: 'figures' }
   if (url.has('charts')) {
     const pageFilter = { ...clearPages, group: '圖表集' }
     const target = Number(url.get('charts'))
@@ -109,6 +155,7 @@ function initial() {
   const place = url.get('place') || ''
   return {
     ...init,
+    ...scope,
     id: story?.id || '',
     place: locations[place] && Object.hasOwn(locations, place) ? place : '',
   }
@@ -152,12 +199,15 @@ const properNames = new Set(
     ' ',
   ),
 )
-const allTerms = new Set([...keys(defs), ...properNames])
+const allTerms = new Set([
+  ...keys(defs),
+  ...properNames,
+  ...stories.flatMap((s) => s.terms).filter((t) => t.length > 1),
+])
 const today = (time: number) => new Date(time).toLocaleDateString('zh-TW')
 const filterStory = (s: Story, v: View) =>
-  (v.kind === '全部' || chapter(s.n) === v.kind) &&
-  (!(v.lo || v.hi) ||
-    (years(s).length > 0 && Math.max(...years(s)) >= (v.lo || start) && Math.min(...years(s)) <= (v.hi || end)))
+  (v.kind === '全部' || (s.n ? chapter(s.n) === v.kind : topicOf(s).includes(v.kind))) && byScope(s, v)
+const pill = (s: Story) => (s.n ? chapter(s.n) : shortName(s.id))
 function App() {
   const [v, setV] = useState<View>(initial)
   const [pop, popup] = useState(''),
@@ -171,39 +221,51 @@ function App() {
     timer.current = window.setTimeout(() => say(''), 3000)
   }, [])
   const { data, patch, personal, identity, show, panel } = useAccount(toast)
-  const [selected, select] = useState(''),
-    [tall, expand] = useState(false)
+  const [selected, select] = useState('')
+  const expand = (drawer: number) => setV((s) => ({ ...s, drawer }))
   const [pageNo, setPageNo] = useState(0)
   const pane = useRef<HTMLElement>(null),
     touch = useRef(0)
 
   const topicsKey = v.tab + '-' + v.id + '-' + v.place + '-' + v.mode
-  const story = findStory(v.id),
+  const sourceStory = findStory(v.id),
     place = v.place
-  const active = useMemo(() => stories.filter((s) => filterStory(s, v)), [v.kind, v.lo, v.hi])
+  const metric = metricFor(v.metric)
+  const active = useMemo(
+    () =>
+      stories
+        .filter((s) => filterStory(s, v))
+        .map((s) => productMap(s, v.product))
+        .filter((s) => !v.place || v.tab === 0 || !!s.places[v.place]),
+    [v.tab, v.place, v.kind, v.lo, v.hi, v.layers, v.books, v.product, v.undated],
+  )
+  const combined = useMemo(() => combineEvents(active), [active])
+  const story = combined.find((s) => s.id === v.id) || sourceStory
   const picks = useMemo(() => {
     const featured = ['ma-xi', 'yen', 'long-term-care']
       .map((id) => active.find((s) => s.id === id))
       .filter((s): s is Story => !!s)
     return unique([...featured, ...active]).slice(0, 3)
   }, [active])
-  const local = place ? active.filter((s) => s.places[place]) : active
+  const local = place ? combined.filter((s) => s.places[place]) : combined
   const mapStories = story ? [story] : place ? local : active
   const bookPlaces = useMemo(
     () =>
-      v.lo || v.hi || v.memory
+      v.lo || v.hi || v.memory || v.layers.length || v.product || (v.books.length && !v.books.includes('w'))
         ? []
         : unique(reading.filter((r) => matchesSection(r, v.kind)).flatMap((r) => r.places)),
-    [v.lo, v.hi, v.kind, v.memory],
+    [v.lo, v.hi, v.kind, v.memory, v.layers, v.product, v.books],
   )
-  const visible = unique(
-    mapStories.flatMap((s) => keys(s.places)).concat(place ? [place] : story ? [] : bookPlaces),
-  )
-  const links = (story ? [story] : place ? local : []).flatMap((s) =>
+  const visible =
+    metric && !v.memory
+      ? Object.keys(metric.values)
+      : unique(mapStories.flatMap((s) => keys(s.places)).concat(place ? [place] : story ? [] : bookPlaces))
+  const links = (metric ? [] : story ? [story] : place ? local : v.product ? combined : []).flatMap((s) =>
     s.links.map(([from, to, type]) => ({ from, to, type, id: s.id })),
   )
   const cards = useMemo(() => personalCards(data).filter((c) => !data['hide:' + c.id]), [data])
-  const scope = cards.filter((c) => !c.story || active.some((s) => s.id === c.story))
+  const activeIds = new Set(active.map((s) => s.id))
+  const scope = cards.filter((c) => !c.story || activeIds.has(c.story) || c.refs?.some((r) => activeIds.has(r)))
   const memory = v.memory
     ? Object.fromEntries(visible.map((p) => [p, status(scope, data, p).grade]))
     : undefined
@@ -212,13 +274,38 @@ function App() {
   const notesFor = (id: string) => notes.filter((n) => n.story === id || n.body.includes('[[事件/' + id + ']]'))
   const [route, setRoute] = useState<View[]>([])
   function go(changes: Partial<View>, reset = false, push = true) {
-    const next = { ...(reset ? init : v), ...changes }
-    if (push) setRoute((prev) => [...prev.slice(-48), v])
+    const next = {
+      ...(reset ? init : v),
+      offset: 0,
+      drawer: 0,
+      shelfQuery: '',
+      shelfKind: '',
+      differences: false,
+      selection: [],
+      ...changes,
+    }
+    const prior = { ...v, offset: pane.current?.scrollTop || 0 }
+    if (push) setRoute((prev) => [...prev.slice(-48), prior])
     setV(next)
     popup('')
     select('')
-    expand(false)
     setPageNo(0)
+    if (personal && next.mode === 'book' && next.volumeId && push) {
+      const id = next.volumeId
+      patch({
+        ['read:' + id]: true,
+        ['trail:' + id]: {
+          tab: 1,
+          mode: 'book',
+          id,
+          volumeId: id,
+          figure: next.figure,
+          place: '',
+          date: Date.now(),
+        },
+        last: id,
+      })
+    }
     if (personal && next.tab === 0 && (next.id || next.place) && push) {
       const key = next.id || next.place
       patch({
@@ -233,14 +320,33 @@ function App() {
     go(route.at(-1)!, true, false)
   }
   const tab = (i: number) =>
-    go({ tab: i, ...(i === 0 || i === 1 || i === 2 ? { kind: v.kind, lo: v.lo, hi: v.hi } : {}) }, true)
+    go(
+      {
+        tab: i,
+        ...(i === 0 || i === 1 || i === 2
+          ? {
+              place: v.tab <= 2 && !v.id && (i !== 0 || v.tab !== 0) ? v.place : '',
+              kind: v.kind,
+              lo: v.lo,
+              hi: v.hi,
+              books: v.books,
+              layers: v.layers,
+              product: v.product,
+              undated: v.undated,
+              metric: i === 0 ? v.metric : '',
+            }
+          : {}),
+      },
+      true,
+    )
   const openStory = (id: string, when = '') => {
     const s = findStory(id)
     if (!s) return toast('找不到這個事件。')
+    if (!s.n && !keys(s.places).length) return go({ tab: 1, mode: 'book', volumeId: id }, true)
     go({
       tab: 0,
       id,
-      place: s.places[place] ? place : '',
+      place: (combined.find((x) => x.id === s.id) || s).places[place] ? place : '',
       pageFilter: clearPages,
       paper: 0,
       detail: !!when,
@@ -248,6 +354,7 @@ function App() {
       memory: false,
       mode: '',
       ...(filterStory(s, v) ? {} : noFilter),
+      metric: '',
     })
   }
   const openPlace = (name: string, reset = false) =>
@@ -298,9 +405,9 @@ function App() {
   }
   const graph = (id: string) => go({ tab: 1, mode: 'graph', focus: id }, true)
   const memoryView = () => needed(() => go({ tab: 0, memory: true }, true))
-  const makeCard = (text: string, storyId: string, prompt = '', citation = '') =>
+  const makeCard = (text: string, storyId: string, prompt = '', citation = '', ref = '') =>
     needed(() => {
-      const old = cards.find((c) => c.story === storyId && c.a === text)
+      const old = cards.find((c) => c.story === storyId && c.a === text && (!ref || c.refs?.includes(ref)))
       if (old) {
         seeCards('', '', '', old.id)
         toast('這段內容已在你的卡庫')
@@ -314,6 +421,7 @@ function App() {
         kind: '問答',
         q: prompt || (s ? s.title + '｜' : '') + '這段的重點是什麼？',
         ...(citation ? { citation } : {}),
+        ...(ref ? { refs: [ref] } : {}),
         a: text,
         place: '',
         tag: '選文',
@@ -323,6 +431,38 @@ function App() {
       toast('已加入卡庫，可以直接修改題目。')
       seeCards('', '', '', id)
     })
+  const nav: Navigate = {
+    back,
+    map: openStory,
+    place: (p) => (v.mode === 'supply' ? go({ product: v.commodity, place: p }, true) : openPlace(p, true)),
+    state: v,
+    adjust: (changes) => setV((prev) => ({ ...prev, ...changes })),
+    source: (id, figure = -1) => {
+      if (id.includes('@')) {
+        const [key, n] = id.split('@')
+        id = key
+        figure = Number(n)
+      }
+      if (/^p\d+$/.test(id)) return readPage(Number(id.slice(1)))
+      if (id === v.volumeId && v.mode === 'book' && v.figure === figure && figure >= 0)
+        return document.getElementById('figure-' + figure)?.scrollIntoView({ block: 'start' })
+      if (entries.has(id)) return go({ tab: 1, mode: 'book', volumeId: id, figure }, true)
+      openStory(id)
+    },
+    cross: (key) => go({ tab: 1, mode: 'cross', cross: key }, true),
+    products: (name = '') =>
+      go(
+        { tab: 1, mode: 'supply', commodity: name || products.find((x) => x === '黃豆') || products[0] || '' },
+        true,
+      ),
+    charts: () =>
+      go({ tab: 1, mode: 'figures', id: '', place: '', metric: '', shelfQuery: pop === 'search' ? query : '' }),
+    library: () => tab(5),
+    version: () => popup('compare'),
+    write: (id) => write('new', id),
+    metric: (id, n) => go({ metric: id + '.' + n }, true),
+    card: (key) => seeCards('', '', '', 'cross-' + key),
+  }
   const saved = (key: string) => !!data['star:' + key]
   const star = (key: string) => (
     <button
@@ -356,30 +496,43 @@ function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+  const args = scopeParams(v)
+  if (v.tab === 0) {
+    if (story) args.set('event', story.id)
+    else if (place) args.set('place', place)
+  }
+  if (v.mode === 'figures') args.set('figures', 'all')
   const publicPath =
     location.pathname +
-    (v.mode === 'pages'
-      ? v.paper
-        ? (v.pageFilter.group === '圖表集' ? '#charts=' : '#page=') + v.paper
-        : '#pages'
-      : story
-        ? '#' + new URLSearchParams({ event: story.id })
-        : v.tab === 0 && place
-          ? '#' + new URLSearchParams({ place })
-          : '')
+    (v.mode === 'book'
+      ? '#read=' + v.volumeId + (v.figure >= 0 ? '&figure=' + v.figure : '')
+      : v.mode === 'cross'
+        ? '#cross=' + encodeURIComponent(v.cross)
+        : v.mode === 'supply'
+          ? '#supply=' + encodeURIComponent(v.commodity)
+          : v.mode === 'pages'
+            ? v.paper
+              ? (v.pageFilter.group === '圖表集' ? '#charts=' : '#page=') + v.paper
+              : '#pages'
+            : (v.tab === 0 || v.mode === 'figures') && args.size
+              ? '#' + args.toString()
+              : '')
   useEffect(() => {
     if (!location.hash.includes('access_token') && !location.search.includes('code='))
       history.replaceState(null, '', publicPath)
     document.title =
-      ((v.mode === 'pages' && pageIndex.get(v.paper)?.title) ||
+      ((v.mode === 'book' && entries.get(v.volumeId)?.title) ||
+        (v.mode === 'cross' && '跨書對讀') ||
+        (v.mode === 'supply' && v.commodity + '供應鏈') ||
+        (v.mode === 'pages' && pageIndex.get(v.paper)?.title) ||
         story?.title ||
         (v.tab ? pages[v.tab] : place) ||
         'JT Atlas') + '｜世界知識圖誌'
-    pane.current?.scrollTo(0, 0)
+    pane.current?.scrollTo(0, v.offset || 0)
   }, [topicsKey, publicPath])
   useEffect(() => {
     const navigate = () => {
-      if (/^#(?:page=\d+|pages|charts(?:=\d+)?|event=.+|place=.+)$/.test(location.hash)) {
+      if (!location.hash.includes('access_token') && !location.search.includes('code=')) {
         setRoute((prev) => [...prev.slice(-48), v])
         setV(initial())
         select('')
@@ -431,7 +584,7 @@ function App() {
     <button className="story-item" key={s.id} onClick={() => openStory(s.id)}>
       <span>
         <small>
-          {chapter(s.n)}　{period(s)}
+          {pill(s)}　{period(s)} · {byline(s.id)}
         </small>
         <b>{s.title}</b>
         <span className="muted">{keys(s.places).join(' · ')}</span>
@@ -439,17 +592,34 @@ function App() {
       <ChevronRight size={18} />
     </button>
   )
+  const lens = (
+    <button
+      className={'map-option lens-toggle' + (scopeParams(v).size ? ' active' : '')}
+      onClick={() => popup('filters')}
+      aria-label="書籍、圖層與時間"
+    >
+      <Layers size={17} />{' '}
+      <span className="lens-wide">
+        {metric ? '地圖指標' : scopeParams(v).size ? scopeLabel(v) : '四書 · 圖層與時間'}
+      </span>
+      <span className="lens-narrow">
+        {metric
+          ? '地圖指標'
+          : v.lo && v.lo === v.hi
+            ? v.lo + ' 年'
+            : scopeParams(v).size
+              ? '篩選中'
+              : '四書篩選'}
+      </span>
+    </button>
+  )
   const filter = (
-    <div className="atlas-tabs">
-      {categories.map((c) => (
-        <button
-          key={c}
-          aria-pressed={c === v.kind}
-          onClick={() => setV({ ...v, kind: c, id: '', detail: false })}
-        >
-          {c}
-        </button>
-      ))}
+    <div className="row">
+      {lens}
+      <button className="btn compact" onClick={() => nav.products(v.product)}>
+        <Compass size={16} />
+        商品供應鏈
+      </button>
     </div>
   )
   function searchModal() {
@@ -458,8 +628,17 @@ function App() {
     const places = keys(locations).filter((p) => normalize(p + ' ' + locations[p][3]).includes(q))
     const results = stories.filter(
       (s) =>
-        searchStory(s, q) || normalize(guide[s.n - 1].intro + guide[s.n - 1].highlights.join(' ')).includes(q),
+        searchStory(s, q) ||
+        !!(s.n && normalize(guide[s.n - 1].intro + guide[s.n - 1].highlights.join(' ')).includes(q)),
     )
+    const foundFigures = q
+      ? items.flatMap((e) => e.figures.map((f, k) => ({ e, f, k })).filter((x) => figureMatch(x.f, q)))
+      : []
+    const crossHits = q
+      ? pairs.filter((r) => normalize([r.title, r.place, r.common, ...r.evidence].join(' ')).includes(q))
+      : []
+    const foundBooks = volumes.filter((b) => normalize(b.title + b.author + b.edition).includes(q))
+    const foundGoods = products.filter((p) => normalize(p).includes(q))
     const terms = keys(defs).filter((t) => normalize(t + defs[t]).includes(q)),
       privateList = notes.filter((n) => normalize(n.body + n.title + n.tag).includes(q)),
       personalMatches = cards.filter((c) => data['card:' + c.id] && normalize(c.q + c.a).includes(q))
@@ -487,6 +666,7 @@ function App() {
                 ))}
             </div>
             <h3>從書中探索</h3>
+            <AtlasDoors nav={nav} />
             <button className="story-item" onClick={() => readPage()}>
               <span>
                 書頁與圖表 <small>可輸入書頁或 PDF 頁序，例如 PDF 37</small>
@@ -517,6 +697,59 @@ function App() {
                 《圖解簡明世界局勢》2020 年版
                 <ChevronRight />
               </button>
+            )}
+            {foundBooks.map((b) => (
+              <button key={b.code} className="story-item" onClick={() => nav.source(b.entries[0].id)}>
+                《{b.title}》　{b.author}
+                <ChevronRight />
+              </button>
+            ))}
+            {crossHits.length > 0 && (
+              <>
+                <h3>跨書對讀 · {crossHits.length}</h3>
+                {crossHits.map((p) => (
+                  <button key={p.key} className="story-item" onClick={() => nav.cross(p.key)}>
+                    <span>
+                      <small>{p.relation}</small>
+                      {p.title}
+                    </span>
+                    <ChevronRight size={16} />
+                  </button>
+                ))}
+              </>
+            )}
+            {foundGoods.length > 0 && (
+              <>
+                <h3>商品供應鏈</h3>
+                <div className="row">
+                  {foundGoods.map((p) => (
+                    <button className="chip" key={p} onClick={() => nav.products(p)}>
+                      {p}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {foundFigures.length > 0 && (
+              <>
+                <h3>新書圖表 · {foundFigures.length}</h3>
+                {foundFigures.slice(0, 8).map(({ e, f, k }) => (
+                  <button className="story-item" key={e.id + k} onClick={() => nav.source(e.id, k)}>
+                    <span>
+                      {f.title}
+                      <small>
+                        {shortName(e.id)} · {f.ref}
+                      </small>
+                    </span>
+                    <ChevronRight size={16} />
+                  </button>
+                ))}
+                {foundFigures.length > 8 && (
+                  <button className="text-btn" onClick={nav.charts}>
+                    開啟四書圖表集
+                  </button>
+                )}
+              </>
             )}
             {personal && privateList.length + personalMatches.length > 0 && (
               <>
@@ -559,8 +792,8 @@ function App() {
                 ))}
               </>
             )}
-            <h3>書中事件 · {results.length}</h3>
-            {results.map(slice)}
+            <h3>書中事件與書段 · {combineEvents(results).length}</h3>
+            {combineEvents(results).map(slice)}
             {terms.length > 0 && (
               <>
                 <h3>詞條</h3>
@@ -573,7 +806,11 @@ function App() {
                 </div>
               </>
             )}
-            {!terms.length &&
+            {!crossHits.length &&
+              !foundBooks.length &&
+              !foundGoods.length &&
+              !foundFigures.length &&
+              !terms.length &&
               !places.length &&
               !results.length &&
               !foundPages.length &&
@@ -586,6 +823,68 @@ function App() {
   }
 
   function detail(s: Story) {
+    if (!s.n)
+      return (
+        <>
+          <div className="s-meta">
+            {shortName(s.id)}　／　{period(s)} · {byline(s.id)}
+          </div>
+          <h1>{s.title}</h1>
+          <div className="role-list">
+            {Object.entries(s.places).map(([name, role]) => (
+              <button key={name} onClick={() => openPlace(name)}>
+                <strong>{name}</strong>
+                <span>{role}</span>
+                <ArrowUpRight size={15} />
+              </button>
+            ))}
+          </div>
+          <h3>書中整理</h3>
+          <section className="editorial" onMouseUp={choose} onTouchEnd={choose}>
+            <p>{pageText(s.summary)}</p>
+          </section>
+          <div className="row reader-tools">
+            <button className="text-btn" onClick={() => write('new', s.id)}>
+              <NotebookPen />
+              筆記
+            </button>
+            <button
+              className="text-btn"
+              onClick={() => makeCard(selected || s.summary, s.id, s.title, source(s))}
+            >
+              <Plus />
+              {selected ? '選文製卡' : '製卡'}
+            </button>
+            <button className="text-btn" onClick={() => graph(s.id)}>
+              <Network />
+              關聯圖
+            </button>
+          </div>
+          {s.id === 'a-09-2' && (
+            <button className="sheet-ref" onClick={() => openPlace('荷蘭', true)}>
+              <span>
+                荷蘭 · 受禁運影響的市場<small>《圖解簡明世界局勢》書頁 132 · 延伸到溫室與玫瑰貿易</small>
+              </span>
+              <ArrowUpRight />
+            </button>
+          )}
+          <NewDetail id={s.id} nav={nav} />
+          <div className="row smallspace">
+            {s.terms.map((t) => (
+              <button className="chip" key={t} onClick={() => word(t)}>
+                {t}
+              </button>
+            ))}
+          </div>
+          {personal &&
+            notesFor(s.id).map((n) => (
+              <button key={n.id} className="story-item" onClick={() => write(n.id)}>
+                {n.title || n.body.slice(0, 32)}
+                <ChevronRight />
+              </button>
+            ))}
+        </>
+      )
     const figures = findPages({ topic: s.n, group: '圖表集' })
     const entry = guide[s.n - 1]
     const extra = stories
@@ -682,6 +981,8 @@ function App() {
             本題圖表 · {figures.length} 張<ArrowUpRight />
           </button>
         )}
+        <Trails id={s.id} nav={nav} />
+        <Trails id={'p' + s.page} nav={nav} />
         <h3>延伸補充 · 詞解</h3>
         <div className="row">
           {s.terms.map((t) => (
@@ -756,7 +1057,10 @@ function App() {
   function region() {
     const others = unique(local.flatMap((s) => keys(s.places))).filter((p) => p !== place)
     const placeFilter = { bookPlace: place, section: v.kind === '全部' ? '' : v.kind }
-    const refs = v.lo || v.hi ? [] : findPages(placeFilter)
+    const refs =
+      v.lo || v.hi || v.product || v.layers.length || (v.books.length && !v.books.includes('w'))
+        ? []
+        : findPages(placeFilter)
     const samePage = !local.length ? unique(refs.flatMap((r) => r.places)).filter((p) => p !== place) : []
     const atHome = local.filter((s) => keys(s.places).length === 1)
     const list = Object.fromEntries(others.map((p) => [p, local.filter((s) => s.places[p])]))
@@ -764,8 +1068,26 @@ function App() {
       <>
         <div className="s-meta">
           {v.memory ? '記憶地圖' : '關係地圖'}　／　{local.length} 件事
+          {scopeParams(v).size > 0 && !metric ? ' · ' + scopeLabel(v) : ''}
         </div>
         <h1>{place}</h1>
+        {v.product && (
+          <button className="text-btn" onClick={() => nav.products(v.product)}>
+            回看{v.product}供應鏈 · 箭頭表示書中流向，線寬不代表交易量
+          </button>
+        )}
+        {metric && (
+          <button className="sheet-ref" onClick={() => nav.source(metric.id, metric.figure)}>
+            <span>
+              {metric.title}
+              <br />
+              <b>
+                {metric.values[place] ?? '未列'} {metric.unit}
+              </b>
+            </span>
+            <ArrowUpRight />
+          </button>
+        )}
         {v.memory && (
           <section className="memory">
             <b>
@@ -899,26 +1221,36 @@ function App() {
   }
   const toolbar = (
     <div className="atlas-controls">
-      {filter}
+      {lens}
+      <button aria-label="跨書對讀" className="map-option map-pair" onClick={() => nav.cross('')}>
+        <BookOpen size={17} />
+        <span>跨書對讀</span>
+      </button>
       <button
         className={'map-option ' + (v.memory ? 'active' : '')}
-        onClick={() => needed(() => setV({ ...v, memory: !v.memory }))}
+        aria-label={v.memory ? '關係地圖' : '記憶地圖'}
+        onClick={() => needed(() => setV({ ...v, metric: '', memory: !v.memory }))}
         title={v.memory ? '切換關係地圖' : '切換記憶地圖'}
       >
         <MapPinned size={17} />
         <span>{v.memory ? '關係地圖' : '記憶地圖'}</span>
       </button>
-      {!!(v.lo || v.hi) && (
-        <button className="map-option" onClick={() => setV({ ...v, lo: 0, hi: 0 })}>
-          {v.lo || start}–{v.hi || end}
-          <X size={14} />
+      {scopeParams(v).size > 0 && (
+        <button className="map-option map-reset" aria-label="清除篩選" onClick={() => go({}, true)}>
+          <X size={15} />
         </button>
       )}
     </div>
   )
   const atlas = (
-    <div className={'atlas-board ' + (place || story ? 'split' : '') + (tall ? ' tall' : '')}>
-      <section className="mapstage">
+    <div
+      className={
+        'atlas-board ' +
+        (place || story ? 'split' : '') +
+        (v.drawer > 0 ? ' tall' : v.drawer < 0 ? ' folded' : '')
+      }
+    >
+      <section className={'mapstage' + (metric ? ' metric-active' : '')}>
         <AtlasMap
           places={locations}
           visible={visible}
@@ -926,19 +1258,34 @@ function App() {
           links={links}
           selected={v.id}
           memory={memory}
+          indicator={v.memory ? undefined : metric?.values}
           onPlace={(p) => openPlace(p)}
           onStory={(id) => openStory(id)}
         />
         {toolbar}
-        <div className="map-legend">
+        {metric && (
+          <button className="metric-key" onClick={() => nav.source(metric.id, metric.figure)}>
+            <b>{metric.title}</b>
+            <span>
+              {Math.min(...Object.values(metric.values))}
+              <i />
+              {Math.max(...Object.values(metric.values))} {metric.unit}
+            </span>
+            <small>斜紋為未列資料 · 回到圖表 ↗</small>
+          </button>
+        )}
+        <div className="map-legend" hidden={!!metric} style={metric ? { display: 'none' } : undefined}>
           {v.memory ? (
             grades.map((g, i) => (
               <span className={'g' + i} key={g}>
                 {['！', '△', '✓'][i]} {g}
               </span>
             ))
-          ) : story || place ? (
-            ['互動', '影響', '地點', '比較'].map((t) => (
+          ) : story || place || v.product ? (
+            (v.product
+              ? ['供應', '比較']
+              : ['互動', '影響', '地點', '比較', ...(links.some((l) => l.type === '供應') ? ['供應'] : [])]
+            ).map((t) => (
               <span className={'swatch k' + t} key={t}>
                 {t}
               </span>
@@ -969,7 +1316,9 @@ function App() {
           }}
           onTouchEnd={(e) => {
             if (e.currentTarget.scrollTop <= 3 && Math.abs(e.changedTouches[0].clientY - touch.current) > 65)
-              expand(e.changedTouches[0].clientY < touch.current)
+              expand(
+                Math.max(-1, Math.min(1, v.drawer + (e.changedTouches[0].clientY < touch.current ? 1 : -1))),
+              )
           }}
         >
           <div className="reader-bar row between">
@@ -977,8 +1326,12 @@ function App() {
               <ArrowLeft />
               返回
             </button>
-            <button className="icon mobile-only" aria-label="調整閱讀面板" onClick={() => expand(!tall)}>
-              {tall ? <ArrowDown /> : <ArrowUp />}
+            <button
+              className="icon mobile-only"
+              aria-label={v.drawer > 0 ? '收合閱讀面板' : v.drawer === 0 ? '展開閱讀面板' : '半高閱讀面板'}
+              onClick={() => expand(v.drawer > 0 ? -1 : v.drawer + 1)}
+            >
+              {v.drawer > 0 ? <ArrowDown /> : <ArrowUp />}
             </button>
             <div className="row">
               {star(story ? 'story:' + story.id : 'place:' + place)}
@@ -1008,15 +1361,37 @@ function App() {
         </aside>
       ) : (
         <>
-          <div className="atlas-foot">
-            <h1>{v.memory ? '我的記憶地圖' : '從一個地方，讀懂它與世界的關係。'}</h1>
-            <p>{v.memory ? '有自評才會著色，閱讀進度另計。' : '點選地圖上的標記，或選擇右側的起點。'}</p>
-            <button className="btn primary start" onClick={() => openPlace('台灣', true)}>
-              <Compass size={22} />
-              從台灣出發
-            </button>
+          <div className="atlas-foot" style={metric ? { display: 'none' } : undefined}>
+            <h1>
+              {v.memory
+                ? '我的記憶地圖'
+                : !active.length
+                  ? '查無符合的資料'
+                  : v.product
+                    ? v.product + ' · ' + visible.length + ' 個地點'
+                    : '從一個地方，讀懂它與世界的關係。'}
+            </h1>
+            <p>
+              {v.memory
+                ? '有自評才會著色，閱讀進度另計。'
+                : visible.length + ' 個地點 · ' + active.length + ' 篇　選地點或沿連線探索'}
+            </p>
+            {!active.length ? (
+              <button className="btn primary start" onClick={() => go({}, true)}>
+                清除篩選
+              </button>
+            ) : v.product && !v.memory ? (
+              <button className="btn primary start" onClick={() => nav.products(v.product)}>
+                <Compass size={20} /> 查看供應鏈
+              </button>
+            ) : (
+              <button className="btn primary start" onClick={() => openPlace('台灣', true)}>
+                <Compass size={22} />
+                從台灣出發
+              </button>
+            )}
           </div>
-          {!v.memory && picks.length > 0 && (
+          {!v.memory && !metric && picks.length > 0 && (
             <section className="mobile-picks" aria-label="從事件出發">
               <div className="row between">
                 <h2>從事件出發</h2>
@@ -1026,7 +1401,9 @@ function App() {
               </div>
               {picks.map((s) => (
                 <button key={s.id} className="pick" onClick={() => openStory(s.id)}>
-                  <span data-kind={chapter(s.n)}>{chapter(s.n)}</span>
+                  <span data-kind={s.n ? chapter(s.n) : kindFor(s.id)}>
+                    {s.n ? chapter(s.n) : kindFor(s.id)}
+                  </span>
                   <strong>{s.title}</strong>
                   <ArrowUpRight size={18} />
                 </button>
@@ -1047,7 +1424,9 @@ function App() {
     const related = stories.filter(
       (o) =>
         o.id !== s.id &&
-        (s.terms.some((t) => o.terms.includes(t)) || keys(s.places).some((t) => o.places[t]) || s.n === o.n),
+        (s.terms.some((t) => o.terms.includes(t)) ||
+          keys(s.places).some((t) => o.places[t]) ||
+          (s.n > 0 && s.n === o.n)),
     )
     const chosen = items.slice(pageNo * 8, pageNo * 8 + 8)
     return (
@@ -1135,34 +1514,16 @@ function App() {
   }
 
   const range = (
-    <div className="row years">
+    <div className="row between">
       {filter}
-      <label>
-        起始{' '}
-        <input
-          aria-label="開始年份"
-          type="range"
-          min={start}
-          max={end}
-          value={v.lo || start}
-          onChange={(e) => setV({ ...v, lo: Math.min(+e.target.value, v.hi || end) })}
-        />{' '}
-        {v.lo || start}
-      </label>
-      <label>
-        結束{' '}
-        <input
-          aria-label="結束年份"
-          type="range"
-          min={start}
-          max={end}
-          value={v.hi || end}
-          onChange={(e) => setV({ ...v, hi: Math.max(+e.target.value, v.lo || start) })}
-        />{' '}
-        {v.hi || end}
-      </label>
-      <button className="text-btn" onClick={() => setV({ ...v, ...noFilter })}>
-        <RotateCcw />
+      {v.place && (
+        <button className="chip" onClick={() => setV({ ...v, place: '' })}>
+          {v.place}
+          <X size={14} />
+        </button>
+      )}
+      <button className="text-btn" onClick={() => setV({ ...v, place: '', ...noFilter })}>
+        <RotateCcw size={15} />
         重設
       </button>
     </div>
@@ -1185,10 +1546,50 @@ function App() {
             知識關聯圖
           </button>
         </div>
+        <AtlasDoors nav={nav} />
         {range}
-        <p className="muted">
-          《圖解簡明世界局勢》2020 年版　／　{unique(active.map((s) => s.n)).length} 題 · {active.length} 則事件
-        </p>
+        <div className="shelf-folds">
+          {volumes.map((b) => {
+            const group = active.filter((s) => bookOf(s.id) === b.code)
+            return group.length ? (
+              <details key={b.code} className={'shelf-' + b.code} open={v.books.length === 1}>
+                <summary>
+                  {b.title}
+                  <small>{group.length} 篇</small>
+                </summary>
+                {b.packs.map((p) => {
+                  const set = group.filter((s) => entries.get(s.id)?.chapter === p.chapter)
+                  return set.length ? (
+                    <section key={p.key}>
+                      <h3>{p.chapter}</h3>
+                      {set.map((s) => (
+                        <div key={s.id} className="shelf-topic">
+                          <button onClick={() => nav.source(s.id)}>
+                            {s.title}
+                            <small>{entries.get(s.id)?.ref}</small>
+                          </button>
+                          {keys(s.places).length > 0 && (
+                            <button className="text-btn" onClick={() => openStory(s.id)}>
+                              <MapPinned size={15} />
+                              地圖
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </section>
+                  ) : null
+                })}
+              </details>
+            ) : null
+          })}
+        </div>
+        {!active.length && <p className="empty">沒有符合的內容。試著放寬年份或重設篩選。</p>}
+        {!!active.some((s) => s.n) && (
+          <p className="muted">
+            《圖解簡明世界局勢》2020 年版　／　{unique(active.filter((s) => s.n).map((s) => s.n)).length} 題 ·{' '}
+            {active.filter((s) => s.n).length} 則事件
+          </p>
+        )}
         <div className="index-grid">
           {topics.map((topic, i) => {
             const group = active.filter((s) => s.n === i + 1)
@@ -1238,14 +1639,15 @@ function App() {
     const recap = v.mode === 'annual'
     const months = annual.filter(
       (e) =>
+        (!v.place || pageIndex.get(e.page)?.places.includes(v.place)) &&
+        (!v.books.length || v.books.includes('w')) &&
+        (!v.layers.length || v.layers.includes(e.kind)) &&
+        !v.product &&
         (v.kind === '全部' || v.kind === e.kind) &&
         +e.month.slice(0, 4) >= (v.lo || start) &&
         +e.month.slice(0, 4) <= (v.hi || end),
     )
-    const ts = active
-      .flatMap((s) => s.time.map(([t, desc, p]) => ({ s, t, desc, p })))
-      .filter((a) => +a.t.slice(0, 4) >= (v.lo || start) && +a.t.slice(0, 4) <= (v.hi || end))
-      .sort((a, b) => a.t.localeCompare(b.t))
+    const ts = timelineRows(active, v.lo, v.hi)
     return (
       <>
         <div className="row between heading">
@@ -1286,19 +1688,28 @@ function App() {
           </>
         ) : (
           <>
-            <p className="muted">按事件發生時間排列 · {ts.length} 個時間點 · 資料來自 2020 年版</p>
-            {ts.map(({ s, t, desc, p }, i) => (
+            <p className="muted">
+              按事件或觀察期間排列 · {ts.length} 筆 · {scopeLabel(v)}
+            </p>
+            {ts.map(({ s, t, desc, p, paired }, i) => (
               <button className="chron" key={i} onClick={() => openStory(s.id, t)}>
                 <b>{t}</b>
                 <span>
                   <small>
-                    {chapter(s.n)}　{num(s.n)} ／ {s.title} · 書頁 {p}
+                    {s.n ? chapter(s.n) + ' ' + num(s.n) + ' ／ ' + s.title + ' · 書頁 ' + p : source(s)}{' '}
+                    {paired ? ' · ' + byline(s.id) : ''}
                   </small>
                   {desc}
                 </span>
                 <ChevronRight />
               </button>
             ))}
+            {active.some((s) => !s.time.length) && (
+              <details className="guide-detail">
+                <summary>年代未定</summary>
+                {active.filter((s) => !s.time.length).map(slice)}
+              </details>
+            )}
             {!ts.length && <p className="empty">範圍內沒有單獨列出的時間點，可擴大查詢年份。</p>}
           </>
         )}
@@ -1376,12 +1787,12 @@ function App() {
     )
   }
   function library() {
-    const list = keys(data).filter((k) => k.startsWith('star:') && data[k])
+    const list = keys(data).filter((k) => /^star:[^:]+:.+/.test(k) && data[k])
     const footprints = keys(data)
       .filter((k) => k.startsWith('trail:') && data[k])
       .map((k) => ({ ...(data[k] as View & { date: number }), k }))
       .sort((a, b) => b.date - a.date)
-    const read = stories.filter((s) => data['read:' + s.id]).length
+    const read = originalStories.filter((s) => data['read:' + s.id]).length
     const resume = findStory(String(data.last || ''))
     function openItem(key: string) {
       const [, type, name] = key.split(':')
@@ -1404,6 +1815,7 @@ function App() {
             帳號與備份
           </button>
         </div>
+        <AtlasDoors nav={nav} />
         <div className="library-book">
           <div className="book-jacket">
             <Globe2 />
@@ -1420,7 +1832,7 @@ function App() {
             <p>
               2020 年版 · 張道宜、劉燕婷等著 · 易博士
               <br />
-              67 題 · {stories.length} 則事件
+              67 題 · {originalStories.length} 則事件
             </p>
             <small>全書 420 頁中，{reading.length} 頁含知識內容，依原書改寫。書頁與 PDF 頁序分列。</small>
             <details className="guide-detail">
@@ -1431,29 +1843,31 @@ function App() {
               </p>
             </details>
             <div className="row smallspace">
-              <button className="btn primary" onClick={() => tab(1)}>
+              <button className="btn primary" onClick={() => go({ tab: 1, books: ['w'] }, true)}>
                 打開目錄
               </button>
               <button className="btn" onClick={() => readPage()}>
                 <BookOpen />
                 書頁與圖表
               </button>
-              {resume && (
+              {resume?.n ? (
                 <button className="btn" onClick={() => openStory(resume.id)}>
                   接續閱讀
                 </button>
-              )}
+              ) : null}
               <button className="btn" onClick={() => popup('compare')}>
                 版本對讀
               </button>
             </div>
             {personal && (
               <p className="muted">
-                閱讀進度　{read} / {stories.length} <progress max={stories.length} value={read} />
+                閱讀進度　{read} / {originalStories.length}{' '}
+                <progress max={originalStories.length} value={read} />
               </p>
             )}
           </div>
         </div>
+        <Stacks nav={nav} data={data} personal={personal} />
         <h2>離線書庫</h2>
         <Offline />
         <div className="row between heading">
@@ -1467,7 +1881,7 @@ function App() {
           <>
             {!list.length && <p className="muted">在事件、地點、關係、卡片或詞條上按收藏，就會出現在這裡。</p>}
             {list.map((k) => {
-              const [, type, id] = k.split(':')
+              const [, type, id = ''] = k.split(':')
               const label =
                 type === 'story'
                   ? findStory(id)?.title
@@ -1508,7 +1922,12 @@ function App() {
             {footprints.map(({ date, k, ...item }) => (
               <div className="row favorite" key={k}>
                 <small>{today(date)}</small>
-                <button className="text-btn grow" onClick={() => go(item, true)}>
+                <button
+                  className="text-btn grow"
+                  onClick={() =>
+                    item.mode === 'book' ? nav.source(item.id, item.figure ?? -1) : go(item, true)
+                  }
+                >
                   {findStory(item.id)?.title || item.place}
                 </button>
                 <button aria-label="移除此足跡" className="icon" onClick={() => patch({ [k]: null })}>
@@ -1540,13 +1959,6 @@ function App() {
       </>
     )
   }
-  useEffect(() => {
-    const update = () => {
-      if (!location.hash.includes('access_token')) setV(initial())
-    }
-    addEventListener('hashchange', update)
-    return () => removeEventListener('hashchange', update)
-  }, [])
   return (
     <div className="app">
       <header className="mast">
@@ -1599,10 +2011,41 @@ function App() {
         <main ref={pane} className="scroll-page" key={topicsKey}>
           <div className="container">
             {v.tab === 1 ? (
-              v.mode === 'graph' ? (
+              v.mode === 'cross' ? (
+                <Duplex nav={nav} pair={pairs.find((p) => p.key === v.cross)} key={v.cross} />
+              ) : v.mode === 'book' && entries.has(v.volumeId) ? (
+                <BookReader
+                  id={v.volumeId}
+                  figure={v.figure}
+                  nav={nav}
+                  rich={pageText}
+                  progress={
+                    personal ? (
+                      <button
+                        className="text-btn"
+                        onClick={() => patch({ ['read:' + v.volumeId]: !data['read:' + v.volumeId] })}
+                      >
+                        {data['read:' + v.volumeId] ? '標記未讀' : '標記已讀'}
+                      </button>
+                    ) : null
+                  }
+                  star={star('story:' + v.volumeId)}
+                  make={(a, q, c, ref) => makeCard(a, v.volumeId, q, c, ref)}
+                />
+              ) : v.mode === 'figures' ? (
+                <CombinedCharts nav={nav} scope={v} controls={lens} />
+              ) : v.mode === 'supply' ? (
+                <Supply
+                  nav={nav}
+                  product={v.commodity}
+                  select={(commodity) => setV((prev) => ({ ...prev, commodity, shelfKind: '' }))}
+                  onMap={() => go({ product: v.commodity }, true)}
+                />
+              ) : v.mode === 'graph' ? (
                 graphView()
               ) : v.mode === 'pages' ? (
                 <Reading
+                  nav={nav}
                   filter={v.pageFilter}
                   paper={v.paper}
                   update={updatePage}
@@ -1644,6 +2087,7 @@ function App() {
               )
             ) : v.tab === 4 ? (
               <Cards
+                openSource={nav.source}
                 key={identity + v.needle + v.story + v.place + v.card}
                 data={data}
                 patch={patch}
@@ -1678,25 +2122,50 @@ function App() {
       {pop && (
         <Modal
           label={
-            pop === 'term'
-              ? '知識詞條'
-              : pop === 'search'
-                ? '搜尋圖誌'
-                : pop === 'explore'
-                  ? '探索'
-                  : pop === 'compare'
-                    ? '版本對讀'
-                    : '地點清單'
+            pop === 'filters'
+              ? '書籍、圖層與時間'
+              : pop === 'term'
+                ? '知識詞條'
+                : pop === 'search'
+                  ? '搜尋圖誌'
+                  : pop === 'explore'
+                    ? '探索'
+                    : pop === 'compare'
+                      ? '版本對讀'
+                      : '地點清單'
           }
           close={() => popup('')}
         >
-          {pop === 'term' ? (
+          {pop === 'filters' ? (
+            <Filters
+              scope={v}
+              metricChoices={metricChoices}
+              apply={(s) => {
+                popup('')
+                go({
+                  ...noFilter,
+                  ...s,
+                  shelfQuery: v.shelfQuery,
+                  shelfKind: v.shelfKind,
+                  ...(s.metric ? { tab: 0, mode: '', memory: false } : {}),
+                  id: story && byScope(story, s) && !s.metric ? story.id : '',
+                  place: s.metric ? '' : v.place,
+                  focus: '',
+                  detail: false,
+                })
+              }}
+            />
+          ) : pop === 'term' ? (
             <>
               <div className="row between">
                 <h1 className={purple.has(keyword) ? 'violet' : 'term'}>{keyword}</h1>
                 {star('term:' + keyword)}
               </div>
-              <p>{Object.hasOwn(defs, keyword) ? defs[keyword] : '這個詞尚未收錄。可在私人筆記中補充定義。'}</p>
+              <p>
+                {Object.hasOwn(defs, keyword)
+                  ? defs[keyword]
+                  : '這個詞在下列書段出現。點選標題，查看書中如何使用。'}
+              </p>
               <small>編者依下列案例及相關章節整理</small>
               {stories
                 .filter((s) => s.terms.includes(keyword))
@@ -1722,6 +2191,7 @@ function App() {
             searchModal()
           ) : pop === 'explore' ? (
             <div>
+              <AtlasDoors nav={nav} />
               <button className="story-item" onClick={() => readPage()}>
                 書頁與圖表
                 <ChevronRight />
@@ -1738,7 +2208,7 @@ function App() {
               ))}
             </div>
           ) : pop === 'compare' ? (
-            <Compare initial={story?.id || ''} openStory={openStory} />
+            <Compare initial={story?.n ? story.id : ''} openStory={openStory} />
           ) : (
             <div className="row">
               {visible

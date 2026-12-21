@@ -1,0 +1,909 @@
+import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronRight,
+  BookOpen,
+  BookOpenCheck,
+  ChartNoAxesCombined,
+  MapPin,
+  Route,
+  BookMarked,
+  Split,
+  Search,
+  NotebookPen,
+  Plus,
+} from 'lucide-react'
+import {
+  bookOf,
+  owner,
+  entries,
+  volumes,
+  displayDate,
+  items,
+  edition,
+  shortName,
+  chapterOf,
+  products,
+  labelFor,
+  excerpt,
+  goodsName,
+  goodsFor,
+  byScope,
+} from './shelf'
+import type { Scope, ReadingBody } from './shelf'
+import { connections, pairs } from './connections'
+import type { Pairing } from './connections'
+import { labelKind, matchesObservation, legacyPeriod } from './figureModel'
+import { BookFigure, CopyRef } from './BookFigure'
+import { findStory, normalize, unique, period } from './model'
+import type { Doc } from './model'
+import { pageIndex, reading } from './readingIndex'
+import './AtlasBooks.css'
+
+type ReaderState = { shelfQuery: string; shelfKind: string; selection: string[]; differences: boolean }
+export type Navigate = {
+  state: ReaderState
+  adjust: (change: Partial<ReaderState>) => void
+  source: (id: string, figure?: number) => void
+  cross: (key: string) => void
+  products: (name?: string) => void
+  map: (id: string) => void
+  place: (name: string) => void
+  charts: () => void
+  library: () => void
+  metric: (id: string, n: number) => void
+  back: () => void
+  version: () => void
+  card: (key: string) => void
+  write: (id: string) => void
+}
+const nameOf = (id: string) => findStory(id)?.title || pageIndex.get(+id.slice(1))?.title || ''
+export const figureMatch = (
+  f: { title: string; ref: string; period?: string; kind?: string; unit?: string },
+  q: string,
+) =>
+  normalize(
+    [f.ref, f.title, f.period, f.unit, labelKind(f), f.kind === 'pie' ? '圓餅圖' : ''].join(' '),
+  ).includes(normalize(q))
+export function useBody(id: string) {
+  const [value, setValue] = useState<{ id: string; data?: ReadingBody; failed?: boolean }>({ id: '' })
+  const [attempt, retry] = useState(0)
+  const pack = chapterOf(id)
+  useEffect(() => {
+    if (!pack) return
+    let live = true
+    fetch('./chapters/' + pack.path, { credentials: 'omit' })
+      .then((r) => {
+        if (!r.ok) throw Error()
+        return r.json()
+      })
+      .then((entries: ReadingBody[]) => {
+        const data = entries.find((e) => e.id === id)
+        if (!data) throw Error()
+        if (live) setValue({ id, data })
+      })
+      .catch(() => {
+        if (live) setValue({ id, failed: true })
+      })
+    return () => {
+      live = false
+    }
+  }, [id, attempt, pack])
+  return {
+    ...(id === value.id ? value : {}),
+    retry: () => {
+      setValue({ id: '' })
+      retry((n) => n + 1)
+    },
+  }
+}
+export function AtlasDoors({ nav }: { nav: Navigate }) {
+  return (
+    <div className="multi-doors">
+      <button onClick={() => nav.cross('')}>
+        <Split />
+        跨書對讀
+      </button>
+      <button onClick={() => nav.products()}>
+        <Route />
+        商品供應鏈
+      </button>
+      <button onClick={nav.charts}>
+        <ChartNoAxesCombined />
+        四書圖表集
+      </button>
+    </div>
+  )
+}
+export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; personal: boolean }) {
+  return (
+    <div className="book-stacks">
+      {volumes.map((b, i) => {
+        const count = b.entries.filter((e) => data['read:' + e.id]).length
+        const resume = b.entries
+          .filter((e) => data['trail:' + e.id])
+          .sort(
+            (a, b) =>
+              Number((data['trail:' + b.id] as { date: number }).date) -
+              Number((data['trail:' + a.id] as { date: number }).date),
+          )[0]
+        const Icon = [BookMarked, ChartNoAxesCombined, Route][i]
+        return (
+          <section key={b.code} className={'shelf-' + b.code}>
+            <div className="row between">
+              <Icon size={22} />
+              <small>VOL. 0{i + 2}</small>
+            </div>
+            <h2>{b.title}</h2>
+            <p>
+              {b.author} · {b.edition}
+            </p>
+            <div>
+              <small>
+                {b.entries.length} 篇 · {b.entries.reduce((n, e) => n + e.figures.length, 0)} 則圖表解讀
+              </small>
+              {personal && <small>　已讀 {count} 篇</small>}
+              <div className="row smallspace">
+                <button className="btn primary" onClick={() => nav.source(b.entries[0].id)}>
+                  打開目錄
+                </button>
+                {resume && (
+                  <button className="text-btn" onClick={() => nav.source(resume.id)}>
+                    接續閱讀
+                  </button>
+                )}
+              </div>
+            </div>
+          </section>
+        )
+      })}
+    </div>
+  )
+}
+export function Trails({ id, nav }: { id: string; nav: Navigate }) {
+  const links = connections(id)
+  if (!links.length) return null
+  return (
+    <div className="related-books">
+      <h3 className="row">
+        <Split size={17} />
+        跨書閱讀
+      </h3>
+      {links.map((x) => (
+        <button className="story-item" key={x.key} onClick={() => nav.cross(x.key)}>
+          <span>
+            <small>
+              {x.relation}　／　{unique(x.refs.map(shortName)).length} 本書
+            </small>
+            <b>{x.title}</b>
+          </span>
+          <ChevronRight size={17} />
+        </button>
+      ))}
+    </div>
+  )
+}
+export function NewDetail({ id, nav }: { id: string; nav: Navigate }) {
+  const e = entries.get(id)!
+  return (
+    <>
+      <button className="sheet-ref" onClick={() => nav.source(id)}>
+        <BookOpen size={18} />
+        <span className="grow">
+          完整脈絡{e.figures.length ? '與 ' + e.figures.length + ' 則圖表' : ''}
+          <small>{e.ref}</small>
+        </span>
+        <ChevronRight size={17} />
+      </button>
+      <Trails id={id} nav={nav} />
+      <div className="row smallspace">
+        {goodsFor(e).map((n) => (
+          <button className="chip" key={n} onClick={() => nav.products(n)}>
+            {n}供應鏈
+          </button>
+        ))}
+      </div>
+      <details className="guide-detail">
+        <summary>關係依據與來源</summary>
+        <p>
+          {labelFor(id)} · {edition(id)}
+        </p>
+        {e.links?.map(([a, b, t], i) => (
+          <p key={i}>
+            <b>
+              {a}、{b}
+            </b>
+            　{t}
+          </p>
+        ))}
+        {!e.links?.length && <p>本篇按地點索引，未主張地點之間具有直接關係。</p>}
+        <CopyRef text={labelFor(id) + ' · ' + edition(id)} />
+      </details>
+    </>
+  )
+}
+function NotDownloaded({ retry, nav }: { retry: () => void; nav: Navigate }) {
+  return (
+    <div className="shelf-warning" role="status">
+      此章尚未下載或目前無法載入。上方仍可查閱摘要與定位。
+      <div className="row">
+        <button className="text-btn" onClick={retry}>
+          重試
+        </button>
+        <button className="text-btn" onClick={nav.library}>
+          管理離線書庫
+        </button>
+      </div>
+    </div>
+  )
+}
+type ReaderProps = {
+  id: string
+  figure: number
+  nav: Navigate
+  rich: (t: string) => ReactNode
+  star: ReactNode
+  make: (answer: string, title: string, cite: string, ref?: string) => void
+  progress: ReactNode
+}
+export function BookReader({ id, figure, nav, rich, star, make, progress }: ReaderProps) {
+  const b = owner(id)!,
+    e = entries.get(id)!
+  const i = b.entries.indexOf(e)
+  const { data, failed, retry } = useBody(id)
+  const [filter, set] = useState('')
+  const index = useRef<HTMLDivElement>(null)
+  const list = b.entries.filter((x) =>
+    normalize([x.title, x.chapter, x.ref, x.summary, x.terms.join(' ')].join('')).includes(normalize(filter)),
+  )
+  const jump = (n: number) => nav.source(b.entries[n].id)
+  useEffect(() => {
+    const parent = index.current
+    const child = parent?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (parent && child) parent.scrollTop = child.offsetTop - parent.offsetTop - parent.clientHeight / 3
+  }, [id])
+  useEffect(() => {
+    if (!data || figure < 0) return
+    const el = document.getElementById('figure-' + figure)
+    if (el) el.scrollIntoView({ block: 'start' })
+  }, [data, figure])
+  const turn = (
+    <div className="row between sheet-turn">
+      <button className="text-btn" disabled={!i} onClick={() => jump(i - 1)}>
+        <ArrowLeft size={16} />
+        上一篇
+      </button>
+      <small>
+        {i + 1} / {b.entries.length}
+      </small>
+      <button className="text-btn" disabled={i === b.entries.length - 1} onClick={() => jump(i + 1)}>
+        下一篇
+        <ArrowRight size={16} />
+      </button>
+    </div>
+  )
+  const cite = labelFor(id) + ' · ' + edition(id)
+  return (
+    <>
+      <div className="row between heading">
+        <button className="text-btn" onClick={nav.back}>
+          <ArrowLeft size={17} />
+          返回
+        </button>
+        <b>{b.title}</b>
+        <button className="text-btn" onClick={nav.library}>
+          <BookOpen size={17} />
+          書庫
+        </button>
+      </div>
+      <div className="volume-layout">
+        <aside className="volume-index">
+          <label className="sheet-query">
+            <Search size={18} />
+            <input
+              type="search"
+              placeholder="搜尋本書目錄"
+              aria-label="搜尋本書目錄"
+              value={filter}
+              onChange={(t) => set(t.target.value)}
+            />
+          </label>
+          <select aria-label="跳到章節" value={id} onChange={(ev) => nav.source(ev.target.value)}>
+            {b.entries.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.ref} · {r.title}
+              </option>
+            ))}
+          </select>
+          <div className={'volume-items' + (filter ? ' searching' : '')} ref={index}>
+            {list.map((r, j) => (
+              <div key={r.id}>
+                {r.chapter !== list[j - 1]?.chapter && <h3>{r.chapter}</h3>}
+                <button
+                  aria-current={id === r.id ? 'page' : undefined}
+                  onClick={() => {
+                    set('')
+                    nav.source(r.id)
+                  }}
+                >
+                  {r.title}
+                  <small>{r.figures.length ? '圖表 ' + r.figures.length : '閱讀'}</small>
+                </button>
+              </div>
+            ))}
+            {!list.length && <p className="muted">沒有符合的篇章。</p>}
+          </div>
+        </aside>
+        <article className="sheet-paper editorial volume-paper" key={id}>
+          {turn}
+          <div className="sheet-meta">{e.chapter}</div>
+          <h1>{e.title}</h1>
+          <small>
+            {e.ref}　·　{displayDate(e)}
+          </small>
+          <div className="row volume-tools">
+            {Object.keys(e.places).length > 0 && (
+              <button className="btn compact" onClick={() => nav.map(id)}>
+                <MapPin size={17} />
+                地圖與角色
+              </button>
+            )}
+            <button className="text-btn" onClick={() => nav.write(id)}>
+              <NotebookPen size={17} />
+              筆記
+            </button>
+            <button className="text-btn" onClick={() => make(e.summary, e.title, cite)}>
+              <Plus size={17} />
+              製卡
+            </button>
+            {star}
+          </div>
+          <p>
+            <b>書中記載</b>　{rich(e.summary)}
+          </p>
+          <details className="guide-detail">
+            <summary>來源與版本</summary>
+            <p>{cite}</p>
+            <p>{b.author} · 本站依電子書章節定位。頁數隨裝置改變，改寫與圖表保留原有時點。</p>
+            <CopyRef text={cite} />
+          </details>
+          {data ? (
+            <>
+              <h3>完整脈絡</h3>
+              {data.detail.split('\n').map((t, k) => (
+                <p key={k}>{rich(t)}</p>
+              ))}
+              {data.view && (
+                <blockquote>
+                  <b>作者觀點</b>　{data.view}
+                </blockquote>
+              )}
+              {data.caution && (
+                <div className="sheet-note">
+                  <b>校註</b>　{data.caution}
+                </div>
+              )}
+            </>
+          ) : failed ? (
+            <NotDownloaded nav={nav} retry={retry} />
+          ) : (
+            <p role="status">正在讀取本章…</p>
+          )}
+          <Trails id={id} nav={nav} />
+          {!!goodsFor(e).length && (
+            <div className="row">
+              {goodsFor(e).map((x) => (
+                <button className="btn compact" key={x} onClick={() => nav.products(x)}>
+                  <Route size={15} />
+                  {x}供應鏈
+                </button>
+              ))}
+            </div>
+          )}
+          {!!e.figures.length && (
+            <details className="guide-detail">
+              <summary>本篇圖表索引 · {e.figures.length}</summary>
+              {e.figures.map((f, k) => (
+                <button className="story-item" key={k} onClick={() => nav.source(id, k)}>
+                  {f.title}
+                  <ChevronRight size={16} />
+                </button>
+              ))}
+            </details>
+          )}
+          {data?.figures.map((f, k) => (
+            <div className="volume-figure" id={'figure-' + k} key={k}>
+              <BookFigure item={e} f={f} metric={() => nav.metric(id, k)} />
+              <div className="row between">
+                <button
+                  className="text-btn"
+                  onClick={() => make(f.note, f.title, cite + ' · ' + f.ref, id + '@' + k)}
+                >
+                  以此圖製卡
+                </button>
+                <button className="text-btn" onClick={() => nav.write(id + '@' + k)}>
+                  引用到筆記
+                </button>
+              </div>
+            </div>
+          ))}
+          <div className="row smallspace">
+            {Object.keys(e.places).map((p) => (
+              <button className="chip" key={p} onClick={() => nav.place(p)}>
+                {p}
+              </button>
+            ))}
+          </div>
+          {progress}
+          <div className="sheet-bottom">{turn}</div>
+        </article>
+      </div>
+    </>
+  )
+}
+function CompareCell({ id, nav, text, only }: { id: string; nav: Navigate; text: string; only: boolean }) {
+  const e = entries.get(id)
+  const { data, failed, retry } = useBody(id)
+  const p = id.startsWith('p') ? pageIndex.get(+id.slice(1)) : undefined
+  const s = findStory(id)
+  return (
+    <section className={'pair-side shelf-' + bookOf(id)}>
+      <div className="row between">
+        <b>{shortName(id)}</b>
+        <small>{e ? displayDate(e) : s ? period(s) : '書頁 ' + p?.page}</small>
+      </div>
+      <h3>{nameOf(id)}</h3>
+      <p>{text}</p>
+      {!only && (
+        <details>
+          <summary>書中脈絡與觀點</summary>
+          <p>{excerpt(id)}</p>
+          {data?.view ? (
+            <p>
+              <b>作者觀點</b>　{data.view}
+            </p>
+          ) : (
+            <p>{data?.detail || s?.detail || p?.body}</p>
+          )}
+          {data?.caution && <p>校註　{data.caution}</p>}
+        </details>
+      )}
+      {failed && <NotDownloaded nav={nav} retry={retry} />}
+      <small>
+        {edition(id)} · {e?.ref || (p ? '書頁 ' + p.page + ' / PDF ' + (p.page + 4) : labelFor(id))}
+      </small>
+      <button className="text-btn" onClick={() => nav.source(id)}>
+        回到出處
+        <ArrowUpRight size={16} />
+      </button>
+    </section>
+  )
+}
+export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
+  const { shelfKind, shelfQuery: q, differences: only, selection: checked } = nav.state
+  const filter = shelfKind || '全部'
+  const query = (shelfQuery: string) => nav.adjust({ shelfQuery })
+  const set = (shelfKind: string) => nav.adjust({ shelfKind })
+  const change = (differences: boolean) => nav.adjust({ differences })
+  const pick = (selection: string[]) => nav.adjust({ selection })
+  const visible = pairs.filter(
+    (r) =>
+      (filter === '全部' || r.relation === filter) &&
+      normalize([r.title, r.common, r.place, ...r.refs.map(labelFor), ...r.evidence].join(' ')).includes(
+        normalize(q),
+      ),
+  )
+  const selected = checked.length ? checked : pair?.refs.slice(0, 2) || []
+  if (!pair)
+    return (
+      <>
+        <button className="text-btn" onClick={nav.back}>
+          <ArrowLeft size={16} />
+          返回
+        </button>
+        <div className="heading row between">
+          <h1>跨書對讀</h1>
+          <button className="btn" onClick={nav.version}>
+            同書不同版
+          </button>
+        </div>
+        <p>沿著同一個問題，對照各書的時間、觀點與統計口徑。新舊發展分開列出。</p>
+        <div className="lens-row row">
+          {['全部', '同一事件', '後續發展', '同一議題'].map((s) => (
+            <button key={s} className="chip" aria-pressed={filter === s} onClick={() => set(s)}>
+              {s}
+            </button>
+          ))}
+          <input
+            className="atlas-input"
+            placeholder="搜尋問題、地點或書籍"
+            aria-label="搜尋跨書主題"
+            value={q}
+            onChange={(t) => query(t.target.value)}
+          />
+        </div>
+        <div className="pair-grid">
+          {visible.map((r) => (
+            <button className="pair-tile" key={r.key} onClick={() => nav.cross(r.key)}>
+              <small>
+                {r.relation}　·　{r.place}
+              </small>
+              <h2>{r.title}</h2>
+              <span>{unique(r.refs.map(shortName)).join(' ／ ')}</span>
+              <ArrowUpRight size={18} />
+            </button>
+          ))}
+        </div>
+        {!visible.length && (
+          <p>
+            沒有符合的對讀。
+            <button
+              className="text-btn"
+              onClick={() => {
+                query('')
+                set('全部')
+              }}
+            >
+              重設
+            </button>
+          </p>
+        )}
+      </>
+    )
+  return (
+    <article className="pair-article">
+      <div className="row between">
+        <button className="text-btn" onClick={nav.back}>
+          <ArrowLeft size={16} />
+          返回
+        </button>
+        <button className="text-btn" onClick={() => nav.cross('')}>
+          全部跨書對讀
+        </button>
+      </div>
+      <div className="eyebrow">
+        {pair.relation}　／　{unique(pair.refs.map(shortName)).length} 本書
+      </div>
+      <h1>{pair.title}</h1>
+      {!only && (
+        <div className="shared-point">
+          <b>編者補充 · 跨書整理</b>　{pair.common}
+        </div>
+      )}
+      <div className="row between">
+        <h3>選擇對讀來源</h3>
+        <button className="chip" aria-pressed={only} onClick={() => change(!only)}>
+          只看差異
+        </button>
+      </div>
+      <div className="row pair-select">
+        {pair.refs.map((id) => (
+          <button
+            key={id}
+            className="btn compact"
+            aria-pressed={selected.includes(id)}
+            onClick={() => pick(selected.includes(id) ? selected.filter((k) => k !== id) : [...selected, id])}
+            disabled={selected.length === 1 && selected.includes(id)}
+          >
+            {selected.includes(id) ? '✓ ' : ''}
+            {shortName(id)}
+            {bookOf(id) === 'w'
+              ? ' · ' + (findStory(id)?.page || id.slice(1))
+              : pair.refs.some((r) => r !== id && r[0] === id[0])
+                ? ' · ' + entries.get(id)!.ref
+                : ''}
+          </button>
+        ))}
+      </div>
+      {selected.length < 2 && <p>再點一個來源就能並列比較。</p>}
+      <div className="pair-grid">
+        {selected.map((id) => (
+          <CompareCell key={id} id={id} nav={nav} only={only} text={pair.evidence[pair.refs.indexOf(id)]} />
+        ))}
+      </div>
+      <div className="sheet-note">
+        <b>對讀時留意</b>　{pair.limit}
+      </div>
+      <div className="row smallspace">
+        <button className="btn primary" onClick={() => nav.card(pair.key)}>
+          <BookOpenCheck size={17} />
+          查看這張跨書卡
+        </button>
+        <button className="btn" onClick={() => nav.place(pair.place)}>
+          <MapPin size={16} />
+          {pair.place}
+        </button>
+        <button className="text-btn" onClick={() => nav.write(pair.refs.join('|'))}>
+          <NotebookPen size={17} />
+          寫跨書筆記
+        </button>
+      </div>
+      <h3>沿著線索繼續讀</h3>
+      {pairs
+        .filter((x) => x !== pair && x.refs.some((id) => pair.refs.includes(id)))
+        .map((x) => (
+          <button className="story-item" key={x.key} onClick={() => nav.cross(x.key)}>
+            {x.title}
+            <ChevronRight size={16} />
+          </button>
+        ))}
+      <button className="story-item" onClick={() => nav.cross('')}>
+        探索其他問題
+        <ArrowRight size={16} />
+      </button>
+    </article>
+  )
+}
+export function Supply({
+  nav,
+  product,
+  select,
+  onMap,
+}: {
+  nav: Navigate
+  product: string
+  select: (n: string) => void
+  onMap: () => void
+}) {
+  const { shelfKind: role, shelfQuery: needle } = nav.state
+  const choose = (shelfKind: string) => nav.adjust({ shelfKind })
+  const search = (shelfQuery: string) => nav.adjust({ shelfQuery })
+  const options = products
+    .filter((p) => normalize(p).includes(normalize(needle)))
+    .sort((a, b) => a.localeCompare(b, 'zh-TW'))
+  const sources = items.filter((e) => goodsFor(e).includes(product))
+  const fields = sources.flatMap((e) =>
+    Object.entries(e.goods || {})
+      .filter(([k]) => goodsName(k) === product)
+      .flatMap(([, places]) => Object.entries(places).map(([p, r]) => ({ p, r, e }))),
+  )
+  const types: [string, RegExp][] = [
+    ['產地', /生產|種植|栽培|開採|礦藏|儲量|產區|資源/],
+    ['加工', /壓榨|加工|煉製|冶煉|製造|精煉|回收/],
+    ['出口', /出口|供應/],
+    ['轉運', /中轉|轉運|集散/],
+    ['進口', /進口|輸入/],
+    ['消費', /需求|消費|使用/],
+  ]
+  const match = (r: string) => !role || types.find(([t]) => t === role)?.[1].test(r)
+  const all = unique(fields.filter((x) => match(x.r)).map((x) => x.p))
+  const trade = pageIndex.get(215)?.table?.rows.find((r) => goodsName(r[0]) === product)
+  return (
+    <>
+      <button className="text-btn" onClick={nav.back}>
+        <ArrowLeft size={16} />
+        返回
+      </button>
+      <div className="heading row between">
+        <h1>商品供應鏈</h1>
+        <button className="btn" onClick={() => nav.source('p215')}>
+          原料進出口圖 <ArrowUpRight size={16} />
+        </button>
+      </div>
+      <div className="volume-layout">
+        <aside className="volume-index supply-list">
+          <label className="sheet-query">
+            <Search size={16} />
+            <input
+              type="search"
+              aria-label="搜尋商品"
+              placeholder="找商品，例如大豆"
+              value={needle}
+              onChange={(e) => search(e.target.value)}
+            />
+          </label>
+          <div className="row">
+            {options.map((p) => (
+              <button
+                className="chip"
+                aria-pressed={p === product}
+                key={p}
+                onClick={() => {
+                  choose('')
+                  select(p)
+                }}
+              >
+                {p}
+              </button>
+            ))}
+            {!options.length && <p>查無商品，請換個名稱。</p>}
+          </div>
+        </aside>
+        <article className="sheet-paper route-paper">
+          <div className="row between">
+            <h1>
+              {product}
+              {product === '黃豆' ? '（大豆）' : ''}
+            </h1>
+            <button className="btn primary" onClick={onMap}>
+              <MapPin size={17} />
+              在地圖檢視
+            </button>
+          </div>
+          <p>
+            同一地點可以兼具多種角色。點地名看相關事件，點右欄回書中查證。箭頭只標書中有記載的供應方向，線寬不代表數量。
+          </p>
+          {trade && (
+            <button className="trade-pair" onClick={() => nav.source('p215')}>
+              <span>
+                <small>全球出口首位</small>
+                <b>{trade[1]}</b>
+              </span>
+              <span>
+                <small>全球進口首位</small>
+                <b>{trade[2]}</b>
+              </span>
+              <small>《圖解簡明世界局勢》215 頁 · 統計年未列。兩側分母不同，無法據此推算雙邊交易。↗</small>
+            </button>
+          )}
+          <div className="row lens-row">
+            {['', ...types.filter(([, r]) => fields.some((f) => r.test(f.r))).map(([t]) => t)].map((t) => (
+              <button className="chip" key={t} aria-pressed={role === t} onClick={() => choose(t)}>
+                {t || '全部環節'}
+              </button>
+            ))}
+          </div>
+          {all.map((p) => (
+            <div key={p} className="supply-row">
+              <button className="text-btn" onClick={() => nav.place(p)}>
+                {p}
+                <ArrowUpRight size={14} />
+              </button>
+              <div>
+                {fields
+                  .filter((f) => f.p === p && match(f.r))
+                  .map(({ r, e }) => (
+                    <button key={e.id} onClick={() => nav.source(e.id)}>
+                      {r}
+                      <small>
+                        {shortName(e.id)} · {displayDate(e)}
+                      </small>
+                    </button>
+                  ))}
+              </div>
+            </div>
+          ))}
+          <h3>用途、交易與市場變化</h3>
+          {sources.map((e) => (
+            <button className="story-item" key={e.id} onClick={() => nav.source(e.id)}>
+              <span>
+                <b>{e.title}</b>
+                <small>{e.summary}</small>
+              </span>
+              <ChevronRight size={18} />
+            </button>
+          ))}
+          {unique(sources.flatMap((e) => connections(e.id))).map((r) => (
+            <button className="story-item" key={r.key} onClick={() => nav.cross(r.key)}>
+              <Split size={16} />
+              {r.title}
+            </button>
+          ))}
+        </article>
+      </div>
+    </>
+  )
+}
+export function CombinedCharts({ nav, scope, controls }: { nav: Navigate; scope: Scope; controls: ReactNode }) {
+  const kind = nav.state.shelfKind || '全部類型',
+    q = nav.state.shelfQuery
+  const set = (shelfKind: string) => nav.adjust({ shelfKind })
+  const query = (shelfQuery: string) => nav.adjust({ shelfQuery })
+  const w = reading
+    .filter((r) => r.table)
+    .map((r) => ({
+      id: 'p' + r.page,
+      idx: 0,
+      title: r.table!.caption,
+      ref: '書頁 ' + r.page,
+      kind: r.plot?.kind || '比較表',
+      period: legacyPeriod(r.page, r.table!.rows),
+      text: r.text,
+    }))
+  const expanded = items.flatMap((e) =>
+    e.figures.map((f, idx) => ({
+      id: e.id,
+      idx,
+      title: f.title,
+      ref: f.ref,
+      kind: labelKind(f),
+      period: f.observations || f.period || '',
+      text: e.title + ' ' + e.ref + ' ' + Object.keys(e.places).join(' ') + ' ' + e.terms.join(' '),
+    })),
+  )
+  const options = [...w, ...expanded]
+  const results = options.filter((f) => {
+    if (scope.books.length && !scope.books.includes(bookOf(f.id))) return false
+    if (kind !== '全部類型' && f.kind !== kind) return false
+    if (
+      q &&
+      !normalize(
+        [shortName(f.id), f.kind, f.ref, f.title, f.text, f.period, f.kind === '圓環圖' ? '圓餅圖' : ''].join(
+          ' ',
+        ),
+      ).includes(normalize(q))
+    )
+      return false
+    const r = pageIndex.get(+f.id.slice(1)),
+      s = findStory(f.id)
+    if (s && !byScope(s, { ...scope, lo: 0, hi: 0 })) return false
+    if (
+      r &&
+      scope.layers.length &&
+      !scope.layers.some(
+        (x) =>
+          r.section === x ||
+          r.text.includes(x) ||
+          (
+            {
+              能源: /石油|能源|天然氣/,
+              人口: /人口|年齡|高齡/,
+              產業: /生產|市場|出口|製造|商品/,
+              歷史: /戰爭|公約|歷史/,
+            } as Record<string, RegExp>
+          )[x]?.test(r.text),
+      )
+    )
+      return false
+    if (
+      r &&
+      scope.product &&
+      !normalize(r.text).includes(normalize(scope.product)) &&
+      !(scope.product === '原油' && r.text.includes('石油'))
+    )
+      return false
+    if (!matchesObservation(f.period, scope.lo, scope.hi, scope.undated)) return false
+    return true
+  })
+  return (
+    <>
+      <button className="text-btn" onClick={nav.back}>
+        <ArrowLeft size={16} />
+        返回
+      </button>
+      <div className="row heading between">
+        <h1>四書圖表集</h1>
+        {controls}
+      </div>
+      <div className="row lens-row">
+        <input
+          className="atlas-input"
+          type="search"
+          aria-label="搜尋四書圖表"
+          placeholder="輸入圖號、題目或國家"
+          value={q}
+          onChange={(e) => query(e.target.value)}
+        />
+        <select
+          className="atlas-input"
+          value={kind}
+          aria-label="選圖表類型"
+          onChange={(e) => set(e.target.value)}
+        >
+          {['全部類型', ...unique(options.map((f) => f.kind))].map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+        <span className="muted">共 {results.length} 則</span>
+      </div>
+      <div className="figure-index">
+        {results.map((f) => (
+          <button key={f.id + '-' + f.idx} className="story-item" onClick={() => nav.source(f.id, f.idx)}>
+            <span>
+              <small>
+                {shortName(f.id)}　·　{f.kind}　{f.period}
+              </small>
+              <b>{f.title}</b>
+              <small>{f.ref}</small>
+            </span>
+            <ArrowUpRight size={17} />
+          </button>
+        ))}
+      </div>
+      {!results.length && <div className="empty">找不到符合的圖表，請清除年份、類型或搜尋文字。</div>}
+    </>
+  )
+}

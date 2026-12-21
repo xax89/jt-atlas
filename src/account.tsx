@@ -12,6 +12,10 @@ const localId = 'device'
 const trustedKey = prefix + 'trusted'
 const sessionKey = prefix + 'auth'
 const returnKey = prefix + 'return'
+const shareableHash = (s: string) =>
+  /^#(?:event|place|read|cross|supply|page|pages|charts|figures|books|layers|good|metric|from|to)(?:=[\w.%,\-]*)?(?:&(?:place|event|figure|books|layers|good|from|to|unknown|metric|figures)=[\w.%,\-]*)*$/.test(
+    s,
+  )
 const pendingEmailKey = prefix + 'email-request'
 const implicit =
   typeof location !== 'undefined' && new URLSearchParams(location.hash.slice(1)).has('access_token')
@@ -131,7 +135,13 @@ function validate(raw: unknown): Doc {
           (type === 'note'
             ? has('story', 'title', 'body', 'tag') && (v as Doc).id === id
             : type === 'card'
-              ? has('story', 'q', 'a', 'kind', 'place', 'tag') && (v as Doc).id === id
+              ? has('story', 'q', 'a', 'kind', 'place', 'tag') &&
+                (v as Doc).id === id &&
+                plain(v) &&
+                ['citation', 'origin', 'explanation', 'sourceVersion'].every(
+                  (k) => v[k] === undefined || typeof v[k] === 'string',
+                ) &&
+                (v.refs === undefined || (Array.isArray(v.refs) && v.refs.every((k) => typeof k === 'string')))
               : type === 'override'
                 ? grades.some((g) => g === v)
                 : type === 'rate'
@@ -483,7 +493,7 @@ class Account {
           this.authError = ''
           void this.enter(session.user.id, session.user.email)
           const route = sessionStorage.getItem(returnKey)
-          if (route && /^#(place|event)=/.test(route)) location.hash = route
+          if (route && shareableHash(route)) location.hash = route
           sessionStorage.removeItem(returnKey)
           sessionStorage.removeItem(pendingEmailKey)
         } else if (event === 'INITIAL_SESSION') {
@@ -570,7 +580,7 @@ function Login({ account, close }: { account: Account; close: () => void }) {
     setBusy(true)
     setError('')
     const redirectTo = location.origin + location.pathname
-    if (/^#(event|place)=/.test(location.hash)) sessionStorage.setItem(returnKey, location.hash)
+    if (shareableHash(location.hash)) sessionStorage.setItem(returnKey, location.hash)
     else sessionStorage.removeItem(returnKey)
     try {
       const result =
@@ -721,9 +731,10 @@ function Restore({ account, s }: { account: Account; s: Space }) {
       setError(e instanceof Error && !(e instanceof SyntaxError) ? e.message : '無法讀取 JSON 備份。')
     }
   }
-  const items = backup ? keys(backup) : []
-  const fresh = items.filter((k) => !(k in s.data))
-  const clashes = items.filter((k) => k in s.data && !equal(s.data[k], backup?.[k]))
+  const items = backup ? unique(keys(backup).map(group)) : []
+  const present = (k: string) => fields(k).some((f) => Object.hasOwn(s.data, f))
+  const fresh = items.filter((k) => !present(k))
+  const clashes = items.filter((k) => present(k) && !equal(part(s.data, k), part(backup!, k)))
   return (
     <section>
       <h3>備份與還原</h3>
@@ -760,7 +771,7 @@ function Restore({ account, s }: { account: Account; s: Space }) {
           {clashes.map((k) => (
             <details key={k}>
               <summary>{k}</summary>
-              <Versions local={s.data[k]} other={backup[k]} source="備份" />
+              <Versions local={part(s.data, k)} other={part(backup, k)} source="備份" />
               <label>
                 <input
                   type="checkbox"
@@ -782,7 +793,7 @@ function Restore({ account, s }: { account: Account; s: Space }) {
               disabled={(!fresh.length && !replace.length) || !!s.conflicts.length}
               onClick={() => {
                 const selected = [...fresh, ...clashes.filter((k) => replace.includes(k))]
-                account.change(s, Object.fromEntries(selected.map((k) => [k, backup[k]])))
+                account.change(s, Object.fromEntries(selected.flatMap((k) => Object.entries(part(backup, k)))))
                 setBackup(null)
                 account.message('已還原 ' + selected.length + ' 筆資料。')
               }}

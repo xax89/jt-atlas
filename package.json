@@ -1,13 +1,16 @@
 {
   "name": "jt-atlas",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "type": "module",
   "private": true,
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node build-offline.mjs",
     "preview": "vite preview",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "predev": "node shelf-index.mjs",
+    "prebuild": "node shelf-index.mjs",
+    "pretest": "node shelf-index.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

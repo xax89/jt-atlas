@@ -1,3 +1,5 @@
+import { additional, entries, labelFor, shortName, displayDate, goodsName } from './shelf'
+import { crossCards } from './connections'
 import records from './book.json'
 import coords from './locations.json'
 import topics from './topics.json'
@@ -18,17 +20,23 @@ export type Story = {
   links: [string, string, string][]
 }
 export const stories = records as unknown as Story[]
-export const findStory = (id: string) => stories.find((s) => s.id === id)
+export const allStories = [...stories, ...additional]
+const indexed = new Map(allStories.map((s) => [s.id, s]))
+export const findStory = (id: string) => indexed.get(id)
 export const keys = Object.keys
 export const unique = <T>(xs: T[]) => [...new Set(xs)]
 export const categories = ['全部', '政治', '經濟', '社會']
 export const chapter = (n: number) => categories[n < 29 ? 1 : n < 48 ? 2 : 3]
 export const num = (n: number) => String(n).padStart(2, '0')
 export const source = (s: Story) =>
-  '2020 年版 · ' + chapter(s.n) + '篇 ' + num(s.n) + ' · 書頁 ' + s.page + ' / PDF ' + (s.page + 4)
-export const normalize = (s: string) => s.toLowerCase().replace(/臺/g, '台').replace(/\s/g, '')
-export const years = (s: Story) => s.time.map((t) => Number(t[0].slice(0, 4))).filter(Boolean)
+  entries.has(s.id)
+    ? labelFor(s.id)
+    : '2020 年版 · ' + chapter(s.n) + '篇 ' + num(s.n) + ' · 書頁 ' + s.page + ' / PDF ' + (s.page + 4)
+export const normalize = (s: string) => goodsName(s.toLowerCase().replace(/臺/g, '台').replace(/\s/g, ''))
+export const years = (s: Story) =>
+  entries.get(s.id)?.years || s.time.map((t) => Number(t[0].slice(0, 4))).filter(Boolean)
 export const period = (s: Story) => {
+  if (entries.has(s.id)) return displayDate(entries.get(s.id)!)
   let a = years(s)
   return a.length ? unique([Math.min(...a), Math.max(...a)]).join('–') : '年代未定'
 }
@@ -37,6 +45,9 @@ export const searchStory = (s: Story, q: string) =>
     [
       s.title,
       s.summary,
+      entries.get(s.id)?.ref,
+      entries.get(s.id)?.chapter,
+      entries.has(s.id) ? shortName(s.id) : '',
       s.detail,
       s.n,
       topics[s.n - 1],
@@ -62,6 +73,8 @@ export type Card = {
   origin?: string
   explanation?: string
   citation?: string
+  refs?: string[]
+  sourceVersion?: string
 }
 export type Note = { id: string; story: string; title: string; body: string; tag: string }
 export type Answer = { grade: Grade; date: number; card: string }
@@ -89,8 +102,13 @@ export function generate(s: Story) {
     if (q && a)
       cards.push({ id: s.id + '-' + code, story: s.id, kind, q, a, place, tag: chapter(s.n), origin: a })
   }
-  add('qa', '問答', s.title + '，事情如何發展？', s.summary)
-  const first = s.time[0]
+  add(
+    'qa',
+    '問答',
+    s.n ? s.title + '，事情如何發展？' : s.title + (/[？?]$/.test(s.title) ? '' : '｜如何解釋？'),
+    s.summary,
+  )
+  const first = s.n ? s.time[0] : undefined
   if (first && /^\d{4}/.test(first[0]))
     add(
       'year',
@@ -113,13 +131,22 @@ export function generate(s: Story) {
       a + ' · ' + s.places[a] + '\n' + b + ' · ' + s.places[b],
     )
   }
-  if (s.links.some((l) => l[2] === '影響') || /因為|原因|導致|使得|造成|引發|促使|因此|影響/.test(s.detail))
+  if (
+    s.n &&
+    (s.links.some((l) => l[2] === '影響') || /因為|原因|導致|使得|造成|引發|促使|因此|影響/.test(s.detail))
+  )
     add('why', '因果', s.title + '｜書中如何解釋前因與影響？', s.detail)
+  if (!s.n)
+    for (const c of cards) {
+      c.tag = shortName(s.id)
+      c.citation = labelFor(s.id)
+    }
   return cards
 }
 export const baseCards = stories.flatMap(generate)
+export const fullDeck = [...baseCards, ...additional.flatMap(generate), ...crossCards]
 export function personalCards(data: Doc, includeDeleted = false) {
-  const byId = new Map(baseCards.map((c) => [c.id, c]))
+  const byId = new Map(fullDeck.map((c) => [c.id, c]))
   for (const k of keys(data)) if (k.startsWith('card:') && data[k]) byId.set(k.slice(5), data[k] as Card)
   return [...byId.values()].filter((c) => !!data['delete:' + c.id] === includeDeleted)
 }

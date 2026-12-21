@@ -16,6 +16,7 @@ type MapProps = {
   links: Link[]
   selected: string
   memory?: Record<string, string>
+  indicator?: Record<string, number>
   blind?: boolean
   focus?: string
   onPlace: (name: string) => void
@@ -42,6 +43,7 @@ const paper = '#fffaf0'
 const styles: Record<string, { color: string; dash?: string }> = {
   互動: { color: red },
   影響: { color: '#12628f' },
+  供應: { color: '#195c3b', dash: '11 3 2 3' },
   地點: { color: '#764c2c', dash: '1 5' },
   比較: { color: '#615680', dash: '7 5' },
 }
@@ -167,14 +169,30 @@ function activate(e: KeyboardEvent, fn: () => void) {
 const BaseMap = memo(function BaseMap({
   chart,
   regions,
+  hatched,
   onPlace,
 }: {
   chart: Chart
   regions: Map<string, { name: string; fill: string }>
+  hatched: boolean
   onPlace: MapProps['onPlace']
 }) {
   return (
     <>
+      {hatched && (
+        <defs>
+          <pattern
+            id="atlas-empty"
+            width="5"
+            height="5"
+            patternTransform="rotate(35)"
+            patternUnits="userSpaceOnUse"
+          >
+            <rect width="5" height="5" fill="#f2efe4" />
+            <path d="M0 0V5" stroke="#d5d6c7" strokeWidth="1.15" />
+          </pattern>
+        </defs>
+      )}
       <path className="jt-geo-grid" d={chart.grid} />
       {[12, 10.5, 6, 4.5].map((width, i) => (
         <path
@@ -192,7 +210,7 @@ const BaseMap = memo(function BaseMap({
             key={index}
             d={d}
             className={'jt-geo-land' + (zone ? ' jt-geo-active' : '')}
-            fill={zone?.fill ?? '#eeeada'}
+            fill={zone?.fill ?? (hatched ? 'url(#atlas-empty)' : '#eeeada')}
             stroke={zone ? '#708c7a' : '#a6aa9b'}
             onClick={zone ? () => onPlace(zone.name) : undefined}
           />
@@ -246,7 +264,10 @@ function layoutLabels(points: Point[], view: View, scale: number, blind: boolean
     w: featured ? 32 : 18,
     h: featured ? 32 : 18,
   }))
-  occupied.push(compact ? { x: w - 66, y: h - 27, w: 132, h: 53 } : { x: w - 34, y: 91, w: 70, h: 145 })
+  if (compact && !blind) occupied.push({ x: w / 2, y: 22, w, h: 54 })
+  occupied.push(
+    compact ? { x: w - 66, y: h - (w <= 340 ? 73 : 27), w: 132, h: 53 } : { x: w - 34, y: 91, w: 70, h: 145 },
+  )
   const maxMain = compact ? 6 : w < 960 ? 9 : highlights.length
   for (const p of points) {
     const { name, x, y, featured, emphasis } = p
@@ -357,6 +378,7 @@ function buildLinks(links: Link[], points: Point[], view: View, places: MapProps
     .filter((item) => item !== null)
 }
 
+const mapViews = new Map<string, ZoomTransform>()
 export default function AtlasMap({
   places,
   visible,
@@ -364,6 +386,7 @@ export default function AtlasMap({
   links,
   selected,
   memory,
+  indicator,
   onPlace,
   onStory,
   blind = false,
@@ -437,6 +460,9 @@ export default function AtlasMap({
   }, [visible, endpoints, primary, places, memory, selectedNames])
   const regions = useMemo(() => {
     const result = new Map<string, { name: string; fill: string }>()
+    const ext = indicator ? Object.values(indicator) : []
+    const min = Math.min(...ext),
+      max = Math.max(...ext)
     for (const name of names) {
       const id = places[name][2]
       if (!id || result.has(id) || shape(name) !== 'place') continue
@@ -451,13 +477,20 @@ export default function AtlasMap({
             : selectedNames.size || (endpoints.size && !endpoints.has(name))
               ? '#eeeada'
               : '#b3cbb2'
-      result.set(id, { name, fill })
+      if (indicator && indicator[name] === undefined) continue
+      const shade = indicator ? Math.round((4 * (indicator[name] - min)) / (max - min || 1)) : 0
+      result.set(id, {
+        name,
+        fill: indicator ? ['#e1dfaf', '#b3d19a', '#7bb89e', '#328678', '#14544e'][shade] : fill,
+      })
     }
     return result
-  }, [names, places, endpoints, primary, selectedNames, memory, blind, focus])
+  }, [names, places, endpoints, primary, selectedNames, memory, blind, focus, indicator])
 
-  const cameras = useRef(new Map<string, ZoomTransform>())
-  const key = blind ? 'quiz:' + (focus || '') : center + ':' + selected
+  const cameras = useRef(blind ? new Map<string, ZoomTransform>() : mapViews)
+  const key = blind
+    ? 'quiz:' + (focus || '')
+    : [w, h, center, selected, indicator ? Object.keys(indicator).join() : ''].join(':')
   const currentKey = useRef(key)
   const framePoints = blind
     ? focus
@@ -474,7 +507,7 @@ export default function AtlasMap({
 
   useLayoutEffect(() => {
     if (!w || !h) return
-    cameras.current.clear()
+    if (cameras.current.size > 120) cameras.current.clear()
     const node = select(svg.current!)
     let raf = 0
     const z = zoom<SVGSVGElement, unknown>()
@@ -555,7 +588,7 @@ export default function AtlasMap({
       : tooltipLine
         ? [
             tooltipLine.from,
-            tooltipLine.type === '影響' ? ' → ' : ' · ',
+            ['影響', '供應'].includes(tooltipLine.type) ? ' → ' : ' · ',
             tooltipLine.to,
             '　',
             tooltipLine.type,
@@ -613,7 +646,7 @@ export default function AtlasMap({
         {chart && w > 0 && (
           <>
             <g transform={t.toString() + ' translate(' + view.x + ',' + view.y + ') scale(' + view.scale + ')'}>
-              <BaseMap chart={chart} regions={regions} onPlace={onPlace} />
+              <BaseMap hatched={!!indicator} chart={chart} regions={regions} onPlace={onPlace} />
             </g>
             {!blind &&
               !compact &&
@@ -660,7 +693,7 @@ export default function AtlasMap({
                     strokeWidth={active ? 3.3 : 2.15}
                     strokeDasharray={style.dash}
                   />
-                  {l.type === '影響' && (
+                  {['影響', '供應'].includes(l.type) && (
                     <path
                       d="M-7 -5 L6 0 L-7 5 L-4 0 Z"
                       transform={

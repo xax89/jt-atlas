@@ -1,18 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Check, Download, RefreshCw, Trash2 } from 'lucide-react'
-import { categories } from './model'
+import { volumes, titles } from './shelf'
 
 type Command = 'status' | 'save' | 'remove' | 'update'
 type Pack = {
   version: string
   size: number
+  baseSize?: number
   sections: string[]
   savedVersion: string
   savedSize: number
   complete: boolean
 }
 const fmt = (bytes: number) => (bytes ? (bytes / 1_000_000).toFixed(2) + ' MB' : '0 MB')
-const title = (part: string) => (part === '全部' ? '整本書' : part + '篇')
+const title = (part: string) =>
+  part === '全部'
+    ? '四本書'
+    : titles[part] || volumes.flatMap((b) => b.packs).find((p) => p.key === part)?.chapter || part + '篇'
 const enabled =
   import.meta.env.PROD &&
   typeof navigator !== 'undefined' &&
@@ -128,7 +132,7 @@ export default function Offline() {
       if (command === 'remove') {
         report(
           result.sections.length
-            ? '已移除清單項目，其他篇章仍共用這份檔案。'
+            ? '已移除選取項目，保留其他下載和共用索引。'
             : '已移除此裝置上的公開離線檔案。',
         )
       } else if (command === 'save' || command === 'update') {
@@ -157,9 +161,10 @@ export default function Offline() {
   return (
     <section aria-label="離線閱讀" aria-busy={waiting} style={{ marginBlock: '1.5rem', lineHeight: 1.65 }}>
       <h3>離線閱讀</h3>
-      <p>2020 年版 · 公開事件、地圖、書頁與圖表、索引、詞條與題庫</p>
+      <p>下載整套、單本或章節，離線時仍可閱讀和查看出處。</p>
       <p className="muted">
-        各篇共用一份完整資料包，第一次下載後，加選其他篇章只會更新清單。移除最後一篇才會釋放空間。這裡不會儲存私人筆記、作答或登入資料。
+        首筆下載包含共用地圖、2020
+        年版、書目摘要與卡庫。其餘三書的詳細內容及圖表依勾選章節下載。移除最後一項會清除共用檔案，私人資料不受影響。
       </p>
       {!enabled && (
         <p className="muted">
@@ -181,7 +186,10 @@ export default function Offline() {
             }}
           >
             <div>
-              <b>共用檔案 {fmt(pack.size)}</b> · 版本 {pack.version.slice(0, 8)}
+              <b>
+                全套 {fmt(pack.size)} · 共用 {fmt(pack.baseSize || 0)}
+              </b>{' '}
+              · 版本 {pack.version.slice(0, 8)}
               <div className="muted">
                 {saved
                   ? '本機版本 ' +
@@ -204,11 +212,23 @@ export default function Offline() {
               </button>
             )}
           </div>
-          {categories.map((part) => {
-            const added =
-              part === '全部' ? pack.sections.length === categories.length - 1 : pack.sections.includes(part)
-            const remove = added || (part === '全部' && saved)
-            const amount = saved && !changed && pack.complete ? '共用已下載檔案' : fmt(pack.size)
+          {['全部', 'w', ...volumes.map((v) => v.code)].map((part) => {
+            const chapters = volumes.find((b) => b.code === part)?.packs || []
+            const allKeys = ['政治', '經濟', '社會', ...volumes.flatMap((b) => b.packs.map((p) => p.key))]
+            const wanted =
+              part === '全部' ? allKeys : part === 'w' ? allKeys.slice(0, 3) : chapters.map((x) => x.key)
+            const count = wanted.filter((k) => pack.sections.includes(k)).length
+            const added = count === wanted.length
+            const pending = chapters
+              .filter((x) => !pack.sections.includes(x.key))
+              .reduce((s, x) => s + x.bytes, 0)
+            const remove = count > 0
+            const amount =
+              part === '全部'
+                ? fmt(pack.size)
+                : part === 'w'
+                  ? '共用檔案'
+                  : count + ' / ' + wanted.length + ' 章 · ' + fmt(pending)
             return (
               <div key={part} style={{ borderTop: '1px solid var(--line)', paddingBlock: 10 }}>
                 <div
@@ -260,10 +280,45 @@ export default function Offline() {
                     )}
                   </div>
                 </div>
+                {!!chapters.length && (
+                  <details className="pack-chapters">
+                    <summary>
+                      選擇章節 · {count} / {wanted.length}
+                    </summary>
+                    {chapters.map((c) => {
+                      const included = pack.sections.includes(c.key)
+                      return (
+                        <div key={c.key} className="row between">
+                          <span>
+                            {c.chapter} <small>{fmt(c.bytes)}</small>
+                          </span>
+                          {confirm === c.key ? (
+                            <span className="row">
+                              <button className="text-btn" onClick={() => setConfirm('')}>
+                                取消
+                              </button>
+                              <button className="text-btn" onClick={() => act('remove', c.key)}>
+                                確認移除
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              className="text-btn"
+                              disabled={waiting || !!confirm}
+                              onClick={() => (included ? setConfirm(c.key) : act('save', c.key))}
+                            >
+                              {included ? '已下載 · 移除' : '下載本章'}
+                            </button>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </details>
+                )}
                 {confirm === part && (
                   <div role="alert" style={{ marginTop: 12 }}>
                     <p>
-                      {part === '全部' || pack.sections.length === 1
+                      {part === '全部' || pack.sections.length === count
                         ? '從這台裝置移除所有公開離線檔案？重新下載需要網路。'
                         : '將' + title(part) + '從本機清單移除？其他篇章仍會保留共用檔案。'}{' '}
                       私人資料不受影響。

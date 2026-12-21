@@ -1,3 +1,5 @@
+import { labelFor, items, bookOf } from './shelf'
+import { reading } from './readingIndex'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   BookOpen,
@@ -18,7 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import {
-  baseCards,
+  fullDeck as baseCards,
   cardKinds,
   categories,
   chapter,
@@ -30,7 +32,7 @@ import {
   personalCards,
   source,
   stamp,
-  stories,
+  allStories as stories,
   topics,
   unique,
   years,
@@ -43,6 +45,7 @@ type Props = {
   data: Doc
   patch: (changes: Doc) => void
   openStory: (id: string) => void
+  openSource: (id: string) => void
   initialPlace: string
   initialSearch: string
   initialStory: string
@@ -55,12 +58,17 @@ type Props = {
 type StudyCard = Card & { explanation?: string; citation?: string }
 type Session = { cards: StudyCard[]; index: number; ratings: Grade[] }
 const modes = ['自由翻卡', '地圖盲測', '看地點想事件', '只查答案']
-const folders = ['全部卡片', '收藏', '錯題庫', '我的卡片', '已隱藏', '已刪除']
+const folders = ['全部卡片', '跨書卡片', '收藏', '錯題庫', '我的卡片', '已隱藏', '已刪除']
 const symbols = ['！', '△', '✓']
 const placeNames = Object.keys(locations).sort((a, b) => a.localeCompare(b, 'zh-TW'))
 const pairs = unique(stories.flatMap((s) => s.links.map(([a, b]) => [a, b].sort().join('・')))).sort((a, b) =>
   a.localeCompare(b, 'zh-TW'),
 )
+const refChoices = [
+  ...stories.map((s) => [s.id, s.title]),
+  ...reading.map((r) => ['p' + r.page, r.title]),
+  ...items.flatMap((e) => e.figures.map((f, i) => [e.id + '@' + i, f.title])),
+].map(([id, title]) => ({ id, title: labelFor(id) + (id.includes('@') ? '' : '　' + title) }))
 const original = new Map(baseCards.map((c) => [c.id, c]))
 const pageSize = 24
 const blank = () => ({
@@ -198,7 +206,7 @@ function Stats({
             .sort((a, b) => b[1] - a[1])
             .map(([n, count]) => (
               <button key={n} type="button" onClick={() => toMistakes(n ? String(n) : 'personal')}>
-                <span>{n ? num(n) + '　' + topics[n - 1] : '無原書議題的自訂卡'}</span>
+                <span>{n ? num(n) + '　' + topics[n - 1] : '跨書、新書與自訂卡'}</span>
                 <b>{count} 張</b>
               </button>
             ))}
@@ -220,6 +228,7 @@ function Editor({
   cancel: () => void
 }) {
   const [draft, setDraft] = useState(initial)
+  const [refQuery, queryRef] = useState('')
   const [gap, setGap] = useState('')
   const [error, setError] = useState('')
   const [before, setBefore] = useState<StudyCard | null>(null)
@@ -322,6 +331,45 @@ function Editor({
             (story) => update({ story }),
             '無關聯事件',
           )}
+          <details className="jc-wide jc-compare-source">
+            <summary>管理書段與圖表來源（{draft.refs?.length || 0}）</summary>
+            {(draft.refs || []).map((id) => (
+              <button
+                type="button"
+                className="jc-source"
+                key={id}
+                onClick={() => update({ refs: draft.refs?.filter((i) => i !== id) })}
+              >
+                <X size={15} />
+                移除　{labelFor(id)}
+              </button>
+            ))}
+            <input
+              type="search"
+              aria-label="查找書段、事件或圖表"
+              placeholder="輸入書名、書頁、篇名或圖號"
+              value={refQuery}
+              onChange={(e) => queryRef(e.target.value)}
+            />
+            {refQuery &&
+              refChoices
+                .filter((r) => !draft.refs?.includes(r.id) && normalize(r.title).includes(normalize(refQuery)))
+                .slice(0, 12)
+                .map((r) => (
+                  <button
+                    type="button"
+                    className="jc-source"
+                    key={r.id}
+                    onClick={() => {
+                      update({ refs: [...(draft.refs || []), r.id] })
+                      queryRef('')
+                    }}
+                  >
+                    <Plus size={15} />
+                    {r.title}
+                  </button>
+                ))}
+          </details>
           <label className="jc-wide">
             補充出處
             <input
@@ -382,6 +430,7 @@ function Editor({
 }
 
 export default function Cards({
+  openSource,
   data,
   patch,
   openStory,
@@ -422,6 +471,7 @@ export default function Cards({
   const archived = filter.folder === '已隱藏' || filter.folder === '已刪除'
   const foldersByName: Record<string, StudyCard[]> = {
     全部卡片: visible,
+    跨書卡片: visible.filter((c) => new Set(c.refs?.map(bookOf)).size > 1),
     收藏: starred,
     錯題庫: wrong,
     我的卡片: mine,
@@ -436,12 +486,13 @@ export default function Cards({
     if (filter.place && c.place !== filter.place) return false
     if (filter.grade && gradeOf(data, c) !== filter.grade) return false
     if (filter.tag && !tags(c.tag).includes(filter.tag)) return false
-    if (filter.story && c.story !== filter.story) return false
+    if (filter.story && c.story !== filter.story && !c.refs?.some((r) => r.split('@')[0] === filter.story))
+      return false
     if (filter.star && !data['star:card:' + c.id]) return false
     if (filter.wrong && gradeOf(data, c) !== '忘記') return false
     const s = findStory(c.story)
-    if (filter.chapter && (!s || chapter(s.n) !== filter.chapter)) return false
-    if (filter.topic && (filter.topic === 'personal' ? !!s : s?.n !== Number(filter.topic))) return false
+    if (filter.chapter && (!s?.n || chapter(s.n) !== filter.chapter)) return false
+    if (filter.topic && (filter.topic === 'personal' ? !!s?.n : s?.n !== Number(filter.topic))) return false
     if (filter.related && !s?.places[filter.related] && filter.related !== c.place) return false
     if (filter.pair && !s?.links.some(([a, b]) => [a, b].sort().join('・') === filter.pair)) return false
     if (
@@ -554,9 +605,27 @@ export default function Cards({
   }, [selectedPage, card?.id, edit, session, stats])
   function store(draft: StudyCard) {
     checkPersonal(() => {
+      const duplicate = deck.find(
+        (c) =>
+          c.id !== draft.id &&
+          c.story === draft.story &&
+          c.place === draft.place &&
+          normalize(c.q) === normalize(draft.q) &&
+          normalize(c.a) === normalize(draft.a) &&
+          [...(c.refs || [])].sort().join() === [...(draft.refs || [])].sort().join(),
+      )
+      if (duplicate) {
+        toast('同一來源、題目與答案的卡片已在卡庫中。')
+        return
+      }
       const id = draft.id || stamp()
       const base = original.get(id)
-      const saved = { ...draft, id, origin: base?.a ?? draft.origin }
+      const saved = {
+        ...draft,
+        id,
+        origin: base?.a ?? draft.origin,
+        ...(base?.explanation ? { sourceVersion: base.explanation } : {}),
+      }
       patch({ ['card:' + id]: saved })
       setFilter(blank())
       setChosen(id)
@@ -635,7 +704,11 @@ export default function Cards({
   ].filter(Boolean).length
   const tagList = unique(pool.flatMap((c) => tags(c.tag)))
   const base = card && original.get(card.id)
-  const updated = base && data['card:' + card.id] && card.origin && base.a !== card.origin
+  const updated =
+    base &&
+    data['card:' + card.id] &&
+    card.origin &&
+    (base.a !== card.origin || (!!card.sourceVersion && card.sourceVersion !== base.explanation))
   const beginEdit = (draft: StudyCard) =>
     checkPersonal(() => {
       setEdit(draft)
@@ -991,13 +1064,19 @@ export default function Cards({
                           <p>{story.summary}</p>
                         </details>
                       )}
-                      {story && (
+                      {story && !card.refs?.length && (
                         <button className="jc-source" onClick={() => openStory(story.id)}>
                           <BookOpen size={16} />
                           {story.title} · {source(story)}
                         </button>
                       )}
-                      {card.citation && <p className="jc-small">{card.citation}</p>}
+                      {card.refs?.map((id) => (
+                        <button key={id} className="jc-source" onClick={() => openSource(id)}>
+                          <BookOpen size={16} />
+                          {labelFor(id)}
+                        </button>
+                      ))}
+                      {card.citation && !card.refs?.length && <p className="jc-small">{card.citation}</p>}
                       {card.tag && (
                         <p className="jc-small">
                           {tags(card.tag)

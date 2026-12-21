@@ -162,7 +162,7 @@ function LinePlot({ plot }: { plot: Of<'折線圖'> }) {
   const path = marks.map(({ x, y }) => x + ',' + y).join(' ')
   const chosen = points[selected]
   const previous = points[selected - 1]
-  const delta = previous ? formatValue(chosen.value - previous.value) : ''
+  const delta = previous ? formatValue(Math.abs(chosen.value - previous.value)) : ''
   return (
     <>
       <div className="atlas-plot-tools">
@@ -174,7 +174,7 @@ function LinePlot({ plot }: { plot: Of<'折線圖'> }) {
       <div className="atlas-line" role="group" aria-label="各年數值">
         {ticks.map((t) => (
           <span className="atlas-gridline" key={t} style={{ bottom: width(t, top) }}>
-            <small>{t}</small>
+            <small>{formatValue(t)}</small>
           </span>
         ))}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -225,16 +225,43 @@ function LinePlot({ plot }: { plot: Of<'折線圖'> }) {
         <b>
           {chosen.year} 年　{formatValue(chosen.value)} {unit}
         </b>
-        <span>{previous ? '比 ' + previous.year + ' 年增加 ' + delta + ' ' + unit : '圖中最早的紀錄'}</span>
+        <span>
+          {previous
+            ? '比 ' +
+              previous.year +
+              ' 年' +
+              (chosen.value === previous.value
+                ? '持平'
+                : (chosen.value > previous.value ? '增加 ' : '減少 ') +
+                  delta +
+                  ' ' +
+                  (unit.includes('%') ? '個百分點' : unit))
+            : '圖中最早的紀錄'}
+        </span>
       </div>
     </>
   )
 }
 
-const palette = ['#135c55', '#cc6842', '#b3923c', '#5473a0', '#88567a', '#a9b6aa']
+const palette = [
+  '#135c55',
+  '#cc6842',
+  '#b3923c',
+  '#5473a0',
+  '#88567a',
+  '#a9b6aa',
+  '#468fa0',
+  '#a95458',
+  '#767342',
+  '#393c65',
+  '#d8985a',
+  '#50935b',
+]
 function RingPlot({ plot }: { plot: Of<'圓環圖'> }) {
   const { slices, context, total } = plot
-  const initial = slices.map((_, i) => i < (slices.length === 2 ? 1 : 3))
+  const initial = slices.map(
+    (s, i) => i < (slices.length === 2 ? 1 : plot.selectedCount || 3) && !/^其他|^其餘/.test(s.label),
+  )
   const [picked, setPicked] = useState(initial)
   const amountMode = slices[0].amount !== undefined
   const sum = slices.reduce((a, s, i) => a + (picked[i] ? s.share : 0), 0)
@@ -273,9 +300,7 @@ function RingPlot({ plot }: { plot: Of<'圓環圖'> }) {
           <div aria-live="polite">
             <span>{amountMode ? '選取占比' : '選取合計'}</span>
             <b>{shareLabel(sum)}</b>
-            <span>
-              {amountMode ? amount + ' / ' + total + ' 億' : picked.filter(Boolean).length + ' 個地區'}
-            </span>
+            <span>{amountMode ? amount + ' / ' + total + ' 億' : picked.filter(Boolean).length + ' 項'}</span>
           </div>
         </div>
         <div className="atlas-key" role="group" aria-label="選取要合計的項目">
@@ -325,7 +350,7 @@ function FoodPlot({ plot }: { plot: Of<'百格圖'> }) {
   )
 }
 
-function PlotBody({ plot }: { plot: Plot }) {
+export function PlotBody({ plot }: { plot: Plot }) {
   switch (plot.kind) {
     case '橫條圖':
       return <BarPlot plot={plot} />
