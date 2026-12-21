@@ -62,6 +62,9 @@ import {
 import type { Story, Card, Doc } from './model'
 import './style.css'
 import AtlasMap from './Map'
+import Reading from './Reading'
+import { reading, clearPages, findPages, pageIndex, annual, matchesSection } from './readingIndex'
+import type { PageFilter } from './readingIndex'
 import Notes from './Notes'
 import Cards from './Cards'
 import { useAccount } from './account'
@@ -77,6 +80,8 @@ const init = {
   memory: false,
   needle: '',
   topic: 0,
+  paper: 0,
+  pageFilter: clearPages,
   card: '',
   story: '',
   note: '',
@@ -90,6 +95,9 @@ const start = Math.min(...allYears),
   end = Math.max(...allYears)
 function initial() {
   const url = new URLSearchParams(location.hash.slice(1))
+  const paper = Number(url.get('page'))
+  if (pageIndex.has(paper) || url.has('pages'))
+    return { ...init, tab: 1, mode: 'pages', paper: paper || reading[0].page }
   const story = findStory(url.get('event') || '')
   const place = url.get('place') || ''
   return {
@@ -99,7 +107,7 @@ function initial() {
   }
 }
 const purple = new Set(
-  '彭斯 柯林頓 全球反恐論壇 聯合國 塔利班 胡塞武裝 哈迪 南方過渡委員會 蔡英文 馬英九 習近平 歐洲議會 達賴喇嘛 流亡政府 洛桑森格 文在寅 金正恩 川普 穆巴拉克 青年黨 歐亞經濟聯盟 馬杜洛 威廉森 二十國集團 亞洲基礎設施投資銀行 亞投行 石油輸出國組織 Uber 世界貿易組織 國際貨幣基金 歐洲央行 日本央行 安倍晉三 KakaoBank 雷曼兄弟 豐田汽車 哈紹吉 華盛頓郵報 梅克爾 全球基金 史諾登 羅賽芙 KKBOX Spotify 無國界醫生 大誌 麻省理工學院 李世乭 SpaceX 太空總署 歐盟 北約'.split(
+  '馬哈地 朴槿惠 尤努斯 鄉村銀行 UnLtd 安川電機 加加林 阿姆斯壯 APEC 彭斯 柯林頓 全球反恐論壇 聯合國 塔利班 胡塞武裝 哈迪 南方過渡委員會 蔡英文 馬英九 習近平 歐洲議會 達賴喇嘛 流亡政府 洛桑森格 文在寅 金正恩 川普 穆巴拉克 青年黨 歐亞經濟聯盟 馬杜洛 威廉森 二十國集團 亞洲基礎設施投資銀行 亞投行 石油輸出國組織 Uber 世界貿易組織 國際貨幣基金 歐洲央行 日本央行 安倍晉三 KakaoBank 雷曼兄弟 豐田汽車 哈紹吉 華盛頓郵報 梅克爾 全球基金 史諾登 羅賽芙 KKBOX Spotify 無國界醫生 大誌 麻省理工學院 李世乭 SpaceX 太空總署 歐盟 北約'.split(
     ' ',
   ),
 )
@@ -132,6 +140,12 @@ function Modal({ children, close, label }: { children: ReactNode; close: () => v
     </dialog>
   )
 }
+const properNames = new Set(
+  '諾德豪斯 羅默 羅斯福 蘇貞昌 賴清德 李明博 蘇丹總統巴席爾 阿薩德 穆罕默德 雷默 薩達姆 尼克森 伯格斯坦 普丁 澤倫斯基 歐巴馬 英國下議院 金正日 金日成 卡達菲 阿塞德 葉爾欽 戈巴契夫 雷根 尼克森 毛澤東 鄧小平 蔣介石 陳水扁 李登輝 納坦雅胡 默克爾 歐盟執委會 日本銀行 聯準會 世界銀行 東協 美聯準會 中國人民銀行 世界資源研究所 SIPRI WTO OECD OPEC 微軟 蘋果 亞馬遜公司 高通 華為 臉書 馬斯克 桑柏格 柯文哲 孟晚舟 德仁 梅伊 高盛 ABB 華碩 日本發那科 通用汽車'.split(
+    ' ',
+  ),
+)
+const allTerms = new Set([...keys(defs), ...properNames])
 const today = (time: number) => new Date(time).toLocaleDateString('zh-TW')
 const filterStory = (s: Story, v: View) =>
   (v.kind === '全部' || chapter(s.n) === v.kind) &&
@@ -168,7 +182,16 @@ function App() {
   }, [active])
   const local = place ? active.filter((s) => s.places[place]) : active
   const mapStories = story ? [story] : place ? local : active
-  const visible = unique(mapStories.flatMap((s) => keys(s.places)).concat(place ? [place] : []))
+  const bookPlaces = useMemo(
+    () =>
+      v.lo || v.hi || v.memory
+        ? []
+        : unique(reading.filter((r) => matchesSection(r, v.kind)).flatMap((r) => r.places)),
+    [v.lo, v.hi, v.kind, v.memory],
+  )
+  const visible = unique(
+    mapStories.flatMap((s) => keys(s.places)).concat(place ? [place] : story ? [] : bookPlaces),
+  )
   const links = (story ? [story] : place ? local : []).flatMap((s) =>
     s.links.map(([from, to, type]) => ({ from, to, type, id: s.id })),
   )
@@ -211,6 +234,8 @@ function App() {
       tab: 0,
       id,
       place: s.places[place] ? place : '',
+      pageFilter: clearPages,
+      paper: 0,
       detail: !!when,
       when,
       memory: false,
@@ -222,6 +247,8 @@ function App() {
     go({
       tab: 0,
       place: name,
+      pageFilter: clearPages,
+      paper: 0,
       id: '',
       detail: false,
       mode: '',
@@ -243,9 +270,28 @@ function App() {
     needed(() => go({ tab: 3, mode: 'mine', note: id, story: storyId }, true))
   const seeCards = (storyId = '', p = '', needle = '', id = '') =>
     go({ tab: 4, story: storyId, place: p, needle, card: id }, true)
+  const readPage = (paper = 0, filter: Partial<PageFilter> = {}) => {
+    const pageFilter = { ...clearPages, ...filter }
+    const list = findPages(pageFilter)
+    go(
+      {
+        tab: 1,
+        mode: 'pages',
+        paper: list.find((r) => r.page === paper)?.page || list[0]?.page || 0,
+        pageFilter,
+      },
+      true,
+    )
+  }
+  const updatePage = (changes: Partial<PageFilter>, paper?: number) => {
+    const pageFilter = { ...v.pageFilter, ...changes }
+    const list = findPages(pageFilter)
+    select('')
+    setV({ ...v, pageFilter, paper: list.find((r) => r.page === paper)?.page || list[0]?.page || 0 })
+  }
   const graph = (id: string) => go({ tab: 1, mode: 'graph', focus: id }, true)
   const memoryView = () => needed(() => go({ tab: 0, memory: true }, true))
-  const makeCard = (text: string, storyId: string) =>
+  const makeCard = (text: string, storyId: string, prompt = '', citation = '') =>
     needed(() => {
       const old = cards.find((c) => c.story === storyId && c.a === text)
       if (old) {
@@ -259,7 +305,8 @@ function App() {
         id,
         story: storyId,
         kind: '問答',
-        q: (s ? s.title + '｜' : '') + '這段的重點是什麼？',
+        q: prompt || (s ? s.title + '｜' : '') + '這段的重點是什麼？',
+        ...(citation ? { citation } : {}),
         a: text,
         place: '',
         tag: '選文',
@@ -304,17 +351,37 @@ function App() {
   }, [])
   const publicPath =
     location.pathname +
-    (story
-      ? '#' + new URLSearchParams({ event: story.id })
-      : v.tab === 0 && place
-        ? '#' + new URLSearchParams({ place })
-        : '')
+    (v.mode === 'pages'
+      ? v.paper
+        ? '#page=' + v.paper
+        : '#pages'
+      : story
+        ? '#' + new URLSearchParams({ event: story.id })
+        : v.tab === 0 && place
+          ? '#' + new URLSearchParams({ place })
+          : '')
   useEffect(() => {
     if (!location.hash.includes('access_token') && !location.search.includes('code='))
       history.replaceState(null, '', publicPath)
-    document.title = (story?.title || (v.tab ? pages[v.tab] : place) || 'JT Atlas') + '｜世界知識圖誌'
+    document.title =
+      ((v.mode === 'pages' && pageIndex.get(v.paper)?.title) ||
+        story?.title ||
+        (v.tab ? pages[v.tab] : place) ||
+        'JT Atlas') + '｜世界知識圖誌'
     pane.current?.scrollTo(0, 0)
-  }, [topicsKey])
+  }, [topicsKey, publicPath])
+  useEffect(() => {
+    const navigate = () => {
+      if (/^#(?:page=\d+|pages|event=.+|place=.+)$/.test(location.hash)) {
+        setRoute((prev) => [...prev.slice(-48), v])
+        setV(initial())
+        select('')
+        popup('')
+      }
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [v])
   const choose = (e: React.SyntheticEvent) => {
     const sel = window.getSelection()
     select(
@@ -323,17 +390,33 @@ function App() {
         : '',
     )
   }
-  function rich(text: string, s: Story) {
-    const parts = unique(s.terms).sort((a, b) => b.length - a.length)
+  function rich(text: string, s?: Story) {
+    const parts = (s ? unique(s.terms) : [...allTerms].filter((t) => text.includes(t))).sort(
+      (a, b) => b.length - a.length,
+    )
     if (!parts.length) return text
     const escaped = parts.map((t) => t.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&'))
     return text.split(new RegExp('(' + escaped.join('|') + ')', 'g')).map((t, i) =>
-      parts.includes(t) ? (
+      properNames.has(t) && !defs[t] ? (
+        <strong className="violet" key={i}>
+          {t}
+        </strong>
+      ) : parts.includes(t) ? (
         <button key={i} className={purple.has(t) ? 'term violet' : 'term'} onClick={() => word(t)}>
           {t}
         </button>
       ) : (
         t
+      ),
+    )
+  }
+  function pageText(text: string) {
+    const sentences = text.split(/(?<=。)/)
+    return sentences.map((part, i) =>
+      i === sentences.length - 1 && sentences.length > 1 && part.length <= 48 ? (
+        <mark key={i}>{rich(part)}</mark>
+      ) : (
+        <Fragment key={i}>{rich(part)}</Fragment>
       ),
     )
   }
@@ -364,6 +447,7 @@ function App() {
   )
   function searchModal() {
     const q = normalize(query)
+    const foundPages = q ? findPages({ needle: query }) : []
     const places = keys(locations).filter((p) => normalize(p + ' ' + locations[p][3]).includes(q))
     const results = stories.filter(
       (s) =>
@@ -378,7 +462,7 @@ function App() {
           <Search />
           <input
             autoFocus
-            placeholder="搜尋地點、事件、術語或筆記"
+            placeholder="搜尋地點、事件、書頁、圖表或筆記"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -396,6 +480,12 @@ function App() {
                 ))}
             </div>
             <h3>從書中探索</h3>
+            <button className="story-item" onClick={() => readPage()}>
+              <span>
+                書頁與圖表 <small>可輸入書頁或 PDF 頁序，例如 PDF 37</small>
+              </span>
+              <ChevronRight />
+            </button>
             {['fisheries', 'ma-xi', 'yen']
               .map(findStory)
               .filter(Boolean)
@@ -436,6 +526,32 @@ function App() {
                 ))}
               </>
             )}
+            {!!foundPages.length && (
+              <>
+                <div className="row between">
+                  <h3>書頁與圖表 · {foundPages.length}</h3>
+                  {foundPages.length > 4 && (
+                    <button className="text-btn" onClick={() => readPage(0, { needle: query })}>
+                      查看全部
+                      <ArrowUpRight />
+                    </button>
+                  )}
+                </div>
+                {foundPages.slice(0, 4).map((r) => (
+                  <button key={r.page} className="story-item" onClick={() => readPage(r.page)}>
+                    <span>
+                      {r.title}
+                      <small>
+                        書頁 {r.page} · PDF {r.page + 4}
+                        {r.table ? ' · 比較表' : ''}
+                        {r.check ? ' · 校註' : ''}
+                      </small>
+                    </span>
+                    <ChevronRight />
+                  </button>
+                ))}
+              </>
+            )}
             <h3>書中事件 · {results.length}</h3>
             {results.map(slice)}
             {terms.length > 0 && (
@@ -453,6 +569,7 @@ function App() {
             {!terms.length &&
               !places.length &&
               !results.length &&
+              !foundPages.length &&
               !privateList.length &&
               !personalMatches.length && <p className="empty">沒有符合的資料，試試地名或議題關鍵字。</p>}
           </>
@@ -520,7 +637,11 @@ function App() {
                   <div className={v.when === t ? 'hot' : ''} key={i}>
                     <b>{t}</b>
                     <span>
-                      {rich(txt, s)} <small>書頁 {page}</small>
+                      {rich(txt, s)}{' '}
+                      <button className="text-btn" onClick={() => readPage(page)}>
+                        書頁 {page}
+                        <ArrowUpRight />
+                      </button>
                     </span>
                   </div>
                 ))}
@@ -542,6 +663,11 @@ function App() {
             {selected ? '選文製卡' : '製卡'}
           </button>
         </div>
+        <button className="sheet-ref" onClick={() => readPage(s.page, { topic: s.n })}>
+          <BookOpen size={19} />
+          <span className="grow">書頁與圖表 · 第 {s.page} 頁</span>
+          <ChevronRight size={18} />
+        </button>
         <h3>延伸補充 · 詞解</h3>
         <div className="row">
           {s.terms.map((t) => (
@@ -615,6 +741,9 @@ function App() {
   }
   function region() {
     const others = unique(local.flatMap((s) => keys(s.places))).filter((p) => p !== place)
+    const placeFilter = { bookPlace: place, section: v.kind === '全部' ? '' : v.kind }
+    const refs = v.lo || v.hi ? [] : findPages(placeFilter)
+    const samePage = !local.length ? unique(refs.flatMap((r) => r.places)).filter((p) => p !== place) : []
     const atHome = local.filter((s) => keys(s.places).length === 1)
     const list = Object.fromEntries(others.map((p) => [p, local.filter((s) => s.places[p])]))
     return (
@@ -669,6 +798,43 @@ function App() {
             </div>
           </>
         )}
+        {!!refs.length && (
+          <>
+            <button className="sheet-ref" onClick={() => readPage(0, placeFilter)}>
+              <BookOpen size={19} />
+              <span className="grow">
+                {place}的書頁與圖表 · {refs.length} 頁
+              </span>
+              <ChevronRight size={18} />
+            </button>
+            {!local.length && (
+              <>
+                {refs.slice(0, 5).map((r) => (
+                  <button className="story-item" key={r.page} onClick={() => readPage(r.page, placeFilter)}>
+                    <span>
+                      <small>書頁 {r.page}</small>
+                      {r.title}
+                    </span>
+                    <ArrowUpRight size={18} />
+                  </button>
+                ))}
+                {!!samePage.length && (
+                  <>
+                    <h3>同頁地點</h3>
+                    <p className="muted">這些地點在同一頁出現，尚未標示事件連線。</p>
+                    <div className="row">
+                      {samePage.map((p) => (
+                        <button key={p} className="btn compact" onClick={() => openPlace(p, true)}>
+                          {p}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </>
+        )}
         {list[v.focus] ? (
           <>
             <div className="row between">
@@ -704,7 +870,7 @@ function App() {
                 {atHome.map(slice)}
               </>
             )}
-            {!local.length && (
+            {!local.length && !refs.length && (
               <p className="empty">
                 這個範圍尚無事件。
                 <button className="text-btn" onClick={() => openPlace(place, true)}>
@@ -767,7 +933,7 @@ function App() {
             <>
               <span>
                 <i />
-                書中案例地點
+                書中地點
               </span>
               <span>
                 <i className="accent" />
@@ -991,7 +1157,11 @@ function App() {
     return (
       <>
         <div className="heading row between">
-          <h1>議題索引</h1>
+          <h1 className="grow">議題索引</h1>
+          <button className="btn primary" onClick={() => readPage()}>
+            <BookOpen />
+            書頁與圖表
+          </button>
           <button className="btn" onClick={() => graph(active[0]?.id || 'fisheries')}>
             <Network />
             知識關聯圖
@@ -1014,6 +1184,11 @@ function App() {
                 </div>
                 <h2>{topic}</h2>
                 <p>{guide[i].intro}</p>
+                <button className="text-btn" onClick={() => readPage(0, { topic: i + 1 })}>
+                  <BookOpen />
+                  本題書頁與圖表
+                  <ArrowUpRight />
+                </button>
                 <details className="guide-detail">
                   <summary>導讀重點</summary>
                   <ul>
@@ -1042,6 +1217,13 @@ function App() {
     )
   }
   function timeline() {
+    const recap = v.mode === 'annual'
+    const months = annual.filter(
+      (e) =>
+        (v.kind === '全部' || v.kind === e.kind) &&
+        +e.month.slice(0, 4) >= (v.lo || start) &&
+        +e.month.slice(0, 4) <= (v.hi || end),
+    )
     const ts = active
       .flatMap((s) => s.time.map(([t, desc, p]) => ({ s, t, desc, p })))
       .filter((a) => +a.t.slice(0, 4) >= (v.lo || start) && +a.t.slice(0, 4) <= (v.hi || end))
@@ -1056,20 +1238,52 @@ function App() {
           </button>
         </div>
         {range}
-        <p className="muted">按事件發生時間排列 · {ts.length} 個時間點 · 資料來自 2020 年版</p>
-        {ts.map(({ s, t, desc, p }, i) => (
-          <button className="chron" key={i} onClick={() => openStory(s.id, t)}>
-            <b>{t}</b>
-            <span>
-              <small>
-                {chapter(s.n)}　{num(s.n)} ／ {s.title} · 書頁 {p}
-              </small>
-              {desc}
-            </span>
-            <ChevronRight />
+        <div className="row smallspace">
+          <button className="btn compact" onClick={() => setV({ ...v, mode: '' })} aria-pressed={!recap}>
+            議題年表 · {ts.length}
           </button>
-        ))}
-        {!ts.length && <p className="empty">範圍內沒有單獨列出的時間點，可擴大查詢年份。</p>}
+          <button className="btn compact" onClick={() => setV({ ...v, mode: 'annual' })} aria-pressed={recap}>
+            卷首大事 · {months.length}
+          </button>
+        </div>
+        {recap ? (
+          <>
+            <p className="muted">2018 年 11 月至 2019 年 11 月 · 依卷首大事表按月整理</p>
+            {months.map((e, i) => (
+              <button className="chron" key={i} onClick={() => readPage(e.page)}>
+                <b>
+                  {e.month.slice(0, 4)}
+                  <small className="month-tag">{Number(e.month.slice(5))} 月</small>
+                </b>
+                <span>
+                  <small>
+                    {e.kind} ／ 卷首大事 · 書頁 {e.page}
+                  </small>
+                  {e.summary}
+                </span>
+                <ChevronRight />
+              </button>
+            ))}
+            {!months.length && <p className="empty">目前篩選範圍內沒有卷首大事。</p>}
+          </>
+        ) : (
+          <>
+            <p className="muted">按事件發生時間排列 · {ts.length} 個時間點 · 資料來自 2020 年版</p>
+            {ts.map(({ s, t, desc, p }, i) => (
+              <button className="chron" key={i} onClick={() => openStory(s.id, t)}>
+                <b>{t}</b>
+                <span>
+                  <small>
+                    {chapter(s.n)}　{num(s.n)} ／ {s.title} · 書頁 {p}
+                  </small>
+                  {desc}
+                </span>
+                <ChevronRight />
+              </button>
+            ))}
+            {!ts.length && <p className="empty">範圍內沒有單獨列出的時間點，可擴大查詢年份。</p>}
+          </>
+        )}
       </>
     )
   }
@@ -1094,6 +1308,10 @@ function App() {
               {t}
             </button>
           ))}
+          <button className="btn" onClick={() => readPage(0, { needle: v.needle })}>
+            <BookOpen />
+            書頁與圖表
+          </button>
         </div>
         <input
           className="field smallspace"
@@ -1184,12 +1402,23 @@ function App() {
             <p>
               2020 年版 · 張道宜、劉燕婷等著 · 易博士
               <br />
-              2019 年 12 月出版　／　67 題 · {stories.length} 則事件
+              67 題 · {stories.length} 則事件
             </p>
-            <small>書頁與 PDF 頁序分列。內容依原書改寫，史料以出版時為準。</small>
+            <small>全書 420 頁中，{reading.length} 頁含知識內容，依原書改寫。書頁與 PDF 頁序分列。</small>
+            <details className="guide-detail">
+              <summary>版本與校對說明</summary>
+              <p>
+                版權頁的預行編目為 2019 年 12 月，初版一刷欄另印 2020 年 12 月 5 日。本站以封面標示的 2020
+                年版為準。預測與統計保留書中時點，資料有出入時另附校註。
+              </p>
+            </details>
             <div className="row smallspace">
               <button className="btn primary" onClick={() => tab(1)}>
                 打開目錄
+              </button>
+              <button className="btn" onClick={() => readPage()}>
+                <BookOpen />
+                書頁與圖表
               </button>
               {resume && (
                 <button className="btn" onClick={() => openStory(resume.id)}>
@@ -1354,6 +1583,20 @@ function App() {
             {v.tab === 1 ? (
               v.mode === 'graph' ? (
                 graphView()
+              ) : v.mode === 'pages' ? (
+                <Reading
+                  filter={v.pageFilter}
+                  paper={v.paper}
+                  update={updatePage}
+                  openPlace={openPlace}
+                  openStory={openStory}
+                  back={back}
+                  readPage={readPage}
+                  rich={pageText}
+                  choose={choose}
+                  selection={selected}
+                  makeCard={makeCard}
+                />
               ) : (
                 catalogue()
               )
@@ -1461,6 +1704,10 @@ function App() {
             searchModal()
           ) : pop === 'explore' ? (
             <div>
+              <button className="story-item" onClick={() => readPage()}>
+                書頁與圖表
+                <ChevronRight />
+              </button>
               {['議題索引', '事件年表', '知識關聯圖', '記憶地圖'].map((t, i) => (
                 <button
                   className="story-item"

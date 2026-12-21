@@ -23,7 +23,7 @@ const original: Edition = {
   id: 'world-2020',
   title: '圖解簡明世界局勢',
   edition: '2020 年版',
-  published: '2019 年 12 月',
+  published: '2019 年 12 月（預行編目）',
   events: stories.map((s) => ({
     eventId: s.id,
     period: period(s),

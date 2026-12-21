@@ -157,7 +157,7 @@ export default function Offline() {
   return (
     <section aria-label="離線閱讀" aria-busy={waiting} style={{ marginBlock: '1.5rem', lineHeight: 1.65 }}>
       <h3>離線閱讀</h3>
-      <p>2020 年版 · 公開事件、地圖、索引、詞條與題庫</p>
+      <p>2020 年版 · 公開事件、地圖、書頁與圖表、索引、詞條與題庫</p>
       <p className="muted">
         各篇共用一份完整資料包，第一次下載後，加選其他篇章只會更新清單。移除最後一篇才會釋放空間。這裡不會儲存私人筆記、作答或登入資料。
       </p>
