@@ -141,7 +141,11 @@
     )
       return
     const parsed = new URL(req.url)
-    if (parsed.hash && !/^#(?:(?:place|event)=[^&;=]+|page=[0-9]{1,3}|pages)$/.test(parsed.hash)) return
+    if (
+      parsed.hash &&
+      !/^#(?:(?:place|event)=[^&;=]+|page=[0-9]{1,3}|pages|charts(?:=[0-9]{1,3})?)$/.test(parsed.hash)
+    )
+      return
     const path = parsed.pathname.slice(root.pathname.length) || 'index.html'
     // Only same-origin public shell assets are eligible. OAuth callbacks bypass this handler.
     if (
@@ -164,4 +168,4 @@
       })(),
     )
   })
-})({"version":"ce4e43b0a2b07b18","size":2070238,"files":[{"name":"index.html","hash":"625cf338cf5f74b0bf68cb4ce4049dce5182a4ced41371c841590f84b8f424b2","bytes":862},{"name":"manifest.webmanifest","hash":"d9e0b1e714adb3deac5fb9e8cca762efc89296ec82967280d5a39cd9ec4782ff","bytes":325},{"name":"privacy.html","hash":"1ed3ac3444525217a75105d4d35eb58fbbc7093c2469fc7aebbd98ab39b7c848","bytes":4743},{"name":"icon.svg","hash":"21859196251479eb61e0897c78fbcf394ef07565117646951ee14b9f5960f7dc","bytes":428},{"name":"icon-192.png","hash":"80112f725882809b1fd22be4d95c4cdfe6e48b8d192ca4d4e509f8168046571a","bytes":7093},{"name":"icon-512.png","hash":"d8911d9304d5f12c151de14543d728fe2c6b1ae82369d6a046f1653d1e0dcd4d","bytes":21130},{"name":"world.json","hash":"04342cdc1e3016bcd7db1630de95684d67b79fe3c8c460321e87aef469502394","bytes":756420},{"name":"world-atlas-license.txt","hash":"8048290dfdb6e83fbed17e8985c8cfc4ce9da9b842642f3d3e497280790cfa31","bytes":734},{"name":"assets/edition-2020-CyiA47R5.js","hash":"ffdc643bcf22da83097377604fe919944853111e256bf2600372016738f814eb","bytes":474753},{"name":"assets/index-CFqRPeEu.js","hash":"8c21530c3b522fc62bb37914a4a6578ccdcc369d659e6c1aa191516389e41f9b","bytes":760345},{"name":"assets/index-Cq8rNyuh.css","hash":"ae63665e068983e9c0f80d1b7466725d9d7ee59dd8001a016d8c58b7d65e518a","bytes":43405}]})
+})({"version":"0e8d0463dd523e3a","size":2110328,"files":[{"name":"index.html","hash":"f89b10ee1c40bdfb6939e82789c8b1a6cab03cbed958fdf477a4d92a5a9a99d6","bytes":862},{"name":"manifest.webmanifest","hash":"d9e0b1e714adb3deac5fb9e8cca762efc89296ec82967280d5a39cd9ec4782ff","bytes":325},{"name":"privacy.html","hash":"1ed3ac3444525217a75105d4d35eb58fbbc7093c2469fc7aebbd98ab39b7c848","bytes":4743},{"name":"icon.svg","hash":"21859196251479eb61e0897c78fbcf394ef07565117646951ee14b9f5960f7dc","bytes":428},{"name":"icon-192.png","hash":"80112f725882809b1fd22be4d95c4cdfe6e48b8d192ca4d4e509f8168046571a","bytes":7093},{"name":"icon-512.png","hash":"d8911d9304d5f12c151de14543d728fe2c6b1ae82369d6a046f1653d1e0dcd4d","bytes":21130},{"name":"world.json","hash":"04342cdc1e3016bcd7db1630de95684d67b79fe3c8c460321e87aef469502394","bytes":756420},{"name":"world-atlas-license.txt","hash":"8048290dfdb6e83fbed17e8985c8cfc4ce9da9b842642f3d3e497280790cfa31","bytes":734},{"name":"assets/edition-2020-D58k4yBT.js","hash":"ac09377b846ae5ab706de8487d0e66b0e88266becca2c32964774e99b6e0f6a5","bytes":475122},{"name":"assets/index-Cpg1mBB8.css","hash":"a40cf40f95b336cbc7a3717e8e599ab717badf9b444effab65c2323b21e8c7a5","bytes":51704},{"name":"assets/index-l2Pk5HiH.js","hash":"527e636da838cb365134e668067fca822e9fd8ae0a34a13e8dacc5679e7fcb0c","bytes":791767}]})
