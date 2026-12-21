@@ -11,6 +11,11 @@ export default defineConfig({
         codeSplitting: {
           // Keep the edition's data separately cacheable when only the reader changes.
           groups: [
+            { name: 'glossary', test: /\/src\/(originals|glossaryMedia)\.json$/ },
+            {
+              name: 'editorial',
+              test: /\/src\/(additions|themeIndex)\.json$|\/src\/(countryCodes|editorial|cardPrompts)\.ts$/,
+            },
             { name: 'book-index', test: /\/src\/catalog\.generated\.json$/ },
             {
               name: 'edition-2020',

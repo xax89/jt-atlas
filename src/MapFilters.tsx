@@ -1,7 +1,17 @@
+import { themeLabel, themeInfo } from './themes'
 import { formatPeriod, formatYear, yearTicks } from './chronology'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
-import { blankScope, goodsName, layers, products, titles, toggle, byScope, productMap } from './shelf'
+import {
+  blankScope,
+  goodsName,
+  layers as availableLayers,
+  products,
+  titles,
+  toggle,
+  byScope,
+  productMap,
+} from './shelf'
 import type { Scope } from './shelf'
 import { allStories, years, unique } from './model'
 const dates = unique([...allStories.flatMap(years), 2050]).sort((a, b) => a - b)
@@ -16,7 +26,7 @@ export function scopeState(params: URLSearchParams) {
   const p = goodsName(params.get('good') || '')
   return {
     books: chosen('books', Object.keys(titles)),
-    layers: chosen('layers', layers),
+    layers: chosen('layers', availableLayers),
     lo: lo && hi && lo > hi ? hi : lo,
     hi: lo && hi && lo > hi ? lo : hi,
     undated: params.get('unknown') === '1',
@@ -38,7 +48,7 @@ export function scopeParams(scope: Scope) {
 export function scopeLabel(s: Scope) {
   return [
     s.books.length === 1 ? titles[s.books[0]] : s.books.length ? s.books.length + ' 本' : '全書庫',
-    s.layers.join('、'),
+    s.layers.map(themeLabel).join('、'),
     s.product,
     s.lo || s.hi ? formatPeriod([s.lo || first, s.hi || last]) : '',
   ]
@@ -103,17 +113,31 @@ export function Filters({
         <button className="chip" aria-pressed={!state.layers.length} onClick={() => fix({ layers: [] })}>
           全部
         </button>
-        {layers.map((t) => (
+        {availableLayers.map((t) => (
           <button
             className="chip"
             key={t}
             aria-pressed={state.layers.includes(t)}
+            title={themeInfo(t)?.[1]}
             onClick={() => fix({ layers: toggle(state.layers, t) })}
           >
+            {themeInfo(t) && <span aria-hidden="true">{themeInfo(t)![0]} </span>}
             {t}
           </button>
         ))}
       </div>
+      {state.layers.some((t) => themeInfo(t)) && (
+        <div className="theme-help">
+          {state.layers.map(
+            (t) =>
+              themeInfo(t) && (
+                <small key={t}>
+                  {t}涵蓋{themeInfo(t)![1]}
+                </small>
+              ),
+          )}
+        </div>
+      )}
       <div className="row between">
         <h3>歷史時間</h3>
         <div className="row">

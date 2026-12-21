@@ -1,35 +1,48 @@
+import { protectedNameBreaks } from './countryParts'
 import labels from './originals.json'
 
 export const originals: Readonly<Record<string, string>> = labels
 export const glossaryKeys = Object.keys(originals)
 export const hasOriginal = (key: string) => Object.hasOwn(originals, key)
-export const originalOf = (key: string) => hasOriginal(key) ? originals[key] : ''
+export const originalOf = (key: string) => (hasOriginal(key) ? originals[key] : '')
 export function bilingual(key: string) {
   const original = originalOf(key)
   return original && original !== key ? key + '（' + original + '）' : key
 }
 
-const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s/g, '').replaceAll('臺', '台')
+const fold = (text: string) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s/g, '').replaceAll('臺', '台')
 const aliases = new Map(glossaryKeys.map((key) => [key, fold(key + ' ' + originals[key])]))
 export const matchesGloss = (key: string, query: string) => aliases.get(key)?.includes(fold(query)) || false
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // Prefer a whole term and keep acronym matches out of longer Latin words.
-const terms = [...glossaryKeys].sort((a, b) => b.length - a.length).map((key) => {
-  const before = /^[A-Za-z0-9]/.test(key) ? '(?<![A-Za-z0-9_])' : ''
-  const after = /[A-Za-z0-9]$/.test(key) ? '(?![A-Za-z0-9_])' : ''
-  return before + escape(key) + after
-})
+const terms = [...glossaryKeys]
+  .sort((a, b) => b.length - a.length)
+  .map((key) => {
+    const before = /^[A-Za-z0-9]/.test(key) ? '(?<![A-Za-z0-9_])' : ''
+    const after = /[A-Za-z0-9]$/.test(key) ? '(?![A-Za-z0-9_])' : ''
+    return before + escape(key) + after
+  })
 const matcher = new RegExp(terms.join('|'), 'gu')
-const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-Hant', { granularity: 'word' }) : undefined
+const segmenter =
+  typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-Hant', { granularity: 'word' }) : undefined
 
 export type GlossPart = { text: string; term?: string; original?: string }
 export function glossParts(text: string, seen = new Set<string>()): GlossPart[] {
   const result: GlossPart[] = []
   let end = 0
+  let breaks: Set<number> | undefined
   let wordBounds: Map<number, string> | undefined
   for (const match of text.matchAll(matcher)) {
-    const key = match[0], at = match.index
+    const key = match[0],
+      at = match.index
+    breaks ??= protectedNameBreaks(text)
+    if (breaks.has(at) || breaks.has(at + key.length)) continue
+    if (key === '大都' && !/大都與紐約|大都能經通惠河|元代大都|經營大都|元大都/.test(text)) continue
+    if (key === '福特' && text.slice(at, at + 4) === '福特汽車') continue
+    if (key === '瓊斯' && text.slice(Math.max(0, at - 1), at) === '道') continue
+    if (key === '瓦特' && /[千百兆億萬0-9]/.test(text[at - 1] || '')) continue
     // A metal or crop written with one character can also be part of an unrelated word.
     if (key.length === 1) {
       if (!segmenter && text.length !== 1) continue
@@ -43,7 +56,8 @@ export function glossParts(text: string, seen = new Set<string>()): GlossPart[] 
     const supplied = /^\s*[（(]([^（）()]+)[）)]/u.exec(rest)
     // Preserve a supplied original or abbreviation. Only expand it if it gives less information.
     const same = supplied && fold(supplied[1]) === fold(original)
-    const abbreviation = supplied && /^[A-Za-z0-9+.-]{2,10}$/.test(supplied[1]) && original.endsWith(', ' + supplied[1])
+    const abbreviation =
+      supplied && /^[A-Za-z0-9+.-]{2,10}$/.test(supplied[1]) && original.endsWith(', ' + supplied[1])
     const show = original !== key && !seen.has(original) && !same
     if (at < end) continue
     if (at > end) result.push({ text: text.slice(end, at) })
@@ -61,4 +75,7 @@ export function glossParts(text: string, seen = new Set<string>()): GlossPart[] 
   return result
 }
 
-export const annotatedLabel = (text: string) => glossParts(text).map((part) => part.text + (part.original ? '（' + part.original + '）' : '')).join('')
+export const annotatedLabel = (text: string) =>
+  glossParts(text)
+    .map((part) => part.text + (part.original ? '（' + part.original + '）' : ''))
+    .join('')

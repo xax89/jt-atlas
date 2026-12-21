@@ -152,6 +152,7 @@
   font-size: 13px;
 }
 .afterword a {
+  display: block;
   text-underline-offset: 3px;
   text-decoration-color: #6b8a7f;
 }

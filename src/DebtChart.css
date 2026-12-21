@@ -1,0 +1,123 @@
+.debt-chart {
+  line-height: 1.6;
+  margin: 14px 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.debt-chart .debt-tools {
+  padding-block: 10px;
+}
+.debt-chart select.atlas-input {
+  width: auto;
+  max-width: 100%;
+  min-width: 140px;
+}
+.debt-chart .debt-pager {
+  font-size: 14px;
+}
+.debt-chart > .debt-case {
+  padding: 11px 0 15px;
+  border-top: 1px solid #d6d8cb;
+  margin-top: 10px;
+}
+.debt-case > .row {
+  margin-bottom: 6px;
+}
+.debt-row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(92px, 20%) minmax(0, 1fr) minmax(62px, 12%);
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  padding: 4px 0;
+  min-height: 46px;
+}
+.debt-row:hover {
+  background: #f0efe4;
+}
+.debt-row strong {
+  text-align: right;
+  white-space: nowrap;
+}
+.debt-row small,
+.debt-limit {
+  display: block;
+  line-height: 1.45;
+}
+.debt-chart .debt-axis {
+  display: block;
+  height: 19px;
+  position: relative;
+  background: #eeeade;
+  border-radius: 3px;
+}
+.debt-axis:before {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  top: -4px;
+  left: 50%;
+  width: 1px;
+  background: #64736f;
+}
+.debt-axis i {
+  display: block;
+  height: 13px;
+  top: 3px;
+  position: absolute;
+  border-radius: 2px;
+}
+.debt-axis i.rise {
+  left: 50%;
+  background: #ab4828;
+}
+.debt-axis i.fall {
+  right: 50%;
+  background: #23675a;
+}
+.debt-axis i.zero {
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 100%;
+  min-width: 9px;
+  height: 9px;
+  background: #415262;
+}
+.debt-axis em {
+  position: absolute;
+  inset: 0;
+  color: #697570;
+  background: #f4f2ea;
+  text-align: center;
+  line-height: 18px;
+}
+.debt-chart table {
+  width: auto;
+  min-width: 100%;
+  white-space: nowrap;
+}
+.debt-chart td,
+.debt-chart th {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+}
+@container (max-width:380px) {
+  .debt-row {
+    font-size: 14px;
+    grid-template-columns: 80px minmax(0, 1fr) 56px;
+    gap: 5px;
+  }
+  .debt-row small {
+    font-size: 12px;
+  }
+  .debt-chart select.atlas-input {
+    width: 100%;
+  }
+  .debt-chart .chip {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+}

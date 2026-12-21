@@ -41,6 +41,26 @@ const skip = [
   '大英帝國',
   '新愛爾蘭島',
   '喀拉卡達山脈',
+  '喀拉卡達',
+  '沿海地帶',
+  '荷屬東印度',
+  '古代中國',
+  '俄羅斯帝國',
+  '印度帝國',
+  '魏瑪德國',
+  '英屬孟加拉',
+  '蒙古統治',
+  '蒙古擴張',
+  '蒙古的驛路',
+  '蒙古諸汗國',
+  '蒙古模式',
+  '十三世紀蒙古',
+  '希臘語',
+  '印度數字',
+  '義大利麵',
+  '印度菜',
+  '墨西哥市',
+  '印尼盾',
   '古巴比倫',
   '新墨西哥州',
   '西印度公司',
@@ -91,6 +111,18 @@ const matcher = new RegExp(
   String.raw`https?:\/\/[^\s，。！？、；「」]+|日本海(?!洋)|` + options.join('|'),
   'gu',
 )
+
+// A glossary label may contain a complete country name, but must never
+// split a country, a historical name or a place excluded from flagging.
+export function protectedNameBreaks(value: string) {
+  const positions = new Set<number>()
+  for (const token of value.matchAll(matcher)) {
+    const left = token.index,
+      right = left + token[0].length
+    for (let i = left + 1; i < right; i++) positions.add(i)
+  }
+  return positions
+}
 
 export function countryParts(value: string): CountryPart[] {
   const parts: CountryPart[] = []

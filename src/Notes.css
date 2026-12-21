@@ -236,7 +236,7 @@
   color: #176137;
   font-weight: 750;
 }
-.jt-notes :is([data-kind='人物'], [data-kind='機構']) {
+.jt-notes :is([data-kind='人物'], [data-kind='機構'], [data-kind='專名']) {
   color: #74389a;
   font-weight: 750;
 }

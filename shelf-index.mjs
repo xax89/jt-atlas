@@ -27,7 +27,8 @@ const volumes = [],
   files = new Set(),
   folder = 'public/chapters'
 await mkdir(folder, { recursive: true })
-for (const code of ['a', 'b', 'c']) {
+for (const name of (await readdir('books')).filter((n) => /^[a-f]\.json$/.test(n)).sort()) {
+  const code = name[0]
   const file = 'books/' + code + '.json'
   const { entries, ...meta } = JSON.parse(await readFile(file, 'utf8'))
   const chapters = [...new Set(entries.map((e) => e.chapter))]
@@ -55,7 +56,7 @@ for (const code of ['a', 'b', 'c']) {
   })
 }
 for (const f of await readdir(folder))
-  if (/^[abc]-\d{3}-[a-f0-9]{12}\.json$/.test(f) && !files.has(f)) await unlink(folder + '/' + f)
+  if (/^[a-f]-\d{3}-[a-f0-9]{12}\.json$/.test(f) && !files.has(f)) await unlink(folder + '/' + f)
 await writeFile('src/catalog.generated.json', JSON.stringify(volumes))
 console.log(
   'Atlas',

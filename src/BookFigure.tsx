@@ -1,4 +1,5 @@
 import { GlossaryText } from './GlossaryText'
+import DebtChart from './DebtChart'
 import { useState } from 'react'
 import { Copy, ChartNoAxesCombined, MapPinned } from 'lucide-react'
 import { PlotBody } from './ReadingChart'
@@ -29,7 +30,17 @@ export function CopyRef({ text }: { text: string }) {
     </>
   )
 }
-export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric: () => void }) {
+export function BookFigure({
+  f,
+  item,
+  metric,
+  go,
+}: {
+  f: Figure
+  item: Item
+  metric: () => void
+  go: (id: string, figure?: number) => void
+}) {
   const candidate = makePlot(f)
   const plot = candidate && isValidPlot(candidate) ? candidate : undefined
   const citation = [labelFor(item.id), edition(item.id), f.ref, f.period, f.source].filter(Boolean).join(' · ')
@@ -45,7 +56,9 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
           <thead>
             <tr>
               {headings.map((h, i) => (
-                <th key={i}><GlossaryText text={h} /></th>
+                <th key={i}>
+                  <GlossaryText text={h} />
+                </th>
               ))}
             </tr>
           </thead>
@@ -68,16 +81,19 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
         <div className="atlas-plot-label">
           <ChartNoAxesCombined size={16} />
           <span>
-            {plot?.kind || (table ? '比較表' : '圖解')}　{countries(f.ref)}
+            {plot?.kind || (f.cases ? '雙向比較圖' : table ? '比較表' : '圖解')}　{countries(f.ref)}
           </span>
         </div>
-        <h2><GlossaryText text={f.title} /></h2>
+        <h2>
+          <GlossaryText text={f.title} />
+        </h2>
         {!plot && (
           <small>
             {countries(f.period || '未單列統計年')}
             {f.unit && countries(' · ' + f.unit)}
           </small>
         )}
+        {f.cases && <DebtChart cases={f.cases} go={go} />}
         {plot && (
           <div
             className={plot.kind === '折線圖' ? 'volume-scroll point-series' : ''}
@@ -104,7 +120,9 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
         {plot?.kind === '圓環圖' && plot.slices.some((s) => /^其他|^其餘/.test(s.label)) && (
           <small>各項合計 100%。其餘項為全體扣除列示項目後的占比。</small>
         )}
-        <p className="fig-reading"><GlossaryText text={f.note} /></p>
+        <p className="fig-reading">
+          <GlossaryText text={f.note} />
+        </p>
         <div className="row between">
           <small>{f.source ? countries('原書列示 · ' + f.source) : '依本節圖文整理'}</small>
           {asMetric(f) && (

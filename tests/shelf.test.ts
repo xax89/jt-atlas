@@ -25,17 +25,20 @@ import { pageIndex } from '../src/readingIndex'
 import { metricFor, metricChoices } from '../src/indicators'
 import { isValidPlot } from '../src/chartModel'
 
-test('三本的目錄、章檔、知識、圖說與地名逐筆對應', () => {
+test('六本的目錄、章檔、知識、圖說與地名逐筆對應', () => {
   assert.deepEqual(
     volumes.map((v) => [v.entries.length, v.packs.length, v.entries.flatMap((e) => e.figures).length]),
     [
       [39, 12, 116],
       [99, 10, 121],
       [28, 6, 115],
+      [70, 12, 46],
+      [116, 11, 1706],
+      [100, 23, 35],
     ],
   )
   assert.equal(entries.size, items.length)
-  assert.equal(new Set(allStories.map((s) => s.id)).size, 306)
+  assert.equal(new Set(allStories.map((s) => s.id)).size, 592)
   for (let n = 1; n <= 83; n++) assert(entries.has('b-' + String(n).padStart(2, '0')))
   for (let n = 1; n <= 14; n++) assert(entries.has('b-app-' + String(n).padStart(2, '0')))
   for (const v of volumes) {
@@ -57,7 +60,11 @@ test('三本的目錄、章檔、知識、圖說與地名逐筆對應', () => {
           e.figures.map((f) => f.ref),
         )
         assert(e.topics.length && e.topics.every((t) => layers.includes(t)))
-        assert(e.years.length <= 2 && e.years.every(Number.isInteger))
+        assert(e.years.length <= 2 && e.years.every((y) => Number.isInteger(y) && y !== 0))
+        assert.deepEqual(
+          e.years,
+          [...e.years].sort((a, b) => a - b),
+        )
         for (const [p, r] of Object.entries(e.places)) assert(locations[p] && r, p)
         for (const [a, b, r] of e.links || []) assert(a !== b && e.places[a] && e.places[b] && r, e.id)
         for (const g of Object.values(e.goods || {}))
@@ -74,7 +81,8 @@ test('三本的目錄、章檔、知識、圖說與地名逐筆對應', () => {
 test('每張互動圖的資料表、單位、數值及指標地圖一致', () => {
   let plots = 0,
     tables = 0,
-    text = 0
+    text = 0,
+    paired = 0
   for (const p of volumes.flatMap((v) => v.packs)) {
     const records: ReadingBody[] = JSON.parse(readFileSync('public/chapters/' + p.path, 'utf8'))
     for (const r of records)
@@ -83,6 +91,34 @@ test('每張互動圖的資料表、單位、數值及指標地圖一致', () =>
         assert(f.note && f.ref && f.title && labelFor(path).includes(f.ref), path)
         assert.deepEqual(asMetric(f), entries.get(r.id)!.figures[i].values)
         if (asMetric(f)) assert.deepEqual(metricFor(r.id + '.' + i)?.values, asMetric(f))
+        if (f.kind === 'paired') {
+          paired++
+          assert.equal(path, 'e-07-1@0')
+          const cases = f.cases!
+          assert.equal(cases.length, 48)
+          assert.equal(new Set(cases.map((c) => c.id)).size, 48)
+          assert.equal(cases.filter((c) => c.group === '通縮型').length, 21)
+          assert.equal(cases.filter((c) => c.group === '通膨型').length, 27)
+          assert.equal(cases.flatMap((r) => r.annual).filter((n) => n !== null).length, 94)
+          for (const row of cases) {
+            const item = entries.get(row.id)!
+            assert(item.places[row.country], row.country)
+            for (const k of [0, 1] as const) {
+              assert(row.period[k] && item.figures.some((r) => r.ref === row.ref[k]), row.id)
+              assert(row.annual[k] === null ? row.caution : Number.isFinite(row.annual[k]))
+            }
+          }
+          assert.deepEqual(cases.find((c) => c.id === 'e-08-1')!.annual, [26, -21])
+          assert.deepEqual(
+            cases.filter((c) => c.annual.includes(null)).map((c) => c.id),
+            ['e-08-14', 'e-09-27'],
+          )
+          assert.deepEqual(
+            cases.filter((c) => c.annual.includes(0)).map((c) => c.id),
+            ['e-08-7', 'e-09-7'],
+          )
+          return
+        }
         if (f.kind === 'text') {
           text++
           return
@@ -114,12 +150,13 @@ test('每張互動圖的資料表、單位、數值及指標地圖一致', () =>
         plots++
       })
   }
-  assert.deepEqual([plots, tables, text], [105, 71, 176])
+  assert.deepEqual([plots, tables, text, paired], [125, 77, 1936, 1])
   assert(Object.keys(metricChoices).length > 60)
 })
 
 test('跨書對讀與跨書卡出處齊全，手改和刪卡在重建時保留', () => {
-  assert.equal(pairs.length, 18)
+  assert.equal(pairs.length, 36)
+  assert.equal(new Set(pairs.map((p) => p.key)).size, pairs.length)
   assert.equal(fullDeck.length, new Set(fullDeck.map((c) => c.id)).size)
   assert.equal(crossCards.length, pairs.length)
   for (const p of pairs) {
@@ -138,7 +175,7 @@ test('跨書對讀與跨書卡出處齊全，手改和刪卡在重建時保留',
 
 test('同一事件合併，來源、年代及單書獨有的地點仍可找到', () => {
   const all = combineEvents(allStories)
-  assert.equal(all.length, allStories.length - 3)
+  assert.equal(all.length, allStories.length - 6)
   assert(all.find((e) => e.id === 'euro-debt')?.places.德國)
   const single = combineEvents(allStories.filter((s) => byScope(s, { ...blankScope, books: ['a'] })))
   assert(single.some((s) => s.id === 'a-06-2'))
@@ -169,6 +206,13 @@ test('年份查詢區別觀察點、期間、推估與未標年，不能用出�
   assert(!matchesObservation('未列年份', 2020, 2020, false))
   assert(matchesObservation('未列年份', 2020, 2020, true))
   assert(matchesObservation(legacyPeriod(333, []), 2050, 2050, false))
+  assert(matchesObservation('依書中約西元前 1776 年', -1776, -1776, false))
+  assert(!matchesObservation('依書中約西元前 1776 年', 1776, 1776, false))
+  assert(matchesObservation('16 至 17 世紀', 1633, 1633, false))
+  assert(matchesObservation('1459 年', 1459, 1459, false))
+  assert(!matchesObservation('距今 12000 年', 12000, 12000, false))
+  assert(matchesObservation('1820 年代至 1920 年代，節選', 1927, 1927, false))
+  assert(matchesObservation('1936 年 8 月前至 1938 年 4 月', 1937, 1937, false))
 })
 
 test('原書十種商品對應供應鏈，保留全球進、出口的獨立分母', () => {

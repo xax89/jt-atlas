@@ -507,12 +507,17 @@ mark {
   display: inline;
   line-height: inherit;
 }
-.term:hover {
+button.term:hover {
   text-decoration: underline;
 }
 .violet {
   color: #733998 !important;
   font-weight: 750;
+}
+.chip,
+.term {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .chip {
   background: #e6ecdf;

@@ -1,7 +1,8 @@
-import { GlossaryText, OpenGlossary } from './GlossaryText'
+import { GlossaryText, OpenGlossary, hasDetails, isName } from './GlossaryText'
 import { bilingual } from './glossary'
 import { useContext } from 'react'
-import { Afterword } from './Afterword'
+import { themesFor, themeLabel, themeInfo } from './themes'
+import { Afterword, PlateNote } from './Afterword'
 import { countries } from './CountryText'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -248,9 +249,21 @@ function NotDownloaded({ retry, nav }: { retry: () => void; nav: Navigate }) {
 }
 function ReadingTerms({ terms }: { terms: string[] }) {
   const open = useContext(OpenGlossary)
-  return <div className="row smallspace">{terms.map((term) => (
-    <button className="chip" key={term} onClick={() => open(term)}>{bilingual(term)}</button>
-  ))}</div>
+  return (
+    <div className="row smallspace">
+      {terms.map((term) =>
+        !hasDetails(term) ? (
+          <span className={isName(term) ? 'term violet' : 'term'} key={term}>
+            {countries(bilingual(term))}
+          </span>
+        ) : (
+          <button className={isName(term) ? 'chip violet' : 'chip'} key={term} onClick={() => open(term)}>
+            {countries(bilingual(term))}
+          </button>
+        ),
+      )}
+    </div>
+  )
 }
 type ReaderProps = {
   id: string
@@ -352,7 +365,16 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
         <article className="sheet-paper editorial volume-paper" key={id}>
           {turn}
           <div className="sheet-meta">{countries(e.chapter)}</div>
-          <h1><GlossaryText text={e.title} /></h1>
+          {themesFor(e.id).length > 0 && (
+            <div className="theme-row">
+              {themesFor(e.id).map((t) => (
+                <span key={t}>{themeLabel(t)}</span>
+              ))}
+            </div>
+          )}
+          <h1>
+            <GlossaryText text={e.title} />
+          </h1>
           <small>
             {countries(e.ref)}　·　{displayDate(e)}
           </small>
@@ -385,7 +407,9 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
                 ? '書頁依印刷頁碼，PDF 頁次另列。'
                 : b.code === 'f'
                   ? '頁碼沿用電子書內建標記，裝置分頁可能不同。'
-                  : '本站依電子書章節定位，頁數隨裝置改變。'}
+                  : b.code === 'e'
+                    ? 'E14.04 表示電子書第 14 個文件的第 4 個校讀頁，屬本站索引。原圖分成多個小圖時，分別註明圖號與判讀重點。'
+                    : '本站依電子書章節定位，頁數隨裝置改變。'}
               改寫與圖表保留原有時點。
             </p>
             <CopyRef text={cite} />
@@ -413,8 +437,16 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
             <p role="status">正在讀取本章…</p>
           )}
           <Afterword id={id} />
+          <PlateNote id={id} />
           <ReadingTerms terms={e.terms} />
           <Trails id={id} nav={nav} />
+          {/^e-0[89]-/.test(id) && (
+            <button className="sheet-ref" onClick={() => nav.source('e-07-1', 0)}>
+              <ChartNoAxesCombined size={18} />
+              比較 48 場債務危機的兩段變化
+              <ArrowUpRight size={15} />
+            </button>
+          )}
           {!!goodsFor(e).length && (
             <div className="row">
               {goodsFor(e).map((x) => (
@@ -438,7 +470,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
           )}
           {data?.figures.map((f, k) => (
             <div className="volume-figure" id={'figure-' + k} key={k}>
-              <BookFigure item={e} f={f} metric={() => nav.metric(id, k)} />
+              <BookFigure item={e} f={f} go={nav.source} metric={() => nav.metric(id, k)} />
               <div className="row between">
                 <button
                   className="text-btn"
@@ -477,20 +509,33 @@ function CompareCell({ id, nav, text, only }: { id: string; nav: Navigate; text:
         <b>{shortName(id)}</b>
         <small>{e ? displayDate(e) : s ? period(s) : '書頁 ' + p?.page}</small>
       </div>
-      <h3><GlossaryText text={nameOf(id)} /></h3>
-      <p><GlossaryText text={text} /></p>
+      <h3>
+        <GlossaryText text={nameOf(id)} />
+      </h3>
+      <p>
+        <GlossaryText text={text} />
+      </p>
       {!only && (
         <details>
           <summary>書中脈絡與觀點</summary>
-          <p><GlossaryText text={excerpt(id)} /></p>
+          <p>
+            <GlossaryText text={excerpt(id)} />
+          </p>
           {data?.view ? (
             <p>
               <b>作者觀點</b>　<GlossaryText text={data.view} />
             </p>
           ) : (
-            <p><GlossaryText text={data?.detail || s?.detail || p?.body} /></p>
+            <p>
+              <GlossaryText text={data?.detail || s?.detail || p?.body} />
+            </p>
           )}
-          {data?.caution && <p>校註　<GlossaryText text={data.caution} /></p>}
+          {data?.caution && (
+            <p>
+              校註　
+              <GlossaryText text={data.caution} />
+            </p>
+          )}
         </details>
       )}
       <Afterword id={id} />
@@ -590,7 +635,9 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
       <div className="eyebrow">
         {pair.relation}　／　{unique(pair.refs.map(shortName)).length} 本書
       </div>
-      <h1><GlossaryText text={pair.title} /></h1>
+      <h1>
+        <GlossaryText text={pair.title} />
+      </h1>
       {!only && (
         <div className="shared-point">
           <b>編者補充 · 跨書整理</b>　<GlossaryText text={pair.common} />
@@ -859,7 +906,8 @@ export function CombinedCharts({ nav, scope, controls }: { nav: Navigate; scope:
       !scope.layers.some(
         (x) =>
           r.section === x ||
-          r.text.includes(x) ||
+          themesFor(f.id).includes(x) ||
+          (!themeInfo(x) && r.text.includes(x)) ||
           (
             {
               能源: /石油|能源|天然氣/,
@@ -912,6 +960,14 @@ export function CombinedCharts({ nav, scope, controls }: { nav: Navigate; scope:
         </select>
         <span className="muted">共 {results.length} 則</span>
       </div>
+      <p className="muted">
+        一張圖版可能分成多則解讀。未標出精確數值的圖保留趨勢與讀圖限制。
+        {(!scope.books.length || scope.books.includes('e')) && (
+          <button className="text-btn" onClick={() => nav.source('e-07-1', 0)}>
+            比較 48 場債務危機 <ArrowUpRight size={14} />
+          </button>
+        )}
+      </p>
       <div className="figure-index">
         {results.map((f) => (
           <button key={f.id + '-' + f.idx} className="story-item" onClick={() => nav.source(f.id, f.idx)}>
@@ -920,6 +976,9 @@ export function CombinedCharts({ nav, scope, controls }: { nav: Navigate; scope:
                 {shortName(f.id)}　·　{f.kind}　{countries(f.period)}
               </small>
               <b>{countries(f.title)}</b>
+              {/^e-0[89]-/.test(f.id) && (
+                <small>案例 · {countries(entries.get(f.id)?.title.split(' · ')[0])}</small>
+              )}
               <small>{countries(f.ref)}</small>
             </span>
             <ArrowUpRight size={17} />

@@ -17,8 +17,14 @@ test('每本書的索引詞及釋義都有原文，原文也能查到對應詞�
 
 test('長詞、縮寫和既有對照不會拆開或重複標註', () => {
   const parts = glossParts('石油輸出國家組織（OPEC）和 OPEC+。OPEC 參加。')
-  assert.deepEqual(parts.filter((p) => p.term).map((p) => p.term), ['石油輸出國家組織', 'OPEC+', 'OPEC'])
-  assert.deepEqual(glossParts('彭斯（Mike Pence）和彭斯。').filter((p) => p.original), [])
+  assert.deepEqual(
+    parts.filter((p) => p.term).map((p) => p.term),
+    ['石油輸出國家組織', 'OPEC+', 'OPEC'],
+  )
+  assert.deepEqual(
+    glossParts('彭斯（Mike Pence）和彭斯。').filter((p) => p.original),
+    [],
+  )
   assert.ok(!glossParts('OECD 和 UNICEF').some((p) => p.term === 'OE' || p.term === 'ICE'))
   assert.ok(!glossParts('新加坡香格里拉酒店與種植蘋果的農民').some((p) => p.term))
   assert.ok(glossParts('蘋果與高通和解').some((p) => p.term === '蘋果'))
@@ -32,4 +38,32 @@ test('圖片均有本地檔案、圖源與授權', () => {
   }
   assert.equal(media['彭斯'].kind, 'portrait')
   assert.equal(media['聯合國'].kind, 'logo')
+})
+import { countryParts } from '../src/countryParts'
+test('詞條不會拆散國名、古國與網址，七書版的對照詞可搜尋', () => {
+  const text = '英國債務、德國債權、蒙古帝國、印度帝國、俄國債務與國債、https://example.com/國債'
+  const parts = glossParts(text)
+  const flags = (s: string) =>
+    countryParts(s)
+      .filter((t) => t.flag)
+      .map((t) => t.text)
+  assert.deepEqual(
+    parts.flatMap((t) => flags(t.text)),
+    ['英國', '德國', '俄國'],
+  )
+  assert.deepEqual(
+    parts.filter((t) => t.term).map((t) => t.term),
+    ['國債'],
+  )
+  assert(
+    !glossParts('人們大都知道道瓊斯和一千瓦特。').some(
+      (p) => p.term === '大都' || p.term === '瓊斯' || p.term === '瓦特',
+    ),
+  )
+  for (const [word, search] of [
+    ['蒸汽機', 'steam'],
+    ['債務週期', 'debt cycle'],
+    ['認知革命', 'cognitive revolution'],
+  ])
+    assert(matchesGloss(word, search), word)
 })

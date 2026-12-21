@@ -1,4 +1,5 @@
-import { bilingual, glossParts, hasOriginal } from './glossary'
+import { hasDetails, isName } from './GlossaryText'
+import { bilingual, glossParts } from './glossary'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -17,7 +18,7 @@ import DOMPurify from 'dompurify'
 import { Marked } from 'marked'
 import { countryParts } from './countryParts'
 import { countries } from './CountryText'
-import { defs, findStory, normalize, notesOf, num, source, stamp, allStories as stories, unique } from './model'
+import { findStory, normalize, notesOf, num, source, stamp, allStories as stories, unique } from './model'
 import type { Doc, Note } from './model'
 import './Notes.css'
 
@@ -112,7 +113,7 @@ function decorateGlossary(root: Element) {
   const seen = new Map<Element, Set<string>>()
   for (const node of nodes) {
     const parent = node.parentElement
-    if (!parent || parent.closest('a,button,code,pre,del,[data-kind]')) continue
+    if (!parent || parent.closest('a,button,code,pre,del,mark,[data-kind]')) continue
     const block = parent.closest('p,li,td,th,blockquote,h1,h2,h3,h4,h5,h6') || parent
     const names = seen.get(block) || new Set<string>()
     seen.set(block, names)
@@ -120,14 +121,32 @@ function decorateGlossary(root: Element) {
     if (!parts.some((p) => p.term)) continue
     const fragment = doc.createDocumentFragment()
     for (const part of parts) {
-      if (!part.term) { fragment.append(part.text); continue }
+      if (!part.term) {
+        fragment.append(part.text)
+        continue
+      }
+      const addTranslation = () => {
+        if (!part.original) return
+        const annotation = doc.createElement('span')
+        annotation.className = 'gloss-original'
+        annotation.textContent = '（' + part.original + '）'
+        fragment.append(annotation)
+      }
+      if (!hasDetails(part.term)) {
+        const label = doc.createElement('strong')
+        label.dataset.kind = isName(part.term) ? '專名' : '術語'
+        label.textContent = part.text
+        fragment.append(label)
+        addTranslation()
+        continue
+      }
       const button = doc.createElement('button')
       button.type = 'button'
-      button.dataset.kind = '術語'
+      button.dataset.kind = isName(part.term) ? '專名' : '術語'
       button.dataset.key = part.term
       button.textContent = part.text
       fragment.append(button)
-      if (part.original) fragment.append('（' + part.original + '）')
+      addTranslation()
     }
     node.replaceWith(fragment)
   }
@@ -164,8 +183,8 @@ function renderMarkdown(text: string, all: Note[]) {
           if (token.mark) return '<mark>' + escapeHtml(token.mark) + '</mark>'
           const label = destination(token.kind, token.key, all)
           if (!label) return '<del>' + escapeHtml(token.raw) + '</del>'
-          if (token.kind !== '事件' && token.kind !== '筆記' && !hasOriginal(token.key) && !Object.hasOwn(defs, token.key))
-            return '<strong data-kind="' + token.kind + '">' + escapeHtml(label) + '</strong>'
+          if (token.kind !== '事件' && token.kind !== '筆記' && !hasDetails(token.key))
+            return '<strong data-kind="' + token.kind + '">' + escapeHtml(bilingual(label)) + '</strong>'
           return (
             '<button type="button" data-kind="' +
             token.kind +

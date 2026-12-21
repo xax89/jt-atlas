@@ -4,6 +4,7 @@ import type { Plot } from './chartModel'
 import { locations } from './model'
 export const figureLabel: Record<string, string> = {
   bar: '橫條圖',
+  paired: '雙向比較圖',
   line: '折線圖',
   pie: '圓環圖',
   text: '圖解',
@@ -68,15 +69,32 @@ export function asMetric(f: Figure) {
 }
 export function matchesObservation(period: string, lo: number, hi: number, includeUndated: boolean) {
   if (!lo && !hi) return true
-  const dates = [...period.matchAll(/(?:1[5-9]|20|21)\d{2}/g)]
-  if (!dates.length) return includeUndated
   const start = lo || -Infinity,
     end = hi || Infinity
+  const centuries = period.match(/(前)?\s*(\d{1,2})(?:\s*[–—−~至到～-]\s*(\d{1,2}))?\s*世紀/)
+  if (centuries) {
+    const [a, b] = [+centuries[2], +(centuries[3] || centuries[2])]
+    const from = centuries[1] ? -a * 100 : (a - 1) * 100 + 1
+    const to = centuries[1] ? -(b - 1) * 100 - 1 : b * 100
+    return from <= end && to >= start
+  }
+  // These labels can include calendar years as well as months, figure
+  // numbers, durations or counts. Only interpret explicit year fields.
+  const dates = [
+    ...period.matchAll(/(?<![\d.])(?:西元|公元)?(前)?\s*(\d{4,6}|\d{1,3}(?=\s*年))(?!\d)(\s*年代)?/g),
+  ].filter(
+    (m) =>
+      !/距今\s*$/.test(period.slice(0, m.index)) &&
+      !/^\s*年(?:間|前|後)/.test(period.slice(m.index! + m[0].length)),
+  )
+  if (!dates.length) return includeUndated
+  const year = (m: RegExpMatchArray) => (m[1] ? -1 : 1) * Number(m[2])
   return dates.some((m, i) => {
     const next = dates[i + 1]
-    const tail = period.slice(m.index! + 4, next?.index)
-    const a = +m[0]
-    const b = next && /[–—−~至到～-]/.test(tail) ? +next[0] : a + (/^\s*年代/.test(tail) ? 9 : 0)
+    const tail = period.slice(m.index! + m[0].length, next?.index)
+    const a = year(m)
+    const last = next && /[–—−~至到～-]/.test(tail) ? next : m
+    const b = year(last) + (last[3] ? 9 : 0)
     return a <= end && b >= start
   })
 }

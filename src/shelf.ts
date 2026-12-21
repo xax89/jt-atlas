@@ -1,9 +1,21 @@
+import { formatPeriod } from './chronology'
 import catalog from './catalog.generated.json'
 import paper from './reading.json'
 import legacy from './book.json'
 import type { Card, Story } from './model'
-export const layers = ['政治', '經濟', '能源', '人口', '產業', '歷史']
+import { themesFor } from './themes'
+export { layers } from './themes'
+export type DebtCase = {
+  id: string
+  country: string
+  group: string
+  ref: [string, string]
+  period: [string, string]
+  annual: [number | null, number | null]
+  caution?: string
+}
 export type Figure = {
+  cases?: DebtCase[]
   observations?: string
   ref: string
   title: string
@@ -52,7 +64,7 @@ export const owner = (id: string) => volumes.find((v) => v.code === bookOf(id))
 export const edition = (id: string) => owner(id)?.edition || '2020 年版'
 export const chapterOf = (id: string) => owner(id)?.packs.find((p) => p.chapter === entries.get(id)?.chapter)
 export const shortName = (id: string) => titles[bookOf(id)]
-export const displayDate = (e: Item) => [...new Set(e.years)].join('–') || '年代未定'
+export const displayDate = (e: Item) => formatPeriod(e.years)
 export const goodsName = (s: string) =>
   s
     .trim()
@@ -158,7 +170,7 @@ export function toStory(e: Item): Story {
 }
 export const additional = items.map(toStory)
 export const topicOf = (s: Story) => {
-  if (!s.n) return entries.get(s.id)?.topics || []
+  if (!s.n) return [...(entries.get(s.id)?.topics || []), ...themesFor(s.id)]
   const tags = [s.n < 29 ? '政治' : s.n < 48 ? '經濟' : '社會']
   const text = [s.title, ...s.terms, s.summary].join(' ')
   if (/油價|石油|油氣|原油|天然氣|能源|電廠|核能|發電|煤炭|頁岩油|產油/.test(text)) tags.push('能源')
@@ -167,7 +179,7 @@ export const topicOf = (s: Story) => {
     tags.push('產業')
   if (s.time.some(([when]) => Number(when.slice(0, 4)) < 2000) || /殖民|帝國|戰後|獨立|二戰/.test(text))
     tags.push('歷史')
-  return tags
+  return [...tags, ...themesFor(s.id)]
 }
 export const blankScope = {
   books: [] as string[],

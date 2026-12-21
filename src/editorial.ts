@@ -1,6 +1,8 @@
+import extra from './additions.json'
 // Editor-selected sentences. These are matched by exact text rather than
 // position, so an edited paragraph will not silently highlight a different claim.
 export const highlights = [
+  ...extra.highlights,
   '仰賴中國生產的科技業者，得在繳高額關稅與負擔遷廠成本之間做選擇。',
   '書中把這種從一個領域帶動其他領域整合的現象稱為外溢。',
   '土耳其既要面對難民湧入，又擔心邊境的庫德族武裝勢力擴大。',
