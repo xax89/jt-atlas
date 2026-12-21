@@ -33,6 +33,7 @@ import {
   History,
   RotateCcw,
   CalendarRange,
+  ChartNoAxesCombined,
   Globe2,
   Highlighter,
   List,
@@ -95,6 +96,12 @@ const start = Math.min(...allYears),
   end = Math.max(...allYears)
 function initial() {
   const url = new URLSearchParams(location.hash.slice(1))
+  if (url.has('charts')) {
+    const pageFilter = { ...clearPages, group: '圖表集' }
+    const target = Number(url.get('charts'))
+    const paper = pageIndex.get(target)?.plot ? target : findPages(pageFilter)[0]?.page || 0
+    return { ...init, tab: 1, mode: 'pages', pageFilter, paper }
+  }
   const paper = Number(url.get('page'))
   if (pageIndex.has(paper) || url.has('pages'))
     return { ...init, tab: 1, mode: 'pages', paper: paper || reading[0].page }
@@ -353,7 +360,7 @@ function App() {
     location.pathname +
     (v.mode === 'pages'
       ? v.paper
-        ? '#page=' + v.paper
+        ? (v.pageFilter.group === '圖表集' ? '#charts=' : '#page=') + v.paper
         : '#pages'
       : story
         ? '#' + new URLSearchParams({ event: story.id })
@@ -372,7 +379,7 @@ function App() {
   }, [topicsKey, publicPath])
   useEffect(() => {
     const navigate = () => {
-      if (/^#(?:page=\d+|pages|event=.+|place=.+)$/.test(location.hash)) {
+      if (/^#(?:page=\d+|pages|charts(?:=\d+)?|event=.+|place=.+)$/.test(location.hash)) {
         setRoute((prev) => [...prev.slice(-48), v])
         setV(initial())
         select('')
@@ -543,7 +550,7 @@ function App() {
                       {r.title}
                       <small>
                         書頁 {r.page} · PDF {r.page + 4}
-                        {r.table ? ' · 比較表' : ''}
+                        {r.plot ? ' · ' + r.plot.kind : r.table ? ' · 比較表' : ''}
                         {r.check ? ' · 校註' : ''}
                       </small>
                     </span>
@@ -579,6 +586,7 @@ function App() {
   }
 
   function detail(s: Story) {
+    const figures = findPages({ topic: s.n, group: '圖表集' })
     const entry = guide[s.n - 1]
     const extra = stories
       .filter(
@@ -668,6 +676,12 @@ function App() {
           <span className="grow">書頁與圖表 · 第 {s.page} 頁</span>
           <ChevronRight size={18} />
         </button>
+        {!!figures.length && (
+          <button className="text-btn" onClick={() => readPage(s.page, { topic: s.n, group: '圖表集' })}>
+            <ChartNoAxesCombined />
+            本題圖表 · {figures.length} 張<ArrowUpRight />
+          </button>
+        )}
         <h3>延伸補充 · 詞解</h3>
         <div className="row">
           {s.terms.map((t) => (
@@ -1161,6 +1175,10 @@ function App() {
           <button className="btn primary" onClick={() => readPage()}>
             <BookOpen />
             書頁與圖表
+          </button>
+          <button className="btn" onClick={() => readPage(0, { group: '圖表集' })}>
+            <ChartNoAxesCombined />
+            圖表集
           </button>
           <button className="btn" onClick={() => graph(active[0]?.id || 'fisheries')}>
             <Network />

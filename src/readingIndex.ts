@@ -1,10 +1,11 @@
 import entries from './reading.json'
 import tables from './tables.json'
 import annual from './annual.json'
+import { chartFor, isValidPlot } from './chartModel'
 import { normalize, num, chapter, topics } from './model'
 
 export { tables, annual }
-export const groups = ['全部', '圖解與旁欄', '比較表', '校註'] as const
+export const groups = ['全部', '圖解與旁欄', '圖表集', '比較表', '校註'] as const
 export type PageFilter = {
   topic: number
   bookPlace: string
@@ -18,6 +19,8 @@ export function pageKind(p: number) {
 }
 export const reading = entries.map((r) => {
   const table = tables.find((x) => x.page === r.page)
+  const candidate = table && chartFor(table)
+  const plot = candidate && isValidPlot(candidate) ? candidate : undefined
   const months = annual.filter((x) => x.page === r.page)
   const section = pageKind(r.page)
   const label = r.n
@@ -36,6 +39,9 @@ export const reading = entries.map((r) => {
       ...r.places,
       r.check?.[0],
       r.check?.[1],
+      plot?.kind,
+      plot?.kind === '圓環圖' ? '圓餅圖' : '',
+      plot ? '圖表集' : '',
       table?.caption,
       table?.columns.join(' '),
       table?.rows.flat().join(' '),
@@ -43,7 +49,7 @@ export const reading = entries.map((r) => {
       ...months.map((e) => e.month + ' ' + e.kind + ' ' + e.summary),
     ].join(' '),
   )
-  return { ...r, table, months, label, section, text }
+  return { ...r, table, plot, months, label, section, text }
 })
 export const pageIndex = new Map(reading.map((p) => [p.page, p]))
 export type BookPage = (typeof reading)[number]
@@ -62,6 +68,7 @@ export function findPages(filter: Partial<PageFilter> = {}) {
       matchesSection(r, section) &&
       (group === '全部' ||
         (group === '圖解與旁欄' && r.fig) ||
+        (group === '圖表集' && r.plot) ||
         (group === '比較表' && r.table) ||
         (group === '校註' && r.check)) &&
       (!q || (jump ? r.page === number : r.text.includes(q))),

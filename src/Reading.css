@@ -245,11 +245,11 @@
     margin: 12px 0 0;
   }
   .sheet-tools .row {
-    gap: 5px;
+    gap: 4px;
   }
   .sheet-tools .btn {
     font-size: 14px;
-    padding-inline: 9px;
+    padding-inline: 6px;
     flex: auto;
   }
   .sheet-index {
@@ -308,7 +308,8 @@
     display: none;
   }
   .sheet-tools .btn {
-    padding-inline: 5px;
+    padding-inline: 3px;
+    font-size: 13px;
   }
 }
 

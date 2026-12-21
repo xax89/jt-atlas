@@ -174,7 +174,11 @@ function service(manifest) {
     )
       return
     const parsed = new URL(req.url)
-    if (parsed.hash && !/^#(?:(?:place|event)=[^&;=]+|page=[0-9]{1,3}|pages)$/.test(parsed.hash)) return
+    if (
+      parsed.hash &&
+      !/^#(?:(?:place|event)=[^&;=]+|page=[0-9]{1,3}|pages|charts(?:=[0-9]{1,3})?)$/.test(parsed.hash)
+    )
+      return
     const path = parsed.pathname.slice(root.pathname.length) || 'index.html'
     // Only same-origin public shell assets are eligible. OAuth callbacks bypass this handler.
     if (

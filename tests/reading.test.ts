@@ -41,8 +41,8 @@ test('67 題導讀、地圖和事件年表的引頁可開啟，每個地點都�
   assert.equal(new Set(baseCards.map((c) => c.id)).size, baseCards.length)
 })
 test('比較表欄數相符，圖表、校註和書頁可交叉篩選與搜尋', () => {
-  assert.equal(tables.length, 40)
-  assert.equal(findPages({ group: '比較表' }).length, 40)
+  assert.equal(tables.length, 41)
+  assert.equal(findPages({ group: '比較表' }).length, 41)
   assert.equal(findPages({ group: '圖解與旁欄' }).length, 182)
   assert.equal(findPages({ group: '校註' }).length, 45)
   for (const t of tables) {

@@ -15,6 +15,7 @@ import { stories, topics } from './model'
 import { clearPages, findPages, groups } from './readingIndex'
 import type { BookPage, PageFilter } from './readingIndex'
 import './Reading.css'
+import ReadingChart from './ReadingChart'
 
 type Props = {
   filter: PageFilter
@@ -30,7 +31,7 @@ type Props = {
   makeCard: (text: string, story: string, prompt: string, citation: string) => void
 }
 function itemLabel(p: BookPage) {
-  return [p.table ? '表' : '', p.check ? '註' : ''].filter(Boolean).join(' · ')
+  return [p.plot ? p.plot.kind : p.table ? '表' : '', p.check ? '註' : ''].filter(Boolean).join(' · ')
 }
 export default function Reading({
   filter,
@@ -69,6 +70,53 @@ export default function Reading({
     ? stories.filter((s) => s.page === current.page || s.time.some((t) => t[2] === current.page))
     : []
   const table = current?.table
+  const tableView = table && (
+    <figure className="sheet-table">
+      <div tabIndex={0} role="region" aria-label={table.caption}>
+        <table>
+          <caption>{table.caption}</caption>
+          <thead>
+            <tr>
+              {table.columns.map((c, j) => (
+                <th key={j} scope="col">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row, i) => (
+              <tr key={i}>
+                {row.map((cell, j) =>
+                  j ? (
+                    <td key={j}>
+                      {table.columns[j] === '書頁' ? (
+                        <button
+                          className="text-btn"
+                          aria-label={'前往書頁 ' + cell}
+                          onClick={() => readPage(Number(cell))}
+                        >
+                          {cell}
+                          <ArrowUpRight />
+                        </button>
+                      ) : (
+                        cell
+                      )}
+                    </td>
+                  ) : (
+                    <th key={j} scope="row">
+                      {cell}
+                    </th>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!current.plot && <figcaption>{table.foot}</figcaption>}
+    </figure>
+  )
   const check = current?.check
   const nextPrev = current && (
     <div className="row between sheet-turn">
@@ -163,7 +211,7 @@ export default function Reading({
               aria-pressed={group === g}
               onClick={() => update({ group: g }, current?.page)}
             >
-              {g}
+              {g === '圖解與旁欄' ? '旁欄解讀' : g}
             </button>
           ))}
         </div>
@@ -176,6 +224,15 @@ export default function Reading({
             <div className="sheet-meta">{current.label}</div>
             <div key={current.page} onMouseUp={choose} onTouchEnd={choose}>
               <h1>{current.title}</h1>
+              {table && current.plot && (
+                <>
+                  <ReadingChart plot={current.plot} table={table} />
+                  <details className="atlas-source" open={group === '比較表'}>
+                    <summary>查看資料表（{table.rows.length} 列）</summary>
+                    {tableView}
+                  </details>
+                </>
+              )}
               <p>{rich(current.body)}</p>
               {current.fig && (
                 <section className="sheet-figure">
@@ -186,53 +243,7 @@ export default function Reading({
                   <p>{rich(current.fig)}</p>
                 </section>
               )}
-              {table && (
-                <figure className="sheet-table">
-                  <div tabIndex={0} role="region" aria-label={table.caption}>
-                    <table>
-                      <caption>{table.caption}</caption>
-                      <thead>
-                        <tr>
-                          {table.columns.map((c, j) => (
-                            <th key={j} scope="col">
-                              {c}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {table.rows.map((row, i) => (
-                          <tr key={i}>
-                            {row.map((cell, j) =>
-                              j ? (
-                                <td key={j}>
-                                  {table.columns[j] === '書頁' ? (
-                                    <button
-                                      className="text-btn"
-                                      aria-label={'前往書頁 ' + cell}
-                                      onClick={() => readPage(Number(cell))}
-                                    >
-                                      {cell}
-                                      <ArrowUpRight />
-                                    </button>
-                                  ) : (
-                                    cell
-                                  )}
-                                </td>
-                              ) : (
-                                <th key={j} scope="row">
-                                  {cell}
-                                </th>
-                              ),
-                            )}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <figcaption>{table.foot}</figcaption>
-                </figure>
-              )}
+              {table && !current.plot && tableView}
               {check && (
                 <div className="sheet-note">
                   <b>校註　</b>
