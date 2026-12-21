@@ -1,3 +1,5 @@
+import { Afterword } from './Afterword'
+import { countries } from './CountryText'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
@@ -113,7 +115,7 @@ export function AtlasDoors({ nav }: { nav: Navigate }) {
       </button>
       <button onClick={nav.charts}>
         <ChartNoAxesCombined />
-        四書圖表集
+        跨書圖表集
       </button>
     </div>
   )
@@ -130,7 +132,8 @@ export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; pers
               Number((data['trail:' + b.id] as { date: number }).date) -
               Number((data['trail:' + a.id] as { date: number }).date),
           )[0]
-        const Icon = [BookMarked, ChartNoAxesCombined, Route][i]
+        const Icon =
+          [BookMarked, ChartNoAxesCombined, Route, BookOpen, ChartNoAxesCombined, BookMarked][i] || BookMarked
         return (
           <section key={b.code} className={'shelf-' + b.code}>
             <div className="row between">
@@ -178,7 +181,7 @@ export function Trails({ id, nav }: { id: string; nav: Navigate }) {
             <small>
               {x.relation}　／　{unique(x.refs.map(shortName)).length} 本書
             </small>
-            <b>{x.title}</b>
+            <b>{countries(x.title)}</b>
           </span>
           <ChevronRight size={17} />
         </button>
@@ -194,7 +197,7 @@ export function NewDetail({ id, nav }: { id: string; nav: Navigate }) {
         <BookOpen size={18} />
         <span className="grow">
           完整脈絡{e.figures.length ? '與 ' + e.figures.length + ' 則圖表' : ''}
-          <small>{e.ref}</small>
+          <small>{countries(e.ref)}</small>
         </span>
         <ChevronRight size={17} />
       </button>
@@ -209,14 +212,14 @@ export function NewDetail({ id, nav }: { id: string; nav: Navigate }) {
       <details className="guide-detail">
         <summary>關係依據與來源</summary>
         <p>
-          {labelFor(id)} · {edition(id)}
+          {countries(labelFor(id))} · {edition(id)}
         </p>
         {e.links?.map(([a, b, t], i) => (
           <p key={i}>
             <b>
-              {a}、{b}
+              {countries(a)}、{countries(b)}
             </b>
-            　{t}
+            　{countries(t)}
           </p>
         ))}
         {!e.links?.length && <p>本篇按地點索引，未主張地點之間具有直接關係。</p>}
@@ -321,7 +324,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
           <div className={'volume-items' + (filter ? ' searching' : '')} ref={index}>
             {list.map((r, j) => (
               <div key={r.id}>
-                {r.chapter !== list[j - 1]?.chapter && <h3>{r.chapter}</h3>}
+                {r.chapter !== list[j - 1]?.chapter && <h3>{countries(r.chapter)}</h3>}
                 <button
                   aria-current={id === r.id ? 'page' : undefined}
                   onClick={() => {
@@ -329,7 +332,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
                     nav.source(r.id)
                   }}
                 >
-                  {r.title}
+                  {countries(r.title)}
                   <small>{r.figures.length ? '圖表 ' + r.figures.length : '閱讀'}</small>
                 </button>
               </div>
@@ -339,10 +342,10 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
         </aside>
         <article className="sheet-paper editorial volume-paper" key={id}>
           {turn}
-          <div className="sheet-meta">{e.chapter}</div>
-          <h1>{e.title}</h1>
+          <div className="sheet-meta">{countries(e.chapter)}</div>
+          <h1>{countries(e.title)}</h1>
           <small>
-            {e.ref}　·　{displayDate(e)}
+            {countries(e.ref)}　·　{displayDate(e)}
           </small>
           <div className="row volume-tools">
             {Object.keys(e.places).length > 0 && (
@@ -366,8 +369,16 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
           </p>
           <details className="guide-detail">
             <summary>來源與版本</summary>
-            <p>{cite}</p>
-            <p>{b.author} · 本站依電子書章節定位。頁數隨裝置改變，改寫與圖表保留原有時點。</p>
+            <p>{countries(cite)}</p>
+            <p>
+              {b.author} ·{' '}
+              {b.code === 'd'
+                ? '書頁依印刷頁碼，PDF 頁次另列。'
+                : b.code === 'f'
+                  ? '頁碼沿用電子書內建標記，裝置分頁可能不同。'
+                  : '本站依電子書章節定位，頁數隨裝置改變。'}
+              改寫與圖表保留原有時點。
+            </p>
             <CopyRef text={cite} />
           </details>
           {data ? (
@@ -378,12 +389,12 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
               ))}
               {data.view && (
                 <blockquote>
-                  <b>作者觀點</b>　{data.view}
+                  <b>作者觀點</b>　{countries(data.view)}
                 </blockquote>
               )}
               {data.caution && (
                 <div className="sheet-note">
-                  <b>校註</b>　{data.caution}
+                  <b>校註</b>　{countries(data.caution)}
                 </div>
               )}
             </>
@@ -392,6 +403,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
           ) : (
             <p role="status">正在讀取本章…</p>
           )}
+          <Afterword id={id} />
           <Trails id={id} nav={nav} />
           {!!goodsFor(e).length && (
             <div className="row">
@@ -408,7 +420,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
               <summary>本篇圖表索引 · {e.figures.length}</summary>
               {e.figures.map((f, k) => (
                 <button className="story-item" key={k} onClick={() => nav.source(id, k)}>
-                  {f.title}
+                  {countries(f.title)}
                   <ChevronRight size={16} />
                 </button>
               ))}
@@ -433,7 +445,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
           <div className="row smallspace">
             {Object.keys(e.places).map((p) => (
               <button className="chip" key={p} onClick={() => nav.place(p)}>
-                {p}
+                {countries(p)}
               </button>
             ))}
           </div>
@@ -455,25 +467,26 @@ function CompareCell({ id, nav, text, only }: { id: string; nav: Navigate; text:
         <b>{shortName(id)}</b>
         <small>{e ? displayDate(e) : s ? period(s) : '書頁 ' + p?.page}</small>
       </div>
-      <h3>{nameOf(id)}</h3>
-      <p>{text}</p>
+      <h3>{countries(nameOf(id))}</h3>
+      <p>{countries(text)}</p>
       {!only && (
         <details>
           <summary>書中脈絡與觀點</summary>
-          <p>{excerpt(id)}</p>
+          <p>{countries(excerpt(id))}</p>
           {data?.view ? (
             <p>
-              <b>作者觀點</b>　{data.view}
+              <b>作者觀點</b>　{countries(data.view)}
             </p>
           ) : (
-            <p>{data?.detail || s?.detail || p?.body}</p>
+            <p>{countries(data?.detail || s?.detail || p?.body)}</p>
           )}
-          {data?.caution && <p>校註　{data.caution}</p>}
+          {data?.caution && <p>校註　{countries(data.caution)}</p>}
         </details>
       )}
+      <Afterword id={id} />
       {failed && <NotDownloaded nav={nav} retry={retry} />}
       <small>
-        {edition(id)} · {e?.ref || (p ? '書頁 ' + p.page + ' / PDF ' + (p.page + 4) : labelFor(id))}
+        {edition(id)} · {countries(e?.ref || (p ? '書頁 ' + p.page + ' / PDF ' + (p.page + 4) : labelFor(id)))}
       </small>
       <button className="text-btn" onClick={() => nav.source(id)}>
         回到出處
@@ -529,9 +542,9 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
           {visible.map((r) => (
             <button className="pair-tile" key={r.key} onClick={() => nav.cross(r.key)}>
               <small>
-                {r.relation}　·　{r.place}
+                {r.relation}　·　{countries(r.place)}
               </small>
-              <h2>{r.title}</h2>
+              <h2>{countries(r.title)}</h2>
               <span>{unique(r.refs.map(shortName)).join(' ／ ')}</span>
               <ArrowUpRight size={18} />
             </button>
@@ -567,10 +580,10 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
       <div className="eyebrow">
         {pair.relation}　／　{unique(pair.refs.map(shortName)).length} 本書
       </div>
-      <h1>{pair.title}</h1>
+      <h1>{countries(pair.title)}</h1>
       {!only && (
         <div className="shared-point">
-          <b>編者補充 · 跨書整理</b>　{pair.common}
+          <b>編者補充 · 跨書整理</b>　{countries(pair.common)}
         </div>
       )}
       <div className="row between">
@@ -605,7 +618,7 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
         ))}
       </div>
       <div className="sheet-note">
-        <b>對讀時留意</b>　{pair.limit}
+        <b>對讀時留意</b>　{countries(pair.limit)}
       </div>
       <div className="row smallspace">
         <button className="btn primary" onClick={() => nav.card(pair.key)}>
@@ -614,7 +627,7 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
         </button>
         <button className="btn" onClick={() => nav.place(pair.place)}>
           <MapPin size={16} />
-          {pair.place}
+          {countries(pair.place)}
         </button>
         <button className="text-btn" onClick={() => nav.write(pair.refs.join('|'))}>
           <NotebookPen size={17} />
@@ -626,7 +639,7 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
         .filter((x) => x !== pair && x.refs.some((id) => pair.refs.includes(id)))
         .map((x) => (
           <button className="story-item" key={x.key} onClick={() => nav.cross(x.key)}>
-            {x.title}
+            {countries(x.title)}
             <ChevronRight size={16} />
           </button>
         ))}
@@ -706,7 +719,7 @@ export function Supply({
                   select(p)
                 }}
               >
-                {p}
+                {countries(p)}
               </button>
             ))}
             {!options.length && <p>查無商品，請換個名稱。</p>}
@@ -730,11 +743,11 @@ export function Supply({
             <button className="trade-pair" onClick={() => nav.source('p215')}>
               <span>
                 <small>全球出口首位</small>
-                <b>{trade[1]}</b>
+                <b>{countries(trade[1])}</b>
               </span>
               <span>
                 <small>全球進口首位</small>
-                <b>{trade[2]}</b>
+                <b>{countries(trade[2])}</b>
               </span>
               <small>《圖解簡明世界局勢》215 頁 · 統計年未列。兩側分母不同，無法據此推算雙邊交易。↗</small>
             </button>
@@ -749,7 +762,7 @@ export function Supply({
           {all.map((p) => (
             <div key={p} className="supply-row">
               <button className="text-btn" onClick={() => nav.place(p)}>
-                {p}
+                {countries(p)}
                 <ArrowUpRight size={14} />
               </button>
               <div>
@@ -757,7 +770,7 @@ export function Supply({
                   .filter((f) => f.p === p && match(f.r))
                   .map(({ r, e }) => (
                     <button key={e.id} onClick={() => nav.source(e.id)}>
-                      {r}
+                      {countries(r)}
                       <small>
                         {shortName(e.id)} · {displayDate(e)}
                       </small>
@@ -770,8 +783,8 @@ export function Supply({
           {sources.map((e) => (
             <button className="story-item" key={e.id} onClick={() => nav.source(e.id)}>
               <span>
-                <b>{e.title}</b>
-                <small>{e.summary}</small>
+                <b>{countries(e.title)}</b>
+                <small>{countries(e.summary)}</small>
               </span>
               <ChevronRight size={18} />
             </button>
@@ -779,7 +792,7 @@ export function Supply({
           {unique(sources.flatMap((e) => connections(e.id))).map((r) => (
             <button className="story-item" key={r.key} onClick={() => nav.cross(r.key)}>
               <Split size={16} />
-              {r.title}
+              {countries(r.title)}
             </button>
           ))}
         </article>
@@ -865,14 +878,14 @@ export function CombinedCharts({ nav, scope, controls }: { nav: Navigate; scope:
         返回
       </button>
       <div className="row heading between">
-        <h1>四書圖表集</h1>
+        <h1>跨書圖表集</h1>
         {controls}
       </div>
       <div className="row lens-row">
         <input
           className="atlas-input"
           type="search"
-          aria-label="搜尋四書圖表"
+          aria-label="搜尋跨書圖表"
           placeholder="輸入圖號、題目或國家"
           value={q}
           onChange={(e) => query(e.target.value)}
@@ -894,10 +907,10 @@ export function CombinedCharts({ nav, scope, controls }: { nav: Navigate; scope:
           <button key={f.id + '-' + f.idx} className="story-item" onClick={() => nav.source(f.id, f.idx)}>
             <span>
               <small>
-                {shortName(f.id)}　·　{f.kind}　{f.period}
+                {shortName(f.id)}　·　{f.kind}　{countries(f.period)}
               </small>
-              <b>{f.title}</b>
-              <small>{f.ref}</small>
+              <b>{countries(f.title)}</b>
+              <small>{countries(f.ref)}</small>
             </span>
             <ArrowUpRight size={17} />
           </button>

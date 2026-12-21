@@ -14,7 +14,9 @@ import {
 } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { Marked } from 'marked'
-import { findStory, normalize, notesOf, num, source, stamp, allStories as stories, unique } from './model'
+import { countryParts } from './countryParts'
+import { countries } from './CountryText'
+import { defs, findStory, normalize, notesOf, num, source, stamp, allStories as stories, unique } from './model'
 import type { Doc, Note } from './model'
 import './Notes.css'
 
@@ -55,6 +57,51 @@ function missing(note: Note, all: Note[]) {
   return unique(links)
 }
 
+// Markdown can put a hand-written flag just outside an inline style or link.
+function adjacentText(node: Node, side: 'previousSibling' | 'nextSibling') {
+  while (!node[side] && node.parentElement?.matches('strong,em,mark,a,button,del')) {
+    node = node.parentElement
+  }
+  return node[side]?.textContent?.trim() || ''
+}
+
+// Decorate only text in the sanitized preview. Keep the Markdown, wiki keys,
+// URLs and text selected for a new card intact.
+function decorateCountries(root: Element) {
+  const doc = root.ownerDocument
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  const nodes: Text[] = []
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text)
+  for (const node of nodes) {
+    const parent = node.parentElement
+    if (!parent || parent.closest('pre,code')) continue
+    const link = parent.closest('a')
+    if (link && /^(?:https?:\/\/|www\.)/i.test(link.textContent || '')) continue
+    const parts = countryParts(node.data)
+    if (!parts.some((part) => part.flag !== undefined)) continue
+    const fragment = doc.createDocumentFragment()
+    parts.forEach(({ text, flag }, index) => {
+      if (flag === undefined) return fragment.append(text)
+      const name = doc.createElement('strong')
+      name.className = 'country-name'
+      if (
+        flag &&
+        !(index === 0 && adjacentText(node, 'previousSibling').endsWith(flag)) &&
+        !(index === parts.length - 1 && adjacentText(node, 'nextSibling').startsWith(flag))
+      ) {
+        const icon = doc.createElement('span')
+        icon.className = 'country-flag'
+        icon.setAttribute('aria-hidden', 'true')
+        icon.dataset.flag = flag
+        name.append(icon)
+      }
+      name.append(text)
+      fragment.append(name)
+    })
+    node.replaceWith(fragment)
+  }
+}
+
 // Use inline tokens so literal syntax inside code blocks stays untouched.
 function renderMarkdown(text: string, all: Note[]) {
   const parser = new Marked({
@@ -86,6 +133,8 @@ function renderMarkdown(text: string, all: Note[]) {
           if (token.mark) return '<mark>' + escapeHtml(token.mark) + '</mark>'
           const label = destination(token.kind, token.key, all)
           if (!label) return '<del>' + escapeHtml(token.raw) + '</del>'
+          if (token.kind !== '事件' && token.kind !== '筆記' && !Object.hasOwn(defs, token.key))
+            return '<strong data-kind="' + token.kind + '">' + escapeHtml(label) + '</strong>'
           return (
             '<button type="button" data-kind="' +
             token.kind +
@@ -100,7 +149,8 @@ function renderMarkdown(text: string, all: Note[]) {
     ],
   })
   const html = parser.parse(text, { async: false })
-  return DOMPurify.sanitize(html, {
+  const body = DOMPurify.sanitize(html, {
+    RETURN_DOM: true,
     ALLOWED_TAGS: [
       'h1',
       'h2',
@@ -133,6 +183,9 @@ function renderMarkdown(text: string, all: Note[]) {
     ALLOWED_ATTR: ['href', 'rel', 'target', 'data-key', 'data-kind', 'type', 'start'],
     ALLOW_DATA_ATTR: false,
   })
+  if (!body) return ''
+  decorateCountries(body)
+  return body.innerHTML
 }
 
 type Follow = (kind: string, key: string) => void
@@ -453,7 +506,7 @@ export default function Notes({ data, patch, openStory, term, initialId, initial
               ))}
             </select>
             <p className="muted">
-              {findStory(selected.story)?.title}　{selected.tag}
+              {countries(findStory(selected.story)?.title)}　{countries(selected.tag)}
             </p>
             <Preview note={selected} all={combined} />
           </div>
@@ -527,15 +580,17 @@ export default function Notes({ data, patch, openStory, term, initialId, initial
                 setMode('並排')
               }}
             >
-              <small>{findStory(n.story)?.title || '獨立筆記'}</small>
-              <strong>{titleOf(n)}</strong>
+              <small>{countries(findStory(n.story)?.title || '獨立筆記')}</small>
+              <strong>{countries(titleOf(n))}</strong>
               <span>
-                {n.body
-                  .replace(wikiLink, '$2')
-                  .replace(/==|[#*>]/g, '')
-                  .slice(0, 100) || '尚未撰寫內文'}
+                {countries(
+                  n.body
+                    .replace(wikiLink, '$2')
+                    .replace(/==|[#*>]/g, '')
+                    .slice(0, 100) || '尚未撰寫內文',
+                )}
               </span>
-              {n.tag && <small>{n.tag}</small>}
+              {n.tag && <small>{countries(n.tag)}</small>}
             </button>
           ))}
         </div>
@@ -601,7 +656,7 @@ export default function Notes({ data, patch, openStory, term, initialId, initial
           <button className="jn-source" onClick={() => openStory(story.id)}>
             <BookOpen size={16} />
             {story.n ? '《圖解簡明世界局勢》' : ''}
-            {source(story)}　回到事件
+            {countries(source(story))}　回到事件
           </button>
         )}
         <div className="jn-between jn-tabs">
@@ -732,7 +787,7 @@ export default function Notes({ data, patch, openStory, term, initialId, initial
         </h3>
         {backlinks.map((n) => (
           <button className="btn" key={n.id} onClick={() => setId(n.id)}>
-            {titleOf(n)}
+            {countries(titleOf(n))}
           </button>
         ))}
         {!backlinks.length && <p className="muted">其他筆記用「＋筆記」連到這裡時，會自動顯示回鏈。</p>}

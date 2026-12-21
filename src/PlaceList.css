@@ -1,0 +1,165 @@
+.atlas-pop[aria-label='地點清單'] {
+  width: min(756px, 94vw);
+  max-height: 90dvh;
+  overflow: hidden;
+}
+.atlas-pop[aria-label='地點清單'] .pop-in {
+  display: flex;
+  flex-direction: column;
+  height: min(90dvh, 805px);
+  padding-bottom: 0;
+}
+.atlas-pop[aria-label='地點清單'] .pop-in > div:first-child {
+  margin-bottom: 10px;
+}
+.place-list {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.place-tools {
+  display: grid;
+  gap: 12px;
+}
+.place-query {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #b5c4b7;
+  background: #fffdf7;
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 0 12px;
+}
+.place-query:focus-within {
+  outline: 2px solid var(--green);
+}
+.place-query input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  font-size: 16px;
+}
+.place-query input::-webkit-search-cancel-button {
+  display: none;
+}
+.place-query button {
+  height: 38px;
+  width: 32px;
+  justify-content: center;
+}
+.place-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.place-filters button {
+  flex: 1 1 auto;
+  justify-content: center;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  min-height: 36px;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 4px 8px;
+}
+.place-filters button:hover {
+  background: #e8ebdf;
+}
+.place-filters button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--green);
+  border-color: var(--green);
+}
+.place-count {
+  font-size: 13px;
+  color: var(--muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.place-results {
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0 -7px;
+  padding: 0 7px 22px;
+  min-height: 0;
+  scroll-padding: 8px;
+}
+.place-results h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 20px;
+  margin: 21px 0 12px;
+}
+.place-results section:first-child h2 {
+  margin-top: 13px;
+}
+.place-results h2 small {
+  color: var(--rust);
+  font: 600 14px system-ui;
+}
+.place-results h2:after {
+  content: '';
+  height: 1px;
+  align-self: center;
+  flex: 1;
+  background: var(--line);
+}
+.place-results .row {
+  gap: 8px;
+}
+.place-results .btn {
+  padding: 7px 11px;
+  min-height: 40px;
+  max-width: 100%;
+  font-weight: 600;
+}
+@media (max-width: 725px) {
+  .place-filters {
+    display: grid;
+    grid-template-columns: 0.88fr 0.88fr 0.88fr 1.15fr;
+  }
+  .place-filters button {
+    font-size: 14px;
+    padding: 4px 1px;
+  }
+  .place-tools {
+    gap: 9px;
+  }
+  .place-results .btn {
+    font-size: 15px;
+    min-height: 42px;
+    padding: 7px 9px;
+  }
+  .place-count {
+    font-size: 12px;
+  }
+}
+@media (max-width: 410px) {
+  .place-filters button:last-child {
+    font-size: 12px;
+    letter-spacing: -0.04em;
+  }
+  .atlas-pop[aria-label='地點清單'] .pop-in {
+    padding-inline: 13px;
+  }
+}
+@media (max-height: 540px) {
+  .atlas-pop[aria-label='地點清單'] {
+    overflow: auto;
+  }
+  .atlas-pop[aria-label='地點清單'] .pop-in {
+    height: auto;
+    max-height: none;
+  }
+  .place-results {
+    overflow: visible;
+  }
+}

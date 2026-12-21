@@ -1,0 +1,37 @@
+/* Inherit the reading style (including highlights, glossary and name colors)
+   even when contained in a card, a caption or a grid of search results. */
+#root .country-run,
+#root .country-name,
+#root .country-flag {
+  all: unset;
+  display: inline;
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: inherit;
+}
+#root .country-name {
+  font-weight: 800;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#root .country-flag {
+  user-select: none;
+  -webkit-user-select: none;
+  font:
+    normal 0.94em/1 'Apple Color Emoji',
+    'Noto Color Emoji',
+    'Segoe UI Emoji',
+    sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+#root .country-flag::before {
+  all: unset;
+  content: attr(data-flag) '\2060';
+  margin-inline-end: 0.18em;
+}
+#root .country-flag::after {
+  content: none;
+}

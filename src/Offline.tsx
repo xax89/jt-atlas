@@ -15,7 +15,7 @@ type Pack = {
 const fmt = (bytes: number) => (bytes ? (bytes / 1_000_000).toFixed(2) + ' MB' : '0 MB')
 const title = (part: string) =>
   part === '全部'
-    ? '四本書'
+    ? '全部書籍'
     : titles[part] || volumes.flatMap((b) => b.packs).find((p) => p.key === part)?.chapter || part + '篇'
 const enabled =
   import.meta.env.PROD &&
@@ -164,7 +164,7 @@ export default function Offline() {
       <p>下載整套、單本或章節，離線時仍可閱讀和查看出處。</p>
       <p className="muted">
         首筆下載包含共用地圖、2020
-        年版、書目摘要與卡庫。其餘三書的詳細內容及圖表依勾選章節下載。移除最後一項會清除共用檔案，私人資料不受影響。
+        年版、書目摘要與卡庫。其他書籍的詳細內容及圖表依勾選章節下載。移除最後一項會清除共用檔案，私人資料不受影響。
       </p>
       {!enabled && (
         <p className="muted">

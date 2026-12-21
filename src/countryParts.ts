@@ -1,0 +1,119 @@
+import { countryCodes } from './countryCodes'
+
+export type CountryPart = { text: string; flag?: string }
+
+const toFlag = (code: string) => String.fromCodePoint(...[...code].map((c) => c.charCodeAt(0) - 65 + 0x1f1e6))
+const flags = new Map(Object.entries(countryCodes).map(([name, code]) => [name, toFlag(code)]))
+for (const name of ['南北韓', '兩韓']) flags.set(name, '🇰🇷🇰🇵')
+
+// Consume the whole expression first. E.g. 開發中國家 isn't a reference to 中國,
+// and 白俄羅斯 is a country in its own right, not a prefix followed by 俄羅斯.
+const skip = [
+  '開發中國家',
+  '發展中國家',
+  '歐美國家',
+  '拉美國家',
+  '南美國家',
+  '北美國家',
+  '中美國家',
+  '以南非洲',
+  '北愛爾蘭',
+  '喬治亞州',
+  '韓國瑜',
+  '卡達菲',
+  '格瑞那達省',
+  '朝鮮半島',
+  '朝鮮王朝',
+  '台灣海峽',
+  '臺灣海峽',
+  '印度洋',
+  '印度河',
+  '印度支那',
+  '印度次大陸',
+  '沙烏地阿美',
+  '蒙古高原',
+  '蒙古帝國',
+  '羅馬帝國',
+  '古埃及',
+  '古希臘',
+  '古印度',
+  '古中國',
+  '大英帝國',
+  '新愛爾蘭島',
+  '喀拉卡達山脈',
+  '古巴比倫',
+  '新墨西哥州',
+  '西印度公司',
+  '章中國際',
+  '東印度公司',
+  '東印度群島',
+  '西印度群島',
+  '西印度洋',
+  '約旦河',
+  '孟加拉灣',
+  '墨西哥灣',
+  '幾內亞灣',
+  '泰國灣',
+  '亞丁灣',
+  '波斯灣',
+  '東中國海',
+  '南中國海',
+  '內蒙古',
+  '外蒙古',
+  '南北葉門',
+  '南葉門',
+  '北葉門',
+  '東巴基斯坦',
+  '西巴基斯坦',
+  '英屬印度',
+  '捷克斯洛伐克',
+  '奧匈帝國',
+  '馬其頓王國',
+  '南斯拉夫',
+  '加勒比海地區',
+  '南海地圖',
+  '東海地圖',
+  '沿海地區',
+  '波羅的海地區',
+  '紅海地區',
+  '黑海地區',
+  '地中海地區',
+  '南海地區',
+  '東海地區',
+  '南海地緣',
+  '東海地緣',
+  '裏海地區',
+]
+const escapeRegExp = (name: string) => name.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&')
+const options = [...flags.keys(), ...skip].sort((a, b) => b.length - a.length).map(escapeRegExp)
+// Leave pasted URLs intact. Keep 日本 in 日本海洋研究開發機構, but not 日本海 itself.
+const matcher = new RegExp(
+  String.raw`https?:\/\/[^\s，。！？、；「」]+|日本海(?!洋)|` + options.join('|'),
+  'gu',
+)
+
+export function countryParts(value: string): CountryPart[] {
+  const parts: CountryPart[] = []
+  let start = 0
+  for (const match of value.matchAll(matcher)) {
+    const text = match[0]
+    const flag = flags.get(text)
+    if (!flag) continue
+    const pos = match.index!
+    const end = pos + text.length
+    if (pos > start) parts.push({ text: value.slice(start, pos) })
+    const existing =
+      value
+        .slice(Math.max(0, pos - 24), pos)
+        .trimEnd()
+        .endsWith(flag) ||
+      value
+        .slice(end, end + 24)
+        .trimStart()
+        .startsWith(flag)
+    parts.push({ text, flag: existing ? '' : flag })
+    start = end
+  }
+  if (start < value.length) parts.push({ text: value.slice(start) })
+  return parts
+}

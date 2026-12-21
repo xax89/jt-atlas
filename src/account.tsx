@@ -13,7 +13,7 @@ const trustedKey = prefix + 'trusted'
 const sessionKey = prefix + 'auth'
 const returnKey = prefix + 'return'
 const shareableHash = (s: string) =>
-  /^#(?:event|place|read|cross|supply|page|pages|charts|figures|books|layers|good|metric|from|to)(?:=[\w.%,\-]*)?(?:&(?:place|event|figure|books|layers|good|from|to|unknown|metric|figures)=[\w.%,\-]*)*$/.test(
+  /^#(?:event|place|read|cross|supply|page|pages|charts|figures|books|layers|good|metric|from|to|timeline|topics|notes|review|library|graph)(?:=[\w.%,\-]*)?(?:&(?:place|event|figure|books|layers|good|from|to|unknown|metric|figures)=[\w.%,\-]*)*$/.test(
     s,
   )
 const pendingEmailKey = prefix + 'email-request'

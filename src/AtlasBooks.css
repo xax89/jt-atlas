@@ -11,6 +11,15 @@
 .shelf-c {
   --spine: #7a5921;
 }
+.shelf-d {
+  --spine: #805041;
+}
+.shelf-e {
+  --spine: #594679;
+}
+.shelf-f {
+  --spine: #2c6872;
+}
 .book-stacks,
 .multi-doors,
 .pair-grid,
@@ -414,7 +423,7 @@
 }
 .filter-date {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 92px;
+  grid-template-columns: 42px minmax(0, 1fr) 106px;
   align-items: center;
   gap: 9px;
   margin: 8px 0;
@@ -741,4 +750,25 @@
     font-size: 18px;
     margin-top: 5px;
   }
+}
+.theme-row,
+.theme-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: 13px;
+  margin-top: 10px;
+  color: #345c53;
+}
+.theme-row span {
+  padding: 4px 8px;
+  border: 1px solid #d6dfd3;
+  border-radius: 5px;
+  background: #f6f8ef;
+}
+.theme-help {
+  line-height: 1.6;
+}
+.theme-help small {
+  font-size: 13px;
 }

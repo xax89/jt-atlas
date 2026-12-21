@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { ArrowUpRight, Download, FilePlus2, X } from 'lucide-react'
 import editions from './editions.json'
 import { findStory, normalize, num, period, source, stories } from './model'
+import { countries } from './CountryText'
 
 type Entry = {
   eventId: string
@@ -106,10 +107,16 @@ function template() {
 }
 
 function paragraph(text: string, compared?: string) {
-  if (!compared || normalize(text) === normalize(compared)) return text
+  if (!compared || normalize(text) === normalize(compared)) return countries(text)
   const segments = text.match(/[^。！？\n]+[。！？]?|[。！？\n]/g) || []
   const reference = normalize(compared)
-  return segments.map((s, i) => (reference.includes(normalize(s)) ? s : <mark key={i}>{s}</mark>))
+  return segments.map((s, i) =>
+    reference.includes(normalize(s)) ? (
+      <Fragment key={i}>{countries(s)}</Fragment>
+    ) : (
+      <mark key={i}>{countries(s)}</mark>
+    ),
+  )
 }
 
 const css = [
@@ -218,7 +225,7 @@ export default function Compare({ initial, openStory }: { initial: string; openS
       </div>
       {!b && (
         <div role="status">
-          <h2>{name(original)}</h2>
+          <h2>{countries(name(original))}</h2>
           <p>
             {all.length === 1
               ? '目前只有這本書的 2020 年版。也可到「跨書對讀」比較不同作品。'
@@ -336,9 +343,9 @@ export default function Compare({ initial, openStory }: { initial: string; openS
           <div className="ja-pair-text" key={book.id}>
             <small>
               {b ? (i ? 'B　' : 'A　') : ''}
-              {bookName(book)}
+              {countries(bookName(book))}
             </small>
-            {book.published}
+            {countries(book.published)}
           </div>
         ))}
       </div>
@@ -350,10 +357,12 @@ export default function Compare({ initial, openStory }: { initial: string; openS
               <div className="ja-pair-text" key={book.id}>
                 {b && (
                   <small>
-                    {i ? 'B' : 'A'}　{book.edition}
+                    {i ? 'B' : 'A'}　{countries(book.edition)}
                   </small>
                 )}
-                {field === 'source' ? entry.source : paragraph(entry[field], books[1 - i]?.entry[field])}
+                {field === 'source'
+                  ? countries(entry.source)
+                  : paragraph(entry[field], books[1 - i]?.entry[field])}
               </div>
             ))}
           </div>
@@ -369,7 +378,7 @@ export default function Compare({ initial, openStory }: { initial: string; openS
               return (
                 <div key={book.id} className="ja-pair-text">
                   <small>只在 {i ? 'B' : 'A'} 的詞條清單中</small>
-                  {terms.join('、') || '無'}
+                  {countries(terms.join('、') || '無')}
                 </div>
               )
             })}

@@ -216,6 +216,24 @@
   font-weight: 500;
   margin-right: 5px;
 }
+.jc-session-options b {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.jc-session-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.jt-cards .jc-session-options select {
+  width: auto;
+  min-width: 5em;
+}
+.jt-cards .jc-batch-note {
+  margin: -8px 0 18px;
+  text-align: right;
+}
 .jc-modes {
   gap: 4px;
 }
@@ -596,6 +614,12 @@
     justify-content: space-between;
     width: 100%;
   }
+  .jt-cards .jc-batch-note {
+    text-align: start;
+  }
+  .jc-session-options .btn {
+    padding-inline: 12px;
+  }
   .jc-compare,
   .jc-filters {
     grid-template-columns: 1fr;
@@ -638,6 +662,9 @@
   }
 }
 @container cards (max-width:320px) {
+  .jc-session-options b {
+    flex-basis: 100%;
+  }
   .jc-fields {
     grid-template-columns: 1fr;
   }

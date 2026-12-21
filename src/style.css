@@ -675,6 +675,25 @@ mark {
   border-bottom: 1px solid var(--line);
   line-height: 1.8;
 }
+.chron-span {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+}
+.chron-span > b {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.chron-span > span {
+  grid-column: 1;
+  grid-row: 2;
+}
+.chron-span > svg {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+
 .chron b {
   font: 600 25px Georgia;
   color: #a33d24;
@@ -1074,6 +1093,13 @@ mark {
   .chron b {
     font-size: 20px;
   }
+  .chron.chron-span {
+    grid-template-columns: minmax(0, 1fr) 14px;
+    gap: 3px 8px;
+  }
+  .chron.chron-span > b {
+    font-size: 18px;
+  }
   .index-grid,
   .story-grid {
     grid-template-columns: 100%;
@@ -1177,65 +1203,4 @@ mark {
 }
 .atlas-pop .row .term {
   font-size: 1.75rem;
-}
-
-.mobile-picks {
-  display: none;
-}
-@media (max-width: 600px) and (min-height: 720px) {
-  .atlas-board:not(.split) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto auto;
-  }
-  .mobile-picks {
-    display: block;
-    padding: 0 17px max(7px, 1.5dvh);
-    border-top: 1px solid var(--line);
-    background: #f6f1e4;
-  }
-  .mobile-picks h2 {
-    font-size: 17px;
-  }
-  .mobile-picks .text-btn {
-    font-size: 13px;
-    min-height: 48px;
-    gap: 3px;
-  }
-  .mobile-picks .pick {
-    width: 100%;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px;
-    text-align: start;
-    border-top: 1px solid var(--line);
-    min-height: clamp(46px, 6.3dvh, 58px);
-  }
-  .mobile-picks .pick strong {
-    font-size: 15px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .mobile-picks .pick span {
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 0.06em;
-    line-height: 1.6;
-    padding: 2px 7px;
-    border-radius: 3px;
-    background: #dce8de;
-  }
-  .mobile-picks .pick [data-kind='政治'] {
-    background: #f5dfd1;
-    color: #933818;
-  }
-  .mobile-picks .pick [data-kind='社會'] {
-    background: #e7e1ec;
-    color: #604974;
-  }
-  .mobile-picks .pick svg {
-    color: var(--muted);
-  }
 }

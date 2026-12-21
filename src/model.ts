@@ -1,5 +1,6 @@
 import { additional, entries, labelFor, shortName, displayDate, goodsName } from './shelf'
 import { crossCards } from './connections'
+import { recall, reasoning, comparisons } from './cardPrompts'
 import records from './book.json'
 import coords from './locations.json'
 import topics from './topics.json'
@@ -102,12 +103,7 @@ export function generate(s: Story) {
     if (q && a)
       cards.push({ id: s.id + '-' + code, story: s.id, kind, q, a, place, tag: chapter(s.n), origin: a })
   }
-  add(
-    'qa',
-    '問答',
-    s.n ? s.title + '，事情如何發展？' : s.title + (/[？?]$/.test(s.title) ? '' : '｜如何解釋？'),
-    s.summary,
-  )
+  add('qa', '問答', recall[s.id] || s.title, s.summary)
   const first = s.n ? s.time[0] : undefined
   if (first && /^\d{4}/.test(first[0]))
     add(
@@ -131,11 +127,8 @@ export function generate(s: Story) {
       a + ' · ' + s.places[a] + '\n' + b + ' · ' + s.places[b],
     )
   }
-  if (
-    s.n &&
-    (s.links.some((l) => l[2] === '影響') || /因為|原因|導致|使得|造成|引發|促使|因此|影響/.test(s.detail))
-  )
-    add('why', '因果', s.title + '｜書中如何解釋前因與影響？', s.detail)
+  const why = reasoning[s.id]
+  if (why) add('why', '因果', why[0], why[1] || s.detail)
   if (!s.n)
     for (const c of cards) {
       c.tag = shortName(s.id)
@@ -144,7 +137,23 @@ export function generate(s: Story) {
   return cards
 }
 export const baseCards = stories.flatMap(generate)
-export const fullDeck = [...baseCards, ...additional.flatMap(generate), ...crossCards]
+export const comparisonCards: Card[] = comparisons.map(([slug, q, left, x, first, right, y, second]) => {
+  const a = x + ' · ' + first + '\n' + y + ' · ' + second
+  const refs = [left, right]
+  return {
+    id: 'contrast-' + slug,
+    story: left,
+    kind: '比較',
+    q,
+    a,
+    origin: a,
+    refs,
+    citation: refs.map(labelFor).join(' ／ '),
+    place: '',
+    tag: '跨書 比較',
+  }
+})
+export const fullDeck = [...baseCards, ...additional.flatMap(generate), ...crossCards, ...comparisonCards]
 export function personalCards(data: Doc, includeDeleted = false) {
   const byId = new Map(fullDeck.map((c) => [c.id, c]))
   for (const k of keys(data)) if (k.startsWith('card:') && data[k]) byId.set(k.slice(5), data[k] as Card)

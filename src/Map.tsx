@@ -5,10 +5,10 @@ import type { ZoomTransform, ZoomBehavior, D3ZoomEvent } from 'd3'
 import { feature, merge } from 'topojson-client'
 import type { Topology, GeometryCollection } from 'topojson-specification'
 import { Maximize, Minus, Plus, RefreshCw } from 'lucide-react'
+import type { MapLink as Link } from './mapLinks'
 import './Map.css'
 
 type Place = [number, number, string, string]
-type Link = { from: string; to: string; type: string; id: string }
 type MapProps = {
   places: Record<string, Place>
   visible: string[]
@@ -52,19 +52,18 @@ const grades: Record<string, { color: string; land: string; mark: string }> = {
   還不熟: { color: '#926100', land: '#eed592', mark: '△' },
   已熟悉: { color: '#12613b', land: '#a8c7a8', mark: '✓' },
 }
+// At the smallest scales, place one label per inhabited continent first.
 const highlights = [
-  '台灣',
-  '臺灣',
-  '日本',
   '美國',
   '中國',
-  '澳洲',
   '巴西',
   '南非',
-  '印度',
-  '加拿大',
-  '俄羅斯',
+  '澳洲',
   '英國',
+  '印度',
+  '日本',
+  '俄羅斯',
+  '加拿大',
   '墨西哥',
   '肯亞',
 ]
@@ -73,9 +72,8 @@ const oceans: [number, number, string][] = [
   [87, -22, '印度洋'],
   [-22, -2, '大西洋'],
 ]
-const isTaiwan = (name: string) => name === '台灣' || name === '臺灣'
 const shape = (name: string) =>
-  /^(南海|東海|台灣海峽|黑海|波斯灣|紅海|太平洋|印度洋|大西洋)$/.test(name)
+  /^(南海|東海|台灣海峽|黑海|波斯灣|紅海|太平洋|印度洋|加勒比海|大西洋)$/.test(name)
     ? 'sea'
     : /^(歐盟|歐洲聯盟|東協|北約|聯合國|非洲聯盟)$/.test(name)
       ? 'group'
@@ -85,7 +83,7 @@ const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(mi
 
 // Compute the cartographic paths only once. The live viewport transforms the
 // same vector paths, while pins and labels use screen pixels at every scale.
-const projection = geoNaturalEarth1().rotate([-150, 0]).scale(500).translate([0, 0]).precision(0.2)
+const projection = geoNaturalEarth1().scale(500).translate([0, 0]).precision(0.2)
 const project = (p: Place | XY): XY => projection([p[0], p[1]])!
 const path = geoPath(projection)
 const extent = path.bounds({ type: 'Sphere' })
@@ -126,8 +124,8 @@ function getChart() {
 function measure(w: number, h: number, blind: boolean): View {
   const compact = w < 650
   const inset = blind ? 10 : Math.min(h * 0.14, compact ? 49 : 67)
-  const north = project([150, 83])[1],
-    south = project([150, -56])[1]
+  const north = project([0, 83])[1],
+    south = project([0, -56])[1]
   const width = (w - (compact ? 10 : 30)) / (extent[1][0] - extent[0][0])
   const scale = Math.min(width, (h - inset * 1.8) / (south - north))
   return { w, h, inset, compact, scale, x: w / 2, y: h / 2 - ((north + south) * scale) / 2 }
@@ -229,29 +227,33 @@ function layoutPoints(
   t: ZoomTransform,
   keyNames: Set<string>,
   primary: string,
-  home: boolean,
   blind: boolean,
 ) {
   const points: Point[] = []
   const { w, h, compact } = view
+  let badge: Label | undefined
   for (const name of names) {
     const [ox, oy] = point(places[name], view, t)
     if (ox < -10 || ox > w + 10 || oy < -10 || oy > h + 10) continue
-    const featured = name === primary || (home && isTaiwan(name))
+    const featured = name === primary
     const emphasis = keyNames.has(name) || featured
     const gap = emphasis && !blind ? (compact ? 24 : 21) : compact ? 13 : 11
     let x = ox,
       y = oy
-    const close = () => points.some((p) => Math.hypot(p.x - x, p.y - y) < gap + (p.featured ? 5 : 0))
+    const close = () =>
+      (badge && Math.abs(x - badge.x) < badge.w / 2 + 11 && Math.abs(y - badge.y) < badge.h / 2 + 11) ||
+      points.some((p) => Math.hypot(p.x - x, p.y - y) < gap + (p.featured ? 5 : 0))
     if (close()) {
       if (!emphasis || blind) continue
-      for (let step = 1; step <= 80 && close(); step++) {
+      for (let step = 1; step <= 200 && close(); step++) {
         const offset = Math.sqrt(step) * 7
         x = clamp(ox + offset * Math.cos(step * 2.4), 10, w - 10)
         y = clamp(oy + offset * Math.sin(step * 2.4), 10, h - 10)
       }
     }
     points.push({ name, x, y, ox, oy, emphasis, featured })
+    // Leave the selected place's label legible even on a dense phone map.
+    if (featured && !blind) badge = layoutLabels(points, view, t.k, false).get(name)
   }
   return points
 }
@@ -269,11 +271,12 @@ function layoutLabels(points: Point[], view: View, scale: number, blind: boolean
     compact ? { x: w - 66, y: h - (w <= 340 ? 73 : 27), w: 132, h: 53 } : { x: w - 34, y: 91, w: 70, h: 145 },
   )
   const maxMain = compact ? 6 : w < 960 ? 9 : highlights.length
+  const main = new Set(points.slice(0, maxMain).map((p) => p.name))
   for (const p of points) {
     const { name, x, y, featured, emphasis } = p
     if (blind && focus !== name) continue
     if (compact && points.length > 10 && scale < 1.55 && !featured && labels.size >= 7) continue
-    if (!emphasis && scale < 1.55 && !highlights.slice(0, maxMain).includes(name)) continue
+    if (!emphasis && scale < 1.55 && !main.has(name)) continue
     const badge = featured
     const size = badge ? (compact ? 15 : 19) : emphasis ? (compact ? 13 : 16) : compact ? 13 : 17
     const width = size * name.length + (badge ? (compact ? 17 : 26) : 6)
@@ -293,7 +296,7 @@ function layoutLabels(points: Point[], view: View, scale: number, blind: boolean
     if (['美國', '澳洲', '南非', '韓國', '印度', '南韓'].includes(name)) options.unshift([0, dy])
     if (['中國', '加拿大', '俄羅斯'].includes(name)) options.unshift([0, -dy])
     if (['南海', '香港', '新加坡', '英國'].includes(name)) options.unshift([-dx, 0])
-    if (emphasis || (compact && highlights.includes(name))) {
+    if (emphasis || main.has(name)) {
       for (const depth of [1.6, 2.3, 3.1]) {
         for (let j = 0; j < 12; j++) {
           const theta = (Math.PI * j) / 6
@@ -440,7 +443,6 @@ export default function AtlasMap({
     [activeLinks, selected],
   )
   const primary = focus || center
-  const home = !blind && !memory && !center && !selected
   const names = useMemo(() => {
     const preferred = (n: string) =>
       n === primary
@@ -488,10 +490,6 @@ export default function AtlasMap({
   }, [names, places, endpoints, primary, selectedNames, memory, blind, focus, indicator])
 
   const cameras = useRef(blind ? new Map<string, ZoomTransform>() : mapViews)
-  const key = blind
-    ? 'quiz:' + (focus || '')
-    : [w, h, center, selected, indicator ? Object.keys(indicator).join() : ''].join(':')
-  const currentKey = useRef(key)
   const framePoints = blind
     ? focus
       ? [focus]
@@ -504,6 +502,11 @@ export default function AtlasMap({
   const coordinates = JSON.stringify(
     framePoints.filter((name) => places[name]).map((name) => places[name].slice(0, 2)),
   )
+  // A manual zoom on direct links should not hide newly revealed endpoints.
+  const key = blind
+    ? 'quiz:' + (focus || '')
+    : [w, h, center, selected, coordinates, indicator ? Object.keys(indicator).join() : ''].join(':')
+  const currentKey = useRef(key)
 
   useLayoutEffect(() => {
     if (!w || !h) return
@@ -569,7 +572,7 @@ export default function AtlasMap({
     if (reduced()) node.call(z.transform, next)
     else node.transition().duration(220).call(z.transform, next)
   }
-  const points = layoutPoints(names, places, view, t, endpoints, primary, home, blind)
+  const points = layoutPoints(names, places, view, t, endpoints, primary, blind)
   const labels = layoutLabels(
     endpoints.size ? points.filter((p) => p.emphasis) : points,
     view,

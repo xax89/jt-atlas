@@ -3,6 +3,7 @@ import { arc, pie } from 'd3'
 import { ChartNoAxesCombined, Check, RotateCcw } from 'lucide-react'
 import { formatValue } from './chartModel'
 import type { Plot, SourceTable } from './chartModel'
+import { countries } from './CountryText'
 import './ReadingChart.css'
 
 type Of<K extends Plot['kind']> = Extract<Plot, { kind: K }>
@@ -45,18 +46,18 @@ function BarPlot({ plot }: { plot: Of<'橫條圖'> }) {
             choose={setMetric}
           />
         ) : (
-          <b>{active.title}</b>
+          <b>{countries(active.title)}</b>
         )}
         <small>
-          {plot.context} · {active.unit}
+          {countries(plot.context)} · {countries(active.unit)}
         </small>
       </div>
       <div className="atlas-rank" aria-live="polite">
         {active.bars.map((b) => (
           <div key={b.label} className="atlas-bar">
             <div>
-              <b>{b.label}</b>
-              {b.detail && <small>{b.detail}</small>}
+              <b>{countries(b.label)}</b>
+              {b.detail && <small>{countries(b.detail)}</small>}
             </div>
             <span className="atlas-rail" aria-hidden="true">
               <i className={b.value === max ? 'peak' : ''} style={{ width: width(b.value, max) }} />
@@ -90,7 +91,7 @@ function TradePlot({ plot }: { plot: Of<'雙向長條圖'> }) {
           <div key={row.name} className="atlas-trade">
             <div className="atlas-sell">
               <span>
-                {row.sell.country}
+                {countries(row.sell.country)}
                 <b>{row.sell.share}%</b>
               </span>
               <span className="atlas-rail" aria-hidden="true">
@@ -101,7 +102,7 @@ function TradePlot({ plot }: { plot: Of<'雙向長條圖'> }) {
             <div className="atlas-buy">
               <span>
                 <b>{row.buy.share}%</b>
-                {row.buy.country}
+                {countries(row.buy.country)}
               </span>
               <span className="atlas-rail" aria-hidden="true">
                 <i style={{ width: width(row.buy.share, 100) }} />
@@ -169,7 +170,7 @@ function LinePlot({ plot }: { plot: Of<'折線圖'> }) {
         <b>
           {from}–{to} 年
         </b>
-        <small>{unit === '億元' ? '新台幣（億元）' : unit} · 點選年份看變化</small>
+        <small>{unit === '億元' ? '新台幣（億元）' : countries(unit)} · 點選年份看變化</small>
       </div>
       <div className="atlas-line" role="group" aria-label="各年數值">
         {ticks.map((t) => (
@@ -223,20 +224,22 @@ function LinePlot({ plot }: { plot: Of<'折線圖'> }) {
       </div>
       <div className="atlas-spot" aria-live="polite">
         <b>
-          {chosen.year} 年　{formatValue(chosen.value)} {unit}
+          {chosen.year} 年　{formatValue(chosen.value)} {countries(unit)}
         </b>
         <span>
-          {previous
-            ? '比 ' +
-              previous.year +
-              ' 年' +
-              (chosen.value === previous.value
-                ? '持平'
-                : (chosen.value > previous.value ? '增加 ' : '減少 ') +
-                  delta +
-                  ' ' +
-                  (unit.includes('%') ? '個百分點' : unit))
-            : '圖中最早的紀錄'}
+          {countries(
+            previous
+              ? '比 ' +
+                  previous.year +
+                  ' 年' +
+                  (chosen.value === previous.value
+                    ? '持平'
+                    : (chosen.value > previous.value ? '增加 ' : '減少 ') +
+                      delta +
+                      ' ' +
+                      (unit.includes('%') ? '個百分點' : unit))
+              : '圖中最早的紀錄',
+          )}
         </span>
       </div>
     </>
@@ -274,7 +277,7 @@ function RingPlot({ plot }: { plot: Of<'圓環圖'> }) {
   return (
     <>
       <div className="atlas-plot-tools">
-        <b>{context}</b>
+        <b>{countries(context)}</b>
         <button type="button" className="text-btn" disabled={!reset} onClick={() => setPicked(initial)}>
           <RotateCcw />
           重設
@@ -311,7 +314,7 @@ function RingPlot({ plot }: { plot: Of<'圓環圖'> }) {
                 {picked[i] && <Check size={15} strokeWidth={3} />}
               </span>
               <span>
-                {s.label}
+                {countries(s.label)}
                 {amountMode && <small> {s.amount} 億</small>}
               </span>
               <b>{shareLabel(s.share)}</b>
@@ -371,11 +374,11 @@ export function PlotBody({ plot }: { plot: Plot }) {
             <li key={e.date}>
               <b>
                 {e.date.split(' ')[0]}
-                {e.date.includes(' ') && <span>{e.date.slice(e.date.indexOf(' ') + 1)}</span>}
+                {e.date.includes(' ') && <span>{countries(e.date.slice(e.date.indexOf(' ') + 1))}</span>}
               </b>
               <div>
-                <strong>{e.title}</strong>
-                <span>{e.note}</span>
+                <strong>{countries(e.title)}</strong>
+                <span>{countries(e.note)}</span>
               </div>
             </li>
           ))}
@@ -391,9 +394,9 @@ export default function ReadingChart({ plot, table }: { plot: Plot; table: Sourc
         <ChartNoAxesCombined size={17} />
         {plot.kind}
       </div>
-      <h2 id={label}>{table.caption}</h2>
+      <h2 id={label}>{countries(table.caption)}</h2>
       <PlotBody plot={plot} />
-      <figcaption>{table.foot}</figcaption>
+      <figcaption>{countries(table.foot)}</figcaption>
     </figure>
   )
 }

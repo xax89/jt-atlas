@@ -1,4 +1,7 @@
-import { labelFor, items, bookOf } from './shelf'
+import { countries } from './CountryText'
+import { labelFor, items, bookOf, titles } from './shelf'
+import { defaultPracticeSize, isCrossBook, practiceBatch, practiceSizes } from './practice'
+import type { ReactNode } from 'react'
 import { reading } from './readingIndex'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -42,6 +45,7 @@ import AtlasMap from './Map'
 import './Cards.css'
 
 type Props = {
+  rich?: (text: string) => ReactNode
   data: Doc
   patch: (changes: Doc) => void
   openStory: (id: string) => void
@@ -73,6 +77,7 @@ const original = new Map(baseCards.map((c) => [c.id, c]))
 const pageSize = 24
 const blank = () => ({
   q: '',
+  book: '',
   chapter: '',
   topic: '',
   story: '',
@@ -125,7 +130,7 @@ function selectField(
   )
 }
 
-function answerBody(card: StudyCard, answer: string) {
+function answerBody(card: StudyCard, answer: string, rich: (text: string) => ReactNode = countries) {
   const parts = answer.split('\n').filter(Boolean)
   if (card.kind === '比較' && parts.length === 2) {
     return (
@@ -136,11 +141,11 @@ function answerBody(card: StudyCard, answer: string) {
             <div key={i}>
               {desc.length > 0 ? (
                 <>
-                  <strong>{label}</strong>
-                  <p>{desc.join(' · ')}</p>
+                  <strong>{countries(label)}</strong>
+                  <p>{rich(desc.join(' · '))}</p>
                 </>
               ) : (
-                part
+                rich(part)
               )}
             </div>
           )
@@ -148,7 +153,7 @@ function answerBody(card: StudyCard, answer: string) {
       </div>
     )
   }
-  return <p className="jc-answer">{answer}</p>
+  return <p className="jc-answer">{rich(answer)}</p>
 }
 
 function Stats({
@@ -206,7 +211,7 @@ function Stats({
             .sort((a, b) => b[1] - a[1])
             .map(([n, count]) => (
               <button key={n} type="button" onClick={() => toMistakes(n ? String(n) : 'personal')}>
-                <span>{n ? num(n) + '　' + topics[n - 1] : '跨書、新書與自訂卡'}</span>
+                <span>{countries(n ? num(n) + '　' + topics[n - 1] : '跨書、新書與自訂卡')}</span>
                 <b>{count} 張</b>
               </button>
             ))}
@@ -341,7 +346,7 @@ function Editor({
                 onClick={() => update({ refs: draft.refs?.filter((i) => i !== id) })}
               >
                 <X size={15} />
-                移除　{labelFor(id)}
+                移除　{countries(labelFor(id))}
               </button>
             ))}
             <input
@@ -366,7 +371,7 @@ function Editor({
                     }}
                   >
                     <Plus size={15} />
-                    {r.title}
+                    {countries(r.title)}
                   </button>
                 ))}
           </details>
@@ -383,21 +388,21 @@ function Editor({
           <div className="jc-paper jc-preview">
             <div className="jc-small">
               預覽　·　{draft.kind}
-              {draft.place && '　·　' + draft.place}
+              {draft.place && countries('　·　' + draft.place)}
             </div>
-            <h3>{draft.q || '輸入題目後在此預覽'}</h3>
+            <h3>{countries(draft.q || '輸入題目後在此預覽')}</h3>
             <div className="jc-reveal">
               {answerBody(draft, draft.a || '答案將顯示在這裡')}
-              {draft.explanation && <p className="muted">{draft.explanation}</p>}
+              {draft.explanation && <p className="muted">{countries(draft.explanation)}</p>}
             </div>
-            {book && <p className="jc-small">{source(book)}</p>}
-            {draft.citation && <p className="jc-small">{draft.citation}</p>}
+            {book && <p className="jc-small">{countries(source(book))}</p>}
+            {draft.citation && <p className="jc-small">{countries(draft.citation)}</p>}
           </div>
           {base && (
             <details className="jc-compare-source">
               <summary>對照原版</summary>
-              <p>{base.q}</p>
-              <p>{base.a}</p>
+              <p>{countries(base.q)}</p>
+              <p>{countries(base.a)}</p>
               <button
                 className="btn"
                 onClick={() => {
@@ -430,6 +435,7 @@ function Editor({
 }
 
 export default function Cards({
+  rich = countries,
   openSource,
   data,
   patch,
@@ -457,6 +463,7 @@ export default function Cards({
   const [edit, setEdit] = useState<StudyCard | null>(null)
   const [confirm, setConfirm] = useState('')
   const [session, setSession] = useState<Session | null>(null)
+  const [batchSize, setBatchSize] = useState(defaultPracticeSize)
   const [summary, setSummary] = useState<{ done: number; skipped: number; counts: number[] } | null>(null)
   const pane = useRef<HTMLDivElement>(null)
   const main = useRef<HTMLDivElement>(null)
@@ -471,7 +478,7 @@ export default function Cards({
   const archived = filter.folder === '已隱藏' || filter.folder === '已刪除'
   const foldersByName: Record<string, StudyCard[]> = {
     全部卡片: visible,
-    跨書卡片: visible.filter((c) => new Set(c.refs?.map(bookOf)).size > 1),
+    跨書卡片: visible.filter(isCrossBook),
     收藏: starred,
     錯題庫: wrong,
     我的卡片: mine,
@@ -481,8 +488,15 @@ export default function Cards({
   const pool = foldersByName[filter.folder] || visible
   const searched = pool.filter((c) => {
     if (filter.kind && c.kind !== filter.kind) return false
+    if (
+      filter.book &&
+      !c.refs?.some((r) => bookOf(r) === filter.book) &&
+      !(findStory(c.story) && bookOf(c.story) === filter.book)
+    )
+      return false
     if (filter.mode === modes[1] && (c.kind !== '地圖' || !locations[c.place])) return false
-    if (filter.mode === modes[2] && (c.kind !== '關係' || !c.place || !findStory(c.story))) return false
+    if (filter.mode === modes[2] && (c.kind !== '關係' || !c.place || !findStory(c.story)?.places[c.place]))
+      return false
     if (filter.place && c.place !== filter.place) return false
     if (filter.grade && gradeOf(data, c) !== filter.grade) return false
     if (filter.tag && !tags(c.tag).includes(filter.tag)) return false
@@ -658,7 +672,7 @@ export default function Cards({
   }
   function start() {
     if (!searched.length || archived || filter.mode === modes[3]) return
-    const ordered = [...searched.slice(activeIndex), ...searched.slice(0, activeIndex)]
+    const ordered = practiceBatch(searched, batchSize, chosen)
     setSession({ cards: ordered, index: 0, ratings: [] })
     resetCard(ordered[0].id)
     setStats(false)
@@ -691,6 +705,7 @@ export default function Cards({
     top()
   }
   const adv = [
+    filter.book,
     filter.chapter,
     filter.topic,
     filter.story,
@@ -847,6 +862,7 @@ export default function Cards({
               </div>
               {more && (
                 <div className="jc-fields jc-filters">
+                  {selectField('來源書籍', filter.book, Object.entries(titles), (book) => apply({ book }))}
                   {selectField('篇章', filter.chapter, categories.slice(1), (chapter) => apply({ chapter }))}
                   {selectField(
                     '原書議題',
@@ -903,15 +919,39 @@ export default function Cards({
                       </button>
                     ))}
                   </div>
-                  <div className="jc-actions">
-                    <b>{searched.length} 張</b>
+                  <div className="jc-actions jc-session-options">
+                    <b>共 {searched.length} 張</b>
                     {filter.mode !== modes[3] && (
-                      <button className="btn primary" disabled={!searched.length} onClick={start}>
-                        開始練習
-                      </button>
+                      <>
+                        <label>
+                          每次
+                          <select
+                            aria-label="每次練習張數"
+                            value={batchSize}
+                            onChange={(e) => setBatchSize(+e.target.value)}
+                          >
+                            {practiceSizes.map((n) => (
+                              <option key={n} value={n}>
+                                {n} 張
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button className="btn primary" disabled={!searched.length} onClick={start}>
+                          開始練習
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
+              )}
+              {!stats && !archived && filter.mode !== modes[3] && searched.length > 0 && (
+                <p className="jc-small jc-batch-note">
+                  本次練習 {Math.min(batchSize, searched.length)} 張。
+                  {searched.length > batchSize
+                    ? '依目前篩選交替抽取不同事件、題型與書籍。'
+                    : '符合條件的卡片會各出現一次。'}
+                </p>
               )}
               {archived && <p className="jc-small">{searched.length} 張 · 不列入練習和統計，可逐張還原。</p>}
             </>
@@ -950,9 +990,11 @@ export default function Cards({
                           {!!data['star:card:' + c.id] && <Star size={13} fill="currentColor" />}
                         </span>
                         <span>
-                          {reverse
-                            ? c.place + ' · ' + (findStory(c.story)?.places[c.place] || '事件回想')
-                            : c.q}
+                          {countries(
+                            reverse
+                              ? c.place + ' · ' + (findStory(c.story)?.places[c.place] || '事件回想')
+                              : c.q,
+                          )}
                         </span>
                       </button>
                     ))}
@@ -984,7 +1026,9 @@ export default function Cards({
                 <article className="jc-paper">
                   <div className="jc-between">
                     <div className="jc-actions">
-                      <span className="jc-type">{reverse ? '事件回想' : card.kind}</span>
+                      <span className="jc-type">
+                        {reverse ? '事件回想' : (isCrossBook(card) ? '跨書 · ' : '') + card.kind}
+                      </span>
                       <span className="jc-small">
                         {index + 1} / {total}
                       </span>
@@ -1004,7 +1048,7 @@ export default function Cards({
                     )}
                   </div>
                   {session && <progress max={total} value={index + 1} aria-label="本次練習進度" />}
-                  <h3>{question}</h3>
+                  <h3>{countries(question)}</h3>
                   {mapQuestion && (
                     <div className="jc-blind">
                       <div className="jc-map">
@@ -1047,8 +1091,8 @@ export default function Cards({
                       )}
                       {flip && guess && (
                         <p className="jc-small">
-                          你選擇了{guess}，
-                          {guess === card.place ? '與答案相符。' : '正確位置是' + card.place + '。'}
+                          你選擇了{countries(guess)}，
+                          {guess === card.place ? '與答案相符。' : countries('正確位置是' + card.place + '。')}
                         </p>
                       )}
                     </div>
@@ -1056,32 +1100,36 @@ export default function Cards({
                   {flip && (
                     <div className="jc-reveal" aria-live="polite">
                       <b className="jc-small">答案</b>
-                      {answerBody(card, answer)}
-                      {card.explanation && <p className="jc-explanation">{card.explanation}</p>}
+                      {answerBody(card, answer, rich)}
+                      {card.explanation && <p className="jc-explanation">{rich(card.explanation)}</p>}
                       {story && !reverse && story.summary !== answer && (
                         <details>
                           <summary>事件說明</summary>
-                          <p>{story.summary}</p>
+                          <p>{rich(story.summary)}</p>
                         </details>
                       )}
                       {story && !card.refs?.length && (
                         <button className="jc-source" onClick={() => openStory(story.id)}>
                           <BookOpen size={16} />
-                          {story.title} · {source(story)}
+                          {countries(story.title)} · {countries(source(story))}
                         </button>
                       )}
                       {card.refs?.map((id) => (
                         <button key={id} className="jc-source" onClick={() => openSource(id)}>
                           <BookOpen size={16} />
-                          {labelFor(id)}
+                          {countries(labelFor(id))}
                         </button>
                       ))}
-                      {card.citation && !card.refs?.length && <p className="jc-small">{card.citation}</p>}
+                      {card.citation && !card.refs?.length && (!story || card.citation !== source(story)) && (
+                        <p className="jc-small">{countries(card.citation)}</p>
+                      )}
                       {card.tag && (
                         <p className="jc-small">
-                          {tags(card.tag)
-                            .map((t) => '#' + t)
-                            .join('　')}
+                          {countries(
+                            tags(card.tag)
+                              .map((t) => '#' + t)
+                              .join('　'),
+                          )}
                         </p>
                       )}
                     </div>

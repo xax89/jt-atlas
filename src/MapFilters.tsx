@@ -1,3 +1,4 @@
+import { formatPeriod, formatYear, yearTicks } from './chronology'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { blankScope, goodsName, layers, products, titles, toggle, byScope, productMap } from './shelf'
@@ -16,8 +17,8 @@ export function scopeState(params: URLSearchParams) {
   return {
     books: chosen('books', Object.keys(titles)),
     layers: chosen('layers', layers),
-    lo: hi && lo > hi ? hi : lo,
-    hi: hi && lo > hi ? lo : hi,
+    lo: lo && hi && lo > hi ? hi : lo,
+    hi: lo && hi && lo > hi ? lo : hi,
     undated: params.get('unknown') === '1',
     product: products.includes(p) ? p : '',
     metric: '',
@@ -36,10 +37,10 @@ export function scopeParams(scope: Scope) {
 }
 export function scopeLabel(s: Scope) {
   return [
-    s.books.length === 1 ? titles[s.books[0]] : s.books.length ? s.books.length + ' 本' : '四書',
+    s.books.length === 1 ? titles[s.books[0]] : s.books.length ? s.books.length + ' 本' : '全書庫',
     s.layers.join('、'),
     s.product,
-    s.lo && s.hi === s.lo ? String(s.lo) : s.lo || s.hi ? (s.lo || first) + '–' + (s.hi || last) : '',
+    s.lo || s.hi ? formatPeriod([s.lo || first, s.hi || last]) : '',
   ]
     .filter(Boolean)
     .join(' · ')
@@ -59,6 +60,7 @@ export function Filters({
   const fix = (v: Partial<Scope>) => set((s) => ({ ...s, metric: '', ...v }))
   const lo = state.lo || first,
     hi = state.hi || last
+  const ticks = yearTicks(dates, lo, hi)
   const [from, typeFrom] = useState(String(lo)),
     [to, typeTo] = useState(String(hi))
   const record = (side: 'lo' | 'hi', n: number, both = single) => {
@@ -134,6 +136,11 @@ export function Filters({
           ))}
         </div>
       </div>
+      {first < 0 && (
+        <small className="muted">
+          西元前年份請輸入負數，例如 −500。滑桿依書中年代分段，1800 年起逐年調整。
+        </small>
+      )}
       {(['lo', 'hi'] as const).slice(0, single ? 1 : 2).map((side) => {
         const low = side === 'lo',
           label = single ? '年份' : low ? '起始' : '結束'
@@ -143,10 +150,11 @@ export function Filters({
             <input
               type="range"
               aria-label={single ? '年份滑桿' : label + '年份滑桿'}
-              min={first}
-              max={last}
-              value={low ? lo : hi}
-              onChange={(e) => record(side, +e.target.value)}
+              min={0}
+              max={ticks.length - 1}
+              value={ticks.indexOf(low ? lo : hi)}
+              aria-valuetext={formatYear(low ? lo : hi)}
+              onChange={(e) => record(side, ticks[+e.target.value])}
             />
             <input
               type="number"
@@ -174,7 +182,7 @@ export function Filters({
             }}
           >
             <ChevronLeft size={15} />
-            {prior || '最早'}
+            {prior ? formatYear(prior) : '最早'}
           </button>
           <button
             className="text-btn"
@@ -184,7 +192,7 @@ export function Filters({
               record('lo', next!, true)
             }}
           >
-            {next || '最晚'}
+            {next ? formatYear(next) : '最晚'}
             <ChevronRight size={15} />
           </button>
         </div>

@@ -1,3 +1,5 @@
+import { Afterword } from './Afterword'
+import { countries } from './CountryText'
 import { useEffect, useRef } from 'react'
 import type { ReactNode, SyntheticEvent } from 'react'
 import {
@@ -80,12 +82,12 @@ export default function Reading({
     <figure className="sheet-table">
       <div tabIndex={0} role="region" aria-label={table.caption}>
         <table>
-          <caption>{table.caption}</caption>
+          <caption>{countries(table.caption)}</caption>
           <thead>
             <tr>
               {table.columns.map((c, j) => (
                 <th key={j} scope="col">
-                  {c}
+                  {countries(c)}
                 </th>
               ))}
             </tr>
@@ -102,16 +104,16 @@ export default function Reading({
                           aria-label={'前往書頁 ' + cell}
                           onClick={() => readPage(Number(cell))}
                         >
-                          {cell}
+                          {countries(cell)}
                           <ArrowUpRight />
                         </button>
                       ) : (
-                        cell
+                        countries(cell)
                       )}
                     </td>
                   ) : (
                     <th key={j} scope="row">
-                      {cell}
+                      {countries(cell)}
                     </th>
                   ),
                 )}
@@ -120,7 +122,7 @@ export default function Reading({
           </tbody>
         </table>
       </div>
-      {!current.plot && <figcaption>{table.foot}</figcaption>}
+      {!current.plot && <figcaption>{countries(table.foot)}</figcaption>}
     </figure>
   )
   const check = current?.check
@@ -160,7 +162,7 @@ export default function Reading({
           className="text-btn sheet-scope"
           onClick={() => update({ bookPlace: '', topic: 0, section: '' }, current?.page)}
         >
-          {scope}
+          {countries(scope)}
           <X />
         </button>
       )}
@@ -168,7 +170,7 @@ export default function Reading({
         {list.map((p) => (
           <button key={p.page} onClick={() => pick(p.page)} aria-current={p === current ? 'page' : undefined}>
             <span>{p.page}</span>
-            <span>{p.title}</span>
+            <span>{countries(p.title)}</span>
             <small>{itemLabel(p)}</small>
           </button>
         ))}
@@ -227,9 +229,9 @@ export default function Reading({
         {current ? (
           <article className="sheet-paper editorial">
             {nextPrev}
-            <div className="sheet-meta">{current.label}</div>
+            <div className="sheet-meta">{countries(current.label)}</div>
             <div key={current.page} onMouseUp={choose} onTouchEnd={choose}>
-              <h1>{current.title}</h1>
+              <h1>{countries(current.title)}</h1>
               {table && current.plot && (
                 <>
                   <ReadingChart plot={current.plot} table={table} />
@@ -271,6 +273,7 @@ export default function Reading({
                 </div>
               )}
               <p>{rich(current.body)}</p>
+              <Afterword id={'p' + current.page} />
               {current.fig && (
                 <section className="sheet-figure">
                   <h2>
@@ -284,10 +287,10 @@ export default function Reading({
               {check && (
                 <div className="sheet-note">
                   <b>校註　</b>
-                  {check[0]}{' '}
+                  {countries(check[0])}{' '}
                   {check[2] && (
                     <a href={check[2]} target="_blank" rel="noopener noreferrer">
-                      {check[1]} ↗
+                      {countries(check[1])} ↗
                     </a>
                   )}
                 </div>
@@ -336,7 +339,7 @@ export default function Reading({
                 <div className="row">
                   {current.places.map((p) => (
                     <button key={p} className="btn compact" onClick={() => openPlace(p, true)}>
-                      {p}
+                      {countries(p)}
                     </button>
                   ))}
                 </div>
@@ -350,7 +353,7 @@ export default function Reading({
                 </h3>
                 {related.map((s) => (
                   <button className="story-item" key={s.id} onClick={() => openStory(s.id)}>
-                    {s.title}
+                    {countries(s.title)}
                     <ArrowUpRight size={18} />
                   </button>
                 ))}

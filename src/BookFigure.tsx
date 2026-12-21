@@ -5,6 +5,7 @@ import type { Figure, Item } from './shelf'
 import { labelFor, edition } from './shelf'
 import { formatValue, isValidPlot } from './chartModel'
 import { asMetric, makePlot } from './figureModel'
+import { countries } from './CountryText'
 export function CopyRef({ text }: { text: string }) {
   const [state, set] = useState('')
   return (
@@ -23,7 +24,7 @@ export function CopyRef({ text }: { text: string }) {
         <Copy size={15} />
         {state === '已複製' ? state : '複製出處'}
       </button>
-      {state && state !== '已複製' && <span className="selectable">{text}</span>}
+      {state && state !== '已複製' && <span className="selectable">{countries(text)}</span>}
     </>
   )
 }
@@ -37,13 +38,13 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
       <div className="volume-scroll">
         <table>
           <caption>
-            {f.title}
-            {f.unit ? ' · ' + f.unit : ''}
+            {countries(f.title)}
+            {f.unit && countries(' · ' + f.unit)}
           </caption>
           <thead>
             <tr>
               {headings.map((h, i) => (
-                <th key={i}>{h}</th>
+                <th key={i}>{countries(h)}</th>
               ))}
             </tr>
           </thead>
@@ -51,7 +52,7 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
             {f.data.map((r, i) => (
               <tr key={i}>
                 {r.map((v, k) => (
-                  <td key={k}>{typeof v === 'number' ? formatValue(v) : v}</td>
+                  <td key={k}>{typeof v === 'number' ? formatValue(v) : countries(v)}</td>
                 ))}
               </tr>
             ))}
@@ -65,13 +66,15 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
       <div className="atlas-plot">
         <div className="atlas-plot-label">
           <ChartNoAxesCombined size={16} />
-          {plot?.kind || (table ? '比較表' : '圖解')}　{f.ref}
+          <span>
+            {plot?.kind || (table ? '比較表' : '圖解')}　{countries(f.ref)}
+          </span>
         </div>
-        <h2>{f.title}</h2>
+        <h2>{countries(f.title)}</h2>
         {!plot && (
           <small>
-            {f.period || '未單列統計年'}
-            {f.unit && ' · ' + f.unit}
+            {countries(f.period || '未單列統計年')}
+            {f.unit && countries(' · ' + f.unit)}
           </small>
         )}
         {plot && (
@@ -94,13 +97,15 @@ export function BookFigure({ f, item, metric }: { f: Figure; item: Item; metric:
         ) : (
           table
         )}
-        {plot?.kind === '折線圖' && <small>{f.period} · 折線連接所列觀測點，間隔內可能另有波動。</small>}
+        {plot?.kind === '折線圖' && (
+          <small>{countries(f.period)} · 折線連接所列觀測點，間隔內可能另有波動。</small>
+        )}
         {plot?.kind === '圓環圖' && plot.slices.some((s) => /^其他|^其餘/.test(s.label)) && (
           <small>各項合計 100%。其餘項為全體扣除列示項目後的占比。</small>
         )}
-        <p className="fig-reading">{f.note}</p>
+        <p className="fig-reading">{countries(f.note)}</p>
         <div className="row between">
-          <small>{f.source ? '原書列示 · ' + f.source : '依本節圖文整理'}</small>
+          <small>{f.source ? countries('原書列示 · ' + f.source) : '依本節圖文整理'}</small>
           {asMetric(f) && (
             <button className="text-btn" onClick={metric}>
               <MapPinned size={16} />

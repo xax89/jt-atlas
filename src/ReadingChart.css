@@ -80,7 +80,7 @@
   display: block;
   font-size: 13px;
 }
-.atlas-bar strong {
+.atlas-bar > strong {
   text-align: right;
   font-size: 16px;
   font-weight: 650;
@@ -123,7 +123,7 @@
   align-items: center;
   padding: 7px 0;
 }
-.atlas-trade strong {
+.atlas-trade > strong {
   text-align: center;
   font-size: 16px;
 }
@@ -252,7 +252,7 @@
   padding: 10px 12px;
   border-radius: 4px;
 }
-.atlas-spot span {
+.atlas-spot > span {
   font-size: 14px;
 }
 .atlas-composition {
@@ -317,7 +317,7 @@
 .atlas-key button:hover {
   background: #f1f2e8;
 }
-.atlas-key button span:first-child {
+.atlas-key button > span:first-child {
   width: 19px;
   height: 19px;
   display: grid;
@@ -325,7 +325,7 @@
   border-radius: 4px;
   color: white;
 }
-.atlas-key button:nth-last-child(1) span:first-child {
+.atlas-key button:last-child > span:first-child {
   color: #183c39;
 }
 .atlas-key button small {
@@ -385,7 +385,7 @@
   display: grid;
   grid-template-columns: minmax(6.7em, 25%) 1fr;
 }
-.atlas-milestones li > b span {
+.atlas-milestones li > b > span {
   display: block;
   margin: 0;
   color: inherit;
@@ -417,7 +417,7 @@
   border-radius: 50%;
   z-index: 1;
 }
-.atlas-milestones span {
+.atlas-milestones li > div > span {
   display: block;
   margin-top: 3px;
   color: var(--muted);
@@ -458,7 +458,7 @@
     column-gap: 9px;
   }
   .atlas-bar,
-  .atlas-bar strong {
+  .atlas-bar > strong {
     font-size: 14px;
   }
   .atlas-bar small {
@@ -475,7 +475,7 @@
     grid-template-columns: minmax(0, 1fr) 4.65em minmax(0, 1fr);
     font-size: 13px;
   }
-  .atlas-trade strong {
+  .atlas-trade > strong {
     font-size: 14px;
   }
   .atlas-rail {
@@ -511,6 +511,20 @@
   }
   .atlas-foods small {
     font-size: 13px;
+  }
+}
+@container (max-width: 390px) {
+  .atlas-trade > div {
+    align-self: end;
+  }
+  .atlas-trade .atlas-sell > span:first-child {
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+  .atlas-trade .atlas-buy > span:first-child {
+    flex-direction: column-reverse;
+    align-items: flex-start;
   }
 }
 @container (max-width:315px) {
