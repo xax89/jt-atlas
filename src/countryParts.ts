@@ -115,6 +115,40 @@ const matcher = new RegExp(
   'gu',
 )
 
+// In a timeline, short names can describe several countries. Match only known
+// diplomatic or historical contexts, never individual characters in ordinary prose.
+const shortNames: [string, string, string][] = [
+  ['印巴', 'IN PK', '分治|戰爭|交火|在喀什米爾'],
+  ['台美', 'TW US', '往來|高階|合辦'],
+  ['台韓', 'TW KR', '斷交|的瑜亮情結'],
+  ['台日', 'TW JP', '漁業|簽訂'],
+  ['日韓', 'JP KR', '關係|的恩怨情仇'],
+  ['美中', 'US CN', '競合|兩國|角力|互設|關稅|領袖|約定|宣布'],
+  ['美韓', 'US KR', '同盟|自貿|自由貿易'],
+  ['美朝', 'US KP', '領袖|領導人|河內峰會'],
+  ['美墨加', 'US MX CA', '協定'],
+  ['美墨', 'US MX', '邊境'],
+  ['美印', 'US IN', '關稅'],
+  ['以巴', 'IL PS', '和談|雙方'],
+  ['以敘', 'IL SY', '簽署'],
+  ['俄烏', 'RU UA', '完成|戰爭'],
+  ['中英', 'CN GB', '談判|聯合聲明'],
+  ['中俄', 'CN RU', '發表'],
+  ['中印', 'CN IN', '人口'],
+  ['日中', 'JP CN', '企業'],
+  ['英美', 'GB US', '選票|兩國|銀行|開放'],
+  ['英法', 'GB FR', '和以色列'],
+  ['敘土', 'SY TR', '邊境'],
+  ['美、中、日、俄', 'US CN JP RU', '與兩韓'],
+  ['美、中、英、法、俄、德', 'US CN GB FR RU DE', '等談判方'],
+  ['中、日、韓、澳、紐', 'CN JP KR AU NZ', '共'],
+]
+const shortFlags = new Map(shortNames.map(([name, codes]) => [name, codes.split(' ').map(toFlag)]))
+const timelineMatcher = new RegExp(
+  [matcher.source, ...shortNames.map(([name, , context]) => escapeRegExp(name) + '(?=' + context + ')')].join('|'),
+  'gu',
+)
+
 // A glossary label may contain a complete country name, but must never
 // split a country, a historical name or a place excluded from flagging.
 export function protectedNameBreaks(value: string) {
@@ -127,12 +161,14 @@ export function protectedNameBreaks(value: string) {
   return positions
 }
 
-export function countryParts(value: string): CountryPart[] {
+export function countryParts(value: string, context?: 'timeline'): CountryPart[] {
   const parts: CountryPart[] = []
   let start = 0
-  for (const match of value.matchAll(matcher)) {
+  const timeline = context === 'timeline'
+  for (const match of value.matchAll(timeline ? timelineMatcher : matcher)) {
     const text = match[0]
-    const flag = flags.get(text)
+    const group = timeline ? shortFlags.get(text) : undefined
+    const flag = flags.get(text) || group?.join('')
     if (!flag) continue
     const pos = match.index!
     const end = pos + text.length
@@ -146,7 +182,12 @@ export function countryParts(value: string): CountryPart[] {
         .slice(end, end + 24)
         .trimStart()
         .startsWith(flag)
-    parts.push({ text, flag: existing ? '' : flag })
+    if (group && text.includes('、') && !existing) {
+      text.split('、').forEach((name, i) => {
+        if (i) parts.push({ text: '、' })
+        parts.push({ text: name, flag: group[i] })
+      })
+    } else parts.push({ text, flag: existing ? '' : flag })
     start = end
   }
   if (start < value.length) parts.push({ text: value.slice(start) })

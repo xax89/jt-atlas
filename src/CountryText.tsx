@@ -4,9 +4,9 @@ import './CountryText.css'
 
 // Country labels are presentation only. Keeping the emoji out of the text node
 // preserves copied book passages, keyboard search and the text of new cards.
-export function countries(value: string | number | undefined | null): ReactNode {
+export function countries(value: string | number | undefined | null, context?: 'timeline'): ReactNode {
   if (!value || typeof value !== 'string') return value
-  const parts = countryParts(value)
+  const parts = countryParts(value, context)
   if (!parts.some((p) => p.flag !== undefined)) return value
   const children = parts.map(({ text, flag }, i) =>
     flag === undefined ? (

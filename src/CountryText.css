@@ -35,3 +35,14 @@
 #root .country-flag::after {
   content: none;
 }
+
+/* Keep country names legible in the smaller source lines and event descriptions. */
+#root .chron .country-name {
+  color: var(--ink);
+}
+#root .chron .term .country-name {
+  color: inherit;
+}
+#root .chron .country-flag {
+  font-size: 1.05em;
+}

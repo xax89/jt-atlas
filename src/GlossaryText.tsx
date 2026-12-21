@@ -250,14 +250,18 @@ export const isName = (term: string) => names.has(term) || pictures.has(aliases[
 export const hasDetails = (term: string) =>
   Object.hasOwn(definitions, term) || pictures.has(aliases[term] || term)
 export const OpenGlossary = createContext<(term: string) => void>(() => {})
-export function GlossaryText({ text, parts }: { text?: string | null; parts?: GlossPart[] }) {
+export function GlossaryText({
+  text,
+  parts,
+  context,
+}: { text?: string | null; parts?: GlossPart[]; context?: 'timeline' }) {
   const open = useContext(OpenGlossary)
   return (parts || glossParts(text || '')).map(({ text, term, suffix, supplied }, i) => {
-    if (!term) return <Fragment key={i}>{countries(text)}</Fragment>
+    if (!term) return <Fragment key={i}>{countries(text, context)}</Fragment>
     const className = isName(term) ? 'term violet' : 'term'
     const label = (
       <>
-        {countries(text)}
+        {countries(text, context)}
         {suffix && <span className="gloss-original" data-supplied={supplied || undefined}>{suffix}</span>}
       </>
     )

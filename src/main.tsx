@@ -471,7 +471,7 @@ function App() {
         <small>
           {pill(s)}　{period(s)} · {byline(s.id)}
         </small>
-        <b>{countries(s.title)}</b>
+        <b>{countries(s.title, v.tab === 2 ? 'timeline' : undefined)}</b>
         <span className="muted">{countries(keys(s.places).join(' · '))}</span>
       </span>
       <ChevronRight size={18} />
@@ -729,7 +729,7 @@ function App() {
           <div className="s-meta">
             {shortName(s.id)}　／　{period(s)} · {byline(s.id)}
           </div>
-          <h1>{rich(s.title)}</h1>
+          <h1><GlossaryText text={s.title} context="timeline" /></h1>
           <div className="role-list">
             {Object.entries(s.places).map(([name, role]) => (
               <button key={name} onClick={() => openPlace(name)}>
@@ -806,7 +806,7 @@ function App() {
         <div className="s-meta">
           {chapter(s.n)}篇　{num(s.n)}　／　{period(s)}
         </div>
-        <h1>{rich(s.title)}</h1>
+        <h1><GlossaryText text={s.title} context="timeline" /></h1>
         <div className="role-list">
           {Object.entries(s.places).map(([p, r]) => (
             <button key={p} onClick={() => openPlace(p)}>
@@ -848,7 +848,7 @@ function App() {
                   <div className={v.when === t ? 'hot' : ''} key={i}>
                     <b>{countries(t)}</b>
                     <span>
-                      {rich(txt)}{' '}
+                      <GlossaryText text={txt} context="timeline" />{' '}
                       <button className="text-btn" onClick={() => readPage(page)}>
                         書頁 {page}
                         <ArrowUpRight />
@@ -1613,7 +1613,7 @@ function App() {
                     {e.kind} ／ 卷首大事 · 書頁 {e.page}
                     {themesFor(annualKey(e)).map((t) => '　' + themeLabel(t))}
                   </small>
-                  <GlossaryText text={e.summary} />
+                  <GlossaryText text={e.summary} context="timeline" />
                 </span>
                 <button
                   type="button"
@@ -1630,7 +1630,7 @@ function App() {
         ) : (
           <>
             <p className="muted">
-              按事件或觀察期間排列 · {ts.length} 筆 · {scopeLabel(v)}
+              按事件或觀察期間排列 · {ts.length} 筆 · {countries(scopeLabel(v))}
             </p>
             {ts.map(({ s, t, desc, p, paired }, i) => (
               <button
@@ -1643,10 +1643,11 @@ function App() {
                   <small>
                     {countries(
                       s.n ? chapter(s.n) + ' ' + num(s.n) + ' ／ ' + s.title + ' · 書頁 ' + p : source(s),
+                      'timeline',
                     )}{' '}
                     {paired ? ' · ' + byline(s.id) : ''}
                   </small>
-                  {countries(desc)}
+                  {countries(desc, 'timeline')}
                 </span>
                 <ChevronRight />
               </button>
