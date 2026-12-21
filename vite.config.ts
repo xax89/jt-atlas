@@ -14,7 +14,7 @@ export default defineConfig({
             { name: 'glossary', test: /\/src\/(originals|glossaryMedia)\.json$/ },
             {
               name: 'editorial',
-              test: /\/src\/(additions|themeIndex)\.json$|\/src\/(countryCodes|editorial|cardPrompts)\.ts$/,
+              test: /\/src\/(additions|themeIndex|chapterReview)\.json$|\/src\/(countryCodes|editorial|cardPrompts)\.ts$/,
             },
             { name: 'book-index', test: /\/src\/catalog\.generated\.json$/ },
             {

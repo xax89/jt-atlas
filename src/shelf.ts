@@ -29,7 +29,19 @@ export type Figure = {
   data?: (string | number)[][]
 }
 export type Chapter = { key: string; path: string; chapter: string; bytes: number }
-export type ReadingBody = { id: string; detail: string; view?: string; caution?: string; figures: Figure[] }
+export type ReadingBody = {
+  id: string
+  detail: string
+  view?: string
+  caution?: string
+  figures: Figure[]
+  guide?: {
+    part: string
+    illustrations: [afterParagraph: number, caption: string][]
+    years?: number[]
+    correctionUrl?: string
+  }
+}
 export type Item = {
   id: string
   chapter: string
@@ -170,7 +182,7 @@ export function toStory(e: Item): Story {
 }
 export const additional = items.map(toStory)
 export const topicOf = (s: Story) => {
-  if (!s.n) return [...(entries.get(s.id)?.topics || []), ...themesFor(s.id)]
+  if (!s.n) return [...new Set([...(entries.get(s.id)?.topics || []), ...themesFor(s.id)])]
   const tags = [s.n < 29 ? '政治' : s.n < 48 ? '經濟' : '社會']
   const text = [s.title, ...s.terms, s.summary].join(' ')
   if (/油價|石油|油氣|原油|天然氣|能源|電廠|核能|發電|煤炭|頁岩油|產油/.test(text)) tags.push('能源')

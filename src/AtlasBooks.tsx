@@ -1,5 +1,5 @@
 import { GlossaryText, OpenGlossary, hasDetails, isName } from './GlossaryText'
-import { bilingual } from './glossary'
+import { bilingual, matchesGloss } from './glossary'
 import { useContext } from 'react'
 import { themesFor, themeLabel, themeInfo } from './themes'
 import { Afterword, PlateNote } from './Afterword'
@@ -17,6 +17,7 @@ import {
   MapPin,
   Route,
   BookMarked,
+  Globe2,
   Split,
   Search,
   NotebookPen,
@@ -124,6 +125,17 @@ export function AtlasDoors({ nav }: { nav: Navigate }) {
     </div>
   )
 }
+const icons: Record<string, typeof BookMarked> = {
+  a: BookMarked,
+  b: ChartNoAxesCombined,
+  c: Route,
+  d: BookOpen,
+  e: ChartNoAxesCombined,
+  f: BookMarked,
+  g: Globe2,
+  h: BookOpen,
+  i: BookOpen,
+}
 export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; personal: boolean }) {
   return (
     <div className="book-stacks">
@@ -136,13 +148,13 @@ export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; pers
               Number((data['trail:' + b.id] as { date: number }).date) -
               Number((data['trail:' + a.id] as { date: number }).date),
           )[0]
-        const Icon =
-          [BookMarked, ChartNoAxesCombined, Route, BookOpen, ChartNoAxesCombined, BookMarked][i] || BookMarked
+        const figureCount = b.entries.reduce((n, e) => n + e.figures.length, 0)
+        const Icon = icons[b.code] || BookMarked
         return (
           <section key={b.code} className={'shelf-' + b.code}>
             <div className="row between">
               <Icon size={22} />
-              <small>VOL. 0{i + 2}</small>
+              <small>VOL. {String(i + 2).padStart(2, '0')}</small>
             </div>
             <h2>{b.title}</h2>
             <p>
@@ -150,7 +162,7 @@ export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; pers
             </p>
             <div>
               <small>
-                {b.entries.length} 篇 · {b.entries.reduce((n, e) => n + e.figures.length, 0)} 則圖表解讀
+                {b.entries.length} 篇{figureCount > 0 && ' · ' + figureCount + ' 則圖表解讀'}
               </small>
               {personal && <small>　已讀 {count} 篇</small>}
               <div className="row smallspace">
@@ -265,6 +277,32 @@ function ReadingTerms({ terms }: { terms: string[] }) {
     </div>
   )
 }
+function ChapterGuide({ guide }: { guide: NonNullable<ReadingBody['guide']> }) {
+  const { illustrations, years, part } = guide
+  return (
+    <details className="guide-detail chapter-guide">
+      <summary>
+        原書定位{illustrations.length > 0 && ' · 插圖索引 ' + illustrations.length + ' 筆'}
+      </summary>
+      <p>所在篇章　{part}</p>
+      {years && <p>書中提及的年份　{years.join('、')} 年</p>}
+      {illustrations.length > 0 && (
+        <>
+          <p>依電子書圖序整理，短標由本站編寫。段號含章標題，略過空白與純圖片段落。請對照原書查閱圖像。</p>
+          <ol>
+            {illustrations.map(([after, label], i) => (
+              <li key={i}>
+                <small>第 {after} 段後</small>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </details>
+  )
+}
+
 type ReaderProps = {
   id: string
   figure: number
@@ -278,11 +316,13 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
   const b = owner(id)!,
     e = entries.get(id)!
   const i = b.entries.indexOf(e)
+  const hasChapterPrefix = e.ref.startsWith(e.chapter + '／')
   const { data, failed, retry } = useBody(id)
   const [filter, set] = useState('')
   const index = useRef<HTMLDivElement>(null)
   const list = b.entries.filter((x) =>
-    normalize([x.title, x.chapter, x.ref, x.summary, x.terms.join(' ')].join('')).includes(normalize(filter)),
+    normalize([x.title, x.chapter, x.ref, x.summary, x.terms.join(' ')].join('')).includes(normalize(filter)) ||
+    x.terms.some((term) => matchesGloss(term, filter)),
   )
   const jump = (n: number) => nav.source(b.entries[n].id)
   useEffect(() => {
@@ -376,7 +416,8 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
             <GlossaryText text={e.title} />
           </h1>
           <small>
-            {countries(e.ref)}　·　{displayDate(e)}
+            {countries(hasChapterPrefix ? e.ref.slice(e.chapter.length + 1) : e.ref)}
+            {(!hasChapterPrefix || e.years.length > 0) && '　·　' + displayDate(e)}
           </small>
           <div className="row volume-tools">
             {Object.keys(e.places).length > 0 && (
@@ -410,13 +451,14 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
                   : b.code === 'e'
                     ? 'E14.04 表示電子書第 14 個文件的第 4 個校讀頁，屬本站索引。原圖分成多個小圖時，分別註明圖號與判讀重點。'
                     : '本站依電子書章節定位，頁數隨裝置改變。'}
+              {data?.guide && '段號從章內首個非空文字段落起算，含標題，略過純圖片段落。'}
               改寫與圖表保留原有時點。
             </p>
             <CopyRef text={cite} />
           </details>
           {data ? (
             <>
-              <h3>完整脈絡</h3>
+              <h3>{data.guide ? '延伸案例' : '完整脈絡'}</h3>
               {data.detail.split('\n').map((t, k) => (
                 <p key={k}>{rich(t)}</p>
               ))}
@@ -428,6 +470,9 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
               {data.caution && (
                 <div className="sheet-note">
                   <b>校註</b>　<GlossaryText text={data.caution} />
+                  {data.guide?.correctionUrl && (
+                    <a href={data.guide.correctionUrl} target="_blank" rel="noreferrer">查核來源 ↗</a>
+                  )}
                 </div>
               )}
             </>
@@ -436,6 +481,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
           ) : (
             <p role="status">正在讀取本章…</p>
           )}
+          {data?.guide && <ChapterGuide guide={data.guide} />}
           <Afterword id={id} />
           <PlateNote id={id} />
           <ReadingTerms terms={e.terms} />

@@ -27,7 +27,7 @@ const volumes = [],
   files = new Set(),
   folder = 'public/chapters'
 await mkdir(folder, { recursive: true })
-for (const name of (await readdir('books')).filter((n) => /^[a-f]\.json$/.test(n)).sort()) {
+for (const name of (await readdir('books')).filter((n) => /^[a-i]\.json$/.test(n)).sort()) {
   const code = name[0]
   const file = 'books/' + code + '.json'
   const { entries, ...meta } = JSON.parse(await readFile(file, 'utf8'))
@@ -38,7 +38,7 @@ for (const name of (await readdir('books')).filter((n) => /^[a-f]\.json$/.test(n
     const body = JSON.stringify(
       entries
         .filter((e) => e.chapter === chapter)
-        .map(({ id, detail, view, caution, figures }) => ({ id, detail, view, caution, figures })),
+        .map(({ id, detail, view, caution, guide, figures }) => ({ id, detail, view, caution, guide, figures })),
     )
     const path = key + '-' + createHash('sha256').update(body).digest('hex').slice(0, 12) + '.json'
     await writeFile(folder + '/' + path, body)
@@ -49,14 +49,14 @@ for (const name of (await readdir('books')).filter((n) => /^[a-f]\.json$/.test(n
     code,
     ...meta,
     packs,
-    entries: entries.map(({ detail, view, caution, figures, ...entry }) => ({
+    entries: entries.map(({ detail, view, caution, guide, figures, ...entry }) => ({
       ...entry,
       figures: figures.map(indexFigure),
     })),
   })
 }
 for (const f of await readdir(folder))
-  if (/^[a-f]-\d{3}-[a-f0-9]{12}\.json$/.test(f) && !files.has(f)) await unlink(folder + '/' + f)
+  if (/^[a-i]-\d{3}-[a-f0-9]{12}\.json$/.test(f) && !files.has(f)) await unlink(folder + '/' + f)
 await writeFile('src/catalog.generated.json', JSON.stringify(volumes))
 console.log(
   'Atlas',

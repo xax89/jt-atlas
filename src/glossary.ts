@@ -34,9 +34,16 @@ export function glossParts(text: string, seen = new Set<string>()): GlossPart[] 
   let end = 0
   let breaks: Set<number> | undefined
   let wordBounds: Map<number, string> | undefined
+  // Do not split a work title into unrelated concepts, e.g. gold and empire.
+  const titles = text.includes('《') ? Array.from(text.matchAll(/《[^《》]+》/gu)) : []
   for (const match of text.matchAll(matcher)) {
     const key = match[0],
       at = match.index
+    if (titles.some((t) => t.index < at && at < t.index + t[0].length && key.length < t[0].length - 2))
+      continue
+    if (key === '年金' && /[0-9]\s*$/u.test(text.slice(0, at)) && text[at + 2] === '融') continue
+    if (key === '新政' && text[at + 2] === '府') continue
+    if ((key === '外資' || key === '外債') && text[at - 1] === '海') continue
     breaks ??= protectedNameBreaks(text)
     if (breaks.has(at) || breaks.has(at + key.length)) continue
     if (key === '大都' && !/大都與紐約|大都能經通惠河|元代大都|經營大都|元大都/.test(text)) continue

@@ -1,7 +1,7 @@
 import { originalOf } from './glossary'
 import { additional, entries, labelFor, shortName, displayDate, goodsName } from './shelf'
 import { crossCards } from './connections'
-import { recall, reasoning, comparisons } from './cardPrompts'
+import { recall, reasoning, comparisons, chapterReview, milestones } from './cardPrompts'
 import records from './book.json'
 import coords from './locations.json'
 import topics from './topics.json'
@@ -101,11 +101,17 @@ function mapQuestion(s: Story, place: string, role: string) {
 }
 export function generate(s: Story) {
   const cards: Card[] = []
-  function add(code: string, kind: string, q: string, a: string, place = '') {
-    if (q && a)
-      cards.push({ id: s.id + '-' + code, story: s.id, kind, q, a, place, tag: chapter(s.n), origin: a })
+  function add(code: string, kind: string, q: string, a: string, place = '', explanation?: string) {
+    if (!q || !a) return
+    const card: Card = { id: s.id + '-' + code, story: s.id, kind, q, a, place, tag: chapter(s.n), origin: a }
+    if (explanation) card.explanation = explanation
+    cards.push(card)
   }
-  add('qa', '問答', recall[s.id] || s.title, s.summary)
+  const review = chapterReview[s.id]
+  if (review) add('qa', '問答', review.q, review.a, '', s.summary)
+  else add('qa', '問答', recall[s.id] || s.title, s.summary)
+  const milestone = milestones[s.id]
+  if (milestone) add('year', '填空', milestone[0], milestone[1] + ' 年')
   const first = s.n ? s.time[0] : undefined
   if (first && /^\d{4}/.test(first[0]))
     add(

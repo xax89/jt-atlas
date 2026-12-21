@@ -20,6 +20,33 @@
 .shelf-f {
   --spine: #2c6872;
 }
+.shelf-g {
+  --spine: #435e8a;
+}
+.shelf-h {
+  --spine: #983e45;
+}
+.shelf-i {
+  --spine: #226456;
+}
+.chapter-guide ol {
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+}
+.chapter-guide li {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.chapter-guide li small {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 .book-stacks,
 .multi-doors,
 .pair-grid,

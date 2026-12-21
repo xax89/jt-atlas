@@ -21,7 +21,7 @@ const assets = (await readdir(resolve(dist, 'assets')))
 if (!assets.some((name) => name.endsWith('.js'))) throw Error('No Vite JavaScript assets found')
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const chapterFiles = (await readdir(resolve(dist, 'chapters')))
-  .filter((name) => /^[a-f]-\d{3}-[a-f0-9]{12}\.json$/.test(name))
+  .filter((name) => /^[a-i]-\d{3}-[a-f0-9]{12}\.json$/.test(name))
   .sort()
   .map((name) => 'chapters/' + name)
 const files = await Promise.all(
@@ -129,7 +129,7 @@ function service(manifest) {
           ? parts
           : section === 'w'
             ? core
-            : parts.filter((p) => p === section || (/^[a-f]$/.test(section) && p.startsWith(section + '-')))
+            : parts.filter((p) => p === section || (/^[a-i]$/.test(section) && p.startsWith(section + '-')))
       if (!target.length) throw Error('invalid')
       const selected = new Set(state?.sections || [])
       for (const p of target) command === 'save' ? selected.add(p) : selected.delete(p)
@@ -207,7 +207,7 @@ function service(manifest) {
     // Only same-origin public shell assets are eligible. OAuth callbacks bypass this handler.
     if (
       !manifest.files.some((file) => file.name === path) &&
-      !/^chapters\/[a-f]-\d{3}-[a-f0-9]{12}\.json$/.test(path) &&
+      !/^chapters\/[a-i]-\d{3}-[a-f0-9]{12}\.json$/.test(path) &&
       !/^assets\/[A-Za-z0-9_.-]+\.(js|css|woff2?|png|svg|webp)$/.test(path)
     )
       return

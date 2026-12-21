@@ -4,20 +4,20 @@
 
 [開啟網站](https://xax89.github.io/jt-atlas/)
 
-## 七書合讀
+## 十書合讀
 
-JT Atlas 3.0 收錄 209 個地點、140 則事件和 452 篇跨領域知識，保留各書的版本、作者觀點與統計年份。同一事件有多個來源時，地圖和年表整合顯示，書庫仍可逐篇開啟。
+JT Atlas 3.1 收錄 209 個地點、140 則事件和 516 篇跨領域知識，保留各書的版本、作者觀點與統計年份。同一事件有多個來源時，地圖和年表整合顯示，書庫仍可逐篇開啟。
 
-在地圖或年表開啟「圖層與時間」，可複選十個主題。任一主題符合就會列入，再按所選書籍、年份和地點縮小範圍。西元前年份可輸入負數。下表以未合併的 592 篇計算，同一篇可列入多個主題。
+在地圖或年表開啟「圖層與時間」，可複選十個主題。任一主題符合就會列入，再按所選書籍、年份和地點縮小範圍。西元前年份可輸入負數。下表以未合併的 656 篇計算，同一篇可列入多個主題。
 
 | 原有主題 | 篇數 | 新主題 | 篇數 |
 |---|---:|---|---:|
-| [政治](https://xax89.github.io/jt-atlas/#layers=政治) | 234 | [🌋 自然地理](https://xax89.github.io/jt-atlas/#layers=自然地理) | 88 |
-| [經濟](https://xax89.github.io/jt-atlas/#layers=經濟) | 391 | [🏛️ 文明與制度](https://xax89.github.io/jt-atlas/#layers=文明與制度) | 227 |
-| [能源](https://xax89.github.io/jt-atlas/#layers=能源) | 82 | [🔬 科技演進](https://xax89.github.io/jt-atlas/#layers=科技演進) | 129 |
-| [人口](https://xax89.github.io/jt-atlas/#layers=人口) | 115 | [🎭 社會文化](https://xax89.github.io/jt-atlas/#layers=社會文化) | 204 |
-| [產業](https://xax89.github.io/jt-atlas/#layers=產業) | 246 | | |
-| [歷史](https://xax89.github.io/jt-atlas/#layers=歷史) | 341 | | |
+| [政治](https://xax89.github.io/jt-atlas/#layers=政治) | 263 | [🌋 自然地理](https://xax89.github.io/jt-atlas/#layers=自然地理) | 91 |
+| [經濟](https://xax89.github.io/jt-atlas/#layers=經濟) | 415 | [🏛️ 文明與制度](https://xax89.github.io/jt-atlas/#layers=文明與制度) | 257 |
+| [能源](https://xax89.github.io/jt-atlas/#layers=能源) | 84 | [🔬 科技演進](https://xax89.github.io/jt-atlas/#layers=科技演進) | 135 |
+| [人口](https://xax89.github.io/jt-atlas/#layers=人口) | 120 | [🎭 社會文化](https://xax89.github.io/jt-atlas/#layers=社會文化) | 236 |
+| [產業](https://xax89.github.io/jt-atlas/#layers=產業) | 261 | | |
+| [歷史](https://xax89.github.io/jt-atlas/#layers=歷史) | 366 | | |
 
 | 新增書目 | 知識篇數 | 圖表與解讀 | 試讀 |
 |---|---:|---:|---|
@@ -27,10 +27,15 @@ JT Atlas 3.0 收錄 209 個地點、140 則事件和 452 篇跨領域知識，�
 | 宮崎正勝《51個影響世界經濟的關鍵大事》，賴詩韻譯，2019 年繁中初版 | 70 | 46 | [從礦坑抽水到工廠動力](https://xax89.github.io/jt-atlas/#read=d-28) |
 | 瑞・達利歐《債務危機》，趙燦、熊建偉、劉波譯，2019 年中信版 | 116 | 1,706 | [48 場危機的兩階段比較](https://xax89.github.io/jt-atlas/#read=e-07-1&figure=0) |
 | 哈拉瑞《人類大歷史》，林俊宏譯，2014 年繁中初版 | 100 | 35 | [從量大麥到秤白銀](https://xax89.github.io/jt-atlas/#read=f-10-2) |
+| 瑞．達利歐《變化中的世界秩序》，2022 年繁中初版 | 16 | 9 | [阿姆斯特丹的遠洋貿易](https://xax89.github.io/jt-atlas/#read=g-09) |
+| 蔡增家《上一堂最好玩的日本學》，2017 年電子版 | 24 | 0 | [日本租屋的禮金](https://xax89.github.io/jt-atlas/#read=h-14) |
+| 蔡增家《上一堂最好玩的韓國學》，2017 年電子版 | 24 | 1 | [財閥與職涯選擇](https://xax89.github.io/jt-atlas/#read=i-09) |
 
-- [跨書對讀](https://xax89.github.io/jt-atlas/#cross=)提供 36 個問題，每題附有可回查的來源和跨書卡。由[石油禁運](https://xax89.github.io/jt-atlas/#cross=embargo)延伸到[玫瑰產區與溫室成本](https://xax89.github.io/jt-atlas/#cross=roses)，可看到戰事、園藝、貿易和產業的時間差。
+三本書包含 64 篇章節導讀與問答，《變化中的世界秩序》含兩篇附錄。章內「原書定位」另列 276 筆插圖位置，供對照電子書，未重製原圖。可從[日本禮金與南韓全租押金](https://xax89.github.io/jt-atlas/#cross=atlas-rent)或[荷蘭東印度公司的籌資與特許權](https://xax89.github.io/jt-atlas/#cross=atlas-voyage)開始跨書比較。
+
+- [跨書對讀](https://xax89.github.io/jt-atlas/#cross=)提供 48 個問題，每題附有可回查的來源和跨書卡。由[石油禁運](https://xax89.github.io/jt-atlas/#cross=embargo)延伸到[玫瑰產區與溫室成本](https://xax89.github.io/jt-atlas/#cross=roses)，可看到戰事、園藝、貿易和產業的時間差。
 - [商品供應鏈](https://xax89.github.io/jt-atlas/#supply=黃豆)收錄 48 個商品或類別。實際流向與並列比較分開表示，等寬線條不表示運量或航道。原料與成品依書中案例分開。
-- [跨書圖表集](https://xax89.github.io/jt-atlas/#figures=all)有 2,180 項，含 147 張互動圖、97 張比較表與 1,936 則文字解讀。《債務危機》含 1,705 個子圖判讀和一張跨案圖，94 個可比較數值保留正負號與零，另外兩段因起迄不清而留空。原書多圖合版會分開解讀，也有根據正文數字另繪的圖表。
+- [跨書圖表集](https://xax89.github.io/jt-atlas/#figures=all)有 2,190 項，含 147 張互動圖、98 張比較表與 1,945 則文字解讀。《債務危機》含 1,705 個子圖判讀和一張跨案圖，94 個可比較數值保留正負號與零，另外兩段因起迄不清而留空。原書多圖合版會分開解讀，也有根據正文數字另繪的圖表。
 - 原始電子書的重排頁數隨裝置而變，站上依章節、題號、段落或圖號定位。讀值有疑義時另附說明，未標值的曲線保留方向和趨勢。內容保留出版時的觀察，未用最新統計覆蓋。
 
 ## 首本書
@@ -55,7 +60,7 @@ JT Atlas 3.0 收錄 209 個地點、140 則事件和 452 篇跨領域知識，�
 - 個人功能有單機與登入模式。單機資料不會自動上傳。僅在自己的裝置保留離線私人資料。登入方式依 Supabase 的實際設定顯示。
 - 卡庫從事件欄位依規則建立。可以另加、修改、隱藏或刪除，預設練習 15 張，可改選 10 或 20 張，只在主動練習時記錄自評。
 - 記憶地圖僅採用以該地為考點的有效卡。已評卡至少一半「忘記」顯示紅色，全部有效卡均「已熟悉」顯示綠色，其餘有評分的地點為黃色「還不熟」。未自評不著色，閱讀進度另計。不排定複習日期。
-- 在「我的書庫」下載離線資料。地圖、2020 年版、索引和卡庫為共用檔案。另六本可按書或按章儲存，共 74 個章節檔案。下載完成並核對檔案後才切換離線版本。私有資料和登入請求不進入公開快取。
+- 在「我的書庫」下載離線資料。地圖、2020 年版、索引和卡庫為共用檔案。另九本可按書或按章儲存，共 138 個章節檔案。下載完成並核對檔案後才切換離線版本。私有資料和登入請求不進入公開快取。
 
 ## 本機開發與發布
 

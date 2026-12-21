@@ -1,8 +1,23 @@
 import extra from './additions.json'
+import review from './chapterReview.json'
+
+// Compact answers use the chapter summary as additional context when the card is flipped.
+export const chapterReview: Record<string, { q: string; a: string }> = review
+// A chapter can span several events. Always key the question to a specific milestone.
+export const milestones: Record<string, [string, number]> = {
+  'g-09': ['荷蘭東印度公司在＿＿年向投資人募集股本。', 1602],
+  'g-11': ['美國在＿＿年停止讓外國央行按官方比價以美元兌換黃金。', 1971],
+  'h-20': ['中村修二等人因藍光 LED 的發明，獲得＿＿年諾貝爾物理學獎。', 2014],
+  'h-21': ['安重根在哈爾濱車站刺殺伊藤博文，發生於＿＿年。', 1909],
+  'i-17': ['九二一地震救援航班之後，台灣與南韓在＿＿年恢復定期直航。', 2004],
+  'i-24': ['南韓總統金大中在＿＿年訪問平壤，出席首次兩韓峰會。', 2000],
+}
+
 // Keep the reviewed three-sentence answer. Frame the recall task around a
 // specific decision, trade-off, mechanism or observation in that answer.
 export const recall: Record<string, string> = {
   ...extra.questions,
+  ...Object.fromEntries(Object.entries(chapterReview).map(([id, card]) => [id, card.q])),
   rivalry: '美中關稅升高，在中國設廠的科技業者得權衡哪兩筆成本？',
   g2: '美中競合和冷戰時期美蘇兩大陣營的關係有何不同？',
   'code-drill': '台美合辦的 CODE 演練，主要檢驗哪兩類系統的應變能力？',
@@ -174,6 +189,34 @@ export const recall: Record<string, string> = {
 // A missing answer here means use the matching 2020 event's detailed
 // explanation. Additional prompts carry the specific supported inference.
 export const reasoning: Record<string, [string, string?]> = {
+  'g-03': [
+    '為什麼金銀可以存在銀行裡，市面上卻有更多承諾兌回金銀的票據？',
+    '商人存入金銀後可用票據付款。銀行再把資金貸出，對外承諾兌付的總額就可能高於庫存金銀的價值。',
+  ],
+  'g-09': [
+    '英荷戰爭期間，荷蘭東印度公司周轉困難，政府為何也會緊張？',
+    '戰爭使船隊和航線受損，而政府平日還仰賴公司提供資金。公司倒閉可能一併切斷政府的籌資管道。',
+  ],
+  'g-13': [
+    '持有的美元債權如期付息，購買力為什麼還可能下降？',
+    '若同期間物價漲得比利息收入快，收到的錢實際能買到的商品就會變少。',
+  ],
+  'h-07': [
+    '《金錢之拳》的創業者把公司帶到上市，為什麼仍可能失去經營權？',
+    '上市後股權結構可能改變。新的大股東進入後，創業者未必還能決定由誰經營公司。',
+  ],
+  'h-15': [
+    '《黃昏流星群》裡，妻子為什麼要留下連洗衣機用法都記在內的備忘錄？',
+    '夫妻多年分工，某些日常知識可能只掌握在一方手裡。留下操作步驟能讓另一方接手。',
+  ],
+  'i-05': [
+    '世宗創制諺文，為何能讓更多人記下平日使用的語詞？',
+    '用字母記錄韓語的聲音，可以直接寫出本土語詞，降低以其他文字記錄口語的門檻。',
+  ],
+  'i-24': [
+    '金大中用北風與太陽的故事解釋對北政策，為何選擇推動經濟合作？',
+    '他認為施壓可能讓對方加強防備，經濟合作則有機會降低戒心、維持對話。這是政策期待，仍需檢視後續結果。',
+  ],
   'd-02': [
     '為什麼商人按枚收錢，可以省下逐筆驗秤的時間？',
     '鑄幣機構用印記擔保硬幣的重量與成色。願意相信這項保證的商人，才可以直接按枚計價。',
@@ -593,5 +636,35 @@ export const comparisons: [string, string, string, string, string, string, strin
     'e-00-1',
     '逐日推演',
     '先遮住後續結果，根據當日資訊做出判斷。',
+  ],
+  [
+    'company-control',
+    '取得外部股本，對荷蘭船隊與《金錢之拳》裡的創業者各有什麼意義？',
+    'g-09',
+    '遠洋貿易',
+    '投資人分攤出航的資金需求與風險。',
+    'h-07',
+    '漫畫中的公司',
+    '引入大股東後，創業者可能失去經營主導權。',
+  ],
+  [
+    'office-power',
+    '在日本官廳與南韓財團，正式職位以外有哪些影響決策的力量？',
+    'h-01',
+    '日本官廳',
+    '掌握資料與實務經驗的事務官能影響政策。',
+    'i-09',
+    '《黃金帝國》中的財團',
+    '家族順位與企業內部聲望會各自影響接班人選。',
+  ],
+  [
+    'speech-and-light',
+    '兩韓關係與日韓歷史記憶，為何都不能用單一日期概括？',
+    'i-24',
+    '兩韓關係',
+    '峰會之後，援助條件和軍事互信仍可能改變。',
+    'h-21',
+    '歷史記憶',
+    '刺殺與後來的紀念活動發生於不同年代，各有政治背景。',
   ],
 ]
