@@ -680,6 +680,20 @@ button.term:hover {
   border-bottom: 1px solid var(--line);
   line-height: 1.8;
 }
+.chron-annual {
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+}
+.chron-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.chron-annual .gloss-link {
+  position: relative;
+  z-index: 1;
+}
 .chron-span {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px 16px;

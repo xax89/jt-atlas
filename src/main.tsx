@@ -1,5 +1,5 @@
 import { GlossaryText, GlossaryPicture, OpenGlossary, hasDetails, isName } from './GlossaryText'
-import { annotatedLabel, bilingual, glossaryKeys, glossParts, matchesGloss, originalOf } from './glossary'
+import { bilingual, glossaryKeys, glossParts, matchesGloss, originalOf } from './glossary'
 import { init, noFilter, readView, viewHash, type View } from './routes'
 import { useAtlasHistory } from './useAtlasHistory'
 import { useEffect, useState, useRef, useMemo, useCallback, Fragment } from 'react'
@@ -60,7 +60,7 @@ import './Home.css'
 import { countries } from './CountryText'
 import { mapLinks } from './mapLinks'
 import { Afterword, PlateNote } from './Afterword'
-import { markedSentences, followUps, followUpFor } from './editorial'
+import { glossarySources, markedSentences, followUps, followUpFor } from './editorial'
 import { PlaceList } from './PlaceList'
 import AtlasMap from './Map'
 import Reading from './Reading'
@@ -697,7 +697,7 @@ function App() {
                         {countries(bilingual(t))}
                       </span>
                     ) : (
-                      <button className="btn" key={t} onClick={() => word(t)}>
+                      <button className={isName(t) ? 'chip violet' : 'chip'} key={t} onClick={() => word(t)}>
                         {countries(bilingual(t))}
                       </button>
                     ),
@@ -1603,7 +1603,7 @@ function App() {
           <>
             <p className="muted">2018 年 11 月至 2019 年 11 月 · 依卷首大事表按月整理</p>
             {months.map((e, i) => (
-              <button className="chron" key={i} onClick={() => readPage(e.page)}>
+              <div className="chron chron-annual" key={i}>
                 <b>
                   {e.month.slice(0, 4)}
                   <small className="month-tag">{Number(e.month.slice(5))} 月</small>
@@ -1613,10 +1613,17 @@ function App() {
                     {e.kind} ／ 卷首大事 · 書頁 {e.page}
                     {themesFor(annualKey(e)).map((t) => '　' + themeLabel(t))}
                   </small>
-                  {countries(annotatedLabel(e.summary))}
+                  <GlossaryText text={e.summary} />
                 </span>
-                <ChevronRight />
-              </button>
+                <button
+                  type="button"
+                  className="chron-page"
+                  aria-label={e.month + ' ' + e.kind + ' · 閱讀書頁 ' + e.page}
+                  onClick={() => readPage(e.page)}
+                >
+                  <ChevronRight />
+                </button>
+              </div>
             ))}
             {!months.length && <p className="empty">目前篩選範圍內沒有卷首大事。</p>}
           </>
@@ -1698,7 +1705,9 @@ function App() {
               .map((k) => (
                 <GlossaryEntry key={k} term={k} open={word}>
                   <b className={isName(k) ? 'violet' : 'term'}>{countries(k)}</b>
-                  {originalOf(k) !== k && <p className="gloss-heading">{originalOf(k)}</p>}
+                  {originalOf(k) !== k && (
+                    <p className={isName(k) ? 'gloss-heading violet' : 'gloss-heading'}>{originalOf(k)}</p>
+                  )}
                   {defs[k] && <p>{countries(defs[k])}</p>}
                 </GlossaryEntry>
               ))}
@@ -2106,8 +2115,15 @@ function App() {
                   <h1 className={isName(keyword) ? 'violet' : 'term'}>{countries(keyword)}</h1>
                   {star('term:' + keyword)}
                 </div>
-                {originalOf(keyword) !== keyword && <p className="gloss-heading">{originalOf(keyword)}</p>}
-                {Object.hasOwn(defs, keyword) && <p>{countries(defs[keyword])}</p>}
+                {originalOf(keyword) !== keyword && (
+                  <p className={isName(keyword) ? 'gloss-heading violet' : 'gloss-heading'}>{originalOf(keyword)}</p>
+                )}
+                {Object.hasOwn(defs, keyword) && <p className="gloss-definition">{countries(defs[keyword])}</p>}
+                {glossarySources.filter((entry) => entry.terms.includes(keyword)).map((entry) => (
+                  <a key={entry.url} className="gloss-source" href={entry.url} target="_blank" rel="noreferrer">
+                    {entry.source}
+                  </a>
+                ))}
                 <GlossaryPicture term={keyword} />
                 {stories
                   .filter(

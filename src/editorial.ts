@@ -61,3 +61,29 @@ export const followUps = [
   },
 ]
 export const followUpFor = (id: string) => followUps.find((f) => f.refs.includes(id))
+export const glossarySources = [
+  {
+    ...followUpFor('syria')!,
+    terms: ['阿薩德政權', '阿薩德家族', '阿薩德', '阿塞德', '巴夏爾・阿薩德', '沙姆解放組織'],
+  },
+  {
+    terms: ['沙姆解放組織'],
+    source: '歐盟庇護署 · 伊德利卜主要勢力沿革',
+    url: 'https://www.euaa.europa.eu/syria-security-situation/222-territorial-control-and-main-armed-actors/',
+  },
+  {
+    terms: ['蔡增家'],
+    source: '國立政治大學國際關係研究中心 · 蔡增家',
+    url: 'https://iir.nccu.edu.tw/PageStaffing/Detail?fid=7111&id=2533',
+  },
+  {
+    terms: ['哥貝克力石陣', 'Göbekli Tepe'],
+    source: '聯合國教科文組織 · 哥貝克力石陣',
+    url: 'https://whc.unesco.org/en/list/1572/',
+  },
+  {
+    terms: ['加泰土丘'],
+    source: '聯合國教科文組織 · 加泰土丘新石器時代遺址',
+    url: 'https://whc.unesco.org/en/list/1405/',
+  },
+]

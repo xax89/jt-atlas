@@ -1,21 +1,35 @@
 .gloss-link {
   display: inline;
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 750;
+  white-space: normal;
   text-align: inherit;
 }
-.gloss-original {
-  -webkit-user-select: none;
-  user-select: none;
-  color: #4e605a;
+.term .gloss-original,
+[data-kind] .gloss-original {
+  display: inline;
+  color: inherit;
   font-size: 0.9em;
   overflow-wrap: anywhere;
-  font-weight: 400;
+  font-weight: inherit;
+}
+.gloss-original:not([data-supplied]) {
+  -webkit-user-select: none;
+  user-select: none;
 }
 .gloss-heading {
   margin: 0 0 1rem;
-  font-weight: 550;
-  color: #40574e;
+  font-weight: 750;
+  color: #12613b;
   overflow-wrap: anywhere;
+}
+.gloss-source {
+  display: block;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.85rem;
+  text-decoration: underline;
 }
 .gloss-picture {
   margin: 1rem 0;

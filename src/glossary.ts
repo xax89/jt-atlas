@@ -28,7 +28,7 @@ const matcher = new RegExp(terms.join('|'), 'gu')
 const segmenter =
   typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-Hant', { granularity: 'word' }) : undefined
 
-export type GlossPart = { text: string; term?: string; original?: string }
+export type GlossPart = { text: string; term?: string; suffix?: string; supplied?: boolean }
 export function glossParts(text: string, seen = new Set<string>()): GlossPart[] {
   const result: GlossPart[] = []
   let end = 0
@@ -39,6 +39,7 @@ export function glossParts(text: string, seen = new Set<string>()): GlossPart[] 
   for (const match of text.matchAll(matcher)) {
     const key = match[0],
       at = match.index
+    if (at < end) continue
     if (titles.some((t) => t.index < at && at < t.index + t[0].length && key.length < t[0].length - 2))
       continue
     if (key === '年金' && /[0-9]\s*$/u.test(text.slice(0, at)) && text[at + 2] === '融') continue
@@ -61,28 +62,23 @@ export function glossParts(text: string, seen = new Set<string>()): GlossPart[] 
     const original = originalOf(key)
     const rest = text.slice(at + key.length)
     const supplied = /^\s*[（(]([^（）()]+)[）)]/u.exec(rest)
-    // Preserve a supplied original or abbreviation. Only expand it if it gives less information.
-    const same = supplied && fold(supplied[1]) === fold(original)
+    // Include an author's existing spelling and punctuation in the same interactive label.
+    const suppliedName = supplied && fold(supplied[1])
+    const same = suppliedName && original.split(' / ').some((variant) =>
+      fold(variant) === suppliedName || fold(variant.replace(/, [A-Z0-9&+.-]{2,10}$/, '')) === suppliedName,
+    )
     const abbreviation =
-      supplied && /^[A-Za-z0-9+.-]{2,10}$/.test(supplied[1]) && original.endsWith(', ' + supplied[1])
-    const show = original !== key && !seen.has(original) && !same
-    if (at < end) continue
+      supplied && original.endsWith(', ' + supplied[1]) && /^[A-Za-z0-9&+.-]{2,10}$/.test(supplied[1])
+    const expand = original !== key && !seen.has(original)
+    const keepSupplied = Boolean(same || (abbreviation && !expand))
+    let suffix: string | undefined
+    if (supplied && keepSupplied) suffix = supplied[0]
+    else if (expand) suffix = '（' + original + '）'
     if (at > end) result.push({ text: text.slice(end, at) })
-    result.push({ text: key, term: key, original: show ? original : undefined })
+    result.push({ text: key, term: key, suffix, supplied: keepSupplied })
     seen.add(original)
-    end = at + key.length
-    if (same) {
-      result.push({ text: supplied[0] })
-      end += supplied[0].length
-    } else if (abbreviation && show) {
-      end += supplied[0].length
-    }
+    end = at + key.length + (supplied && (same || abbreviation) ? supplied[0].length : 0)
   }
   if (end < text.length) result.push({ text: text.slice(end) })
   return result
 }
-
-export const annotatedLabel = (text: string) =>
-  glossParts(text)
-    .map((part) => part.text + (part.original ? '（' + part.original + '）' : ''))
-    .join('')

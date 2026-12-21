@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { allStories, defs, findStory, searchStory } from '../src/model'
-import { bilingual, glossParts, hasOriginal, matchesGloss } from '../src/glossary'
+import { bilingual, glossaryKeys, glossParts, hasOriginal, matchesGloss } from '../src/glossary'
 import media from '../src/glossaryMedia.json'
 
 test('每本書的索引詞及釋義都有原文，原文也能查到對應詞條', () => {
@@ -21,10 +21,13 @@ test('長詞、縮寫和既有對照不會拆開或重複標註', () => {
     parts.filter((p) => p.term).map((p) => p.term),
     ['石油輸出國家組織', 'OPEC+', 'OPEC'],
   )
-  assert.deepEqual(
-    glossParts('彭斯（Mike Pence）和彭斯。').filter((p) => p.original),
-    [],
-  )
+  const mentions = glossParts('彭斯（Mike Pence）和彭斯。').filter((part) => part.term)
+  assert.deepEqual(mentions.map((part) => part.suffix), ['（Mike Pence）', undefined])
+  assert.equal(glossParts('彭斯 (Mike Pence)')[0].suffix, ' (Mike Pence)')
+  const opec = '石油輸出國家組織（OPEC）'
+  const repeated = glossParts(opec + '和' + opec).filter((part) => part.term)
+  assert.equal(repeated[0].suffix, '（Organization of the Petroleum Exporting Countries, OPEC）')
+  assert.equal(repeated[1].suffix, '（OPEC）')
   assert.ok(!glossParts('OECD 和 UNICEF').some((p) => p.term === 'OE' || p.term === 'ICE'))
   assert.ok(!glossParts('新加坡香格里拉酒店與種植蘋果的農民').some((p) => p.term))
   assert.ok(glossParts('蘋果與高通和解').some((p) => p.term === '蘋果'))
@@ -66,4 +69,15 @@ test('詞條不會拆散國名、古國與網址，七書版的對照詞可搜�
     ['認知革命', 'cognitive revolution'],
   ])
     assert(matchesGloss(word, search), word)
+})
+
+test('每個可搜尋的詞條都有中文簡介，敘利亞的人物、組織和政權各有不同說明', () => {
+  for (const key of glossaryKeys) {
+    assert.ok(Object.hasOwn(defs, key), key)
+    assert.match(defs[key], /[\p{Script=Han}].{10}/u, key)
+  }
+  assert.match(defs['阿薩德政權'], /父子/)
+  assert.match(defs['沙姆解放組織'], /伊德利卜/)
+  assert.match(defs['巴夏爾・阿薩德'], /前總統/)
+  assert.equal(defs['巴夏爾・阿薩德'], defs['阿薩德'])
 })

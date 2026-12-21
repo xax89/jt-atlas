@@ -252,26 +252,23 @@ export const hasDetails = (term: string) =>
 export const OpenGlossary = createContext<(term: string) => void>(() => {})
 export function GlossaryText({ text, parts }: { text?: string | null; parts?: GlossPart[] }) {
   const open = useContext(OpenGlossary)
-  return (parts || glossParts(text || '')).map((part, i) =>
-    part.term ? (
-      <Fragment key={i}>
-        {hasDetails(part.term) ? (
-          <button
-            type="button"
-            className={'term gloss-link' + (isName(part.term) ? ' violet' : '')}
-            onClick={() => open(part.term!)}
-          >
-            {countries(part.text)}
-          </button>
-        ) : (
-          <strong className={isName(part.term) ? 'term violet' : 'term'}>{countries(part.text)}</strong>
-        )}
-        {part.original && <span className="gloss-original">（{part.original}）</span>}
-      </Fragment>
+  return (parts || glossParts(text || '')).map(({ text, term, suffix, supplied }, i) => {
+    if (!term) return <Fragment key={i}>{countries(text)}</Fragment>
+    const className = isName(term) ? 'term violet' : 'term'
+    const label = (
+      <>
+        {countries(text)}
+        {suffix && <span className="gloss-original" data-supplied={supplied || undefined}>{suffix}</span>}
+      </>
+    )
+    return hasDetails(term) ? (
+      <button type="button" className={className + ' gloss-link'} onClick={() => open(term)} key={i}>
+        {label}
+      </button>
     ) : (
-      <Fragment key={i}>{countries(part.text)}</Fragment>
-    ),
-  )
+      <strong className={className} key={i}>{label}</strong>
+    )
+  })
 }
 
 export function GlossaryPicture({ term }: { term: string }) {

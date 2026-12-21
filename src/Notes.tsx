@@ -125,28 +125,25 @@ function decorateGlossary(root: Element) {
         fragment.append(part.text)
         continue
       }
-      const addTranslation = () => {
-        if (!part.original) return
+      let label: HTMLElement
+      if (hasDetails(part.term)) {
+        const button = doc.createElement('button')
+        button.type = 'button'
+        button.dataset.key = part.term
+        label = button
+      } else {
+        label = doc.createElement('strong')
+      }
+      label.dataset.kind = isName(part.term) ? '專名' : '術語'
+      label.textContent = part.text
+      if (part.suffix) {
         const annotation = doc.createElement('span')
         annotation.className = 'gloss-original'
-        annotation.textContent = '（' + part.original + '）'
-        fragment.append(annotation)
+        if (part.supplied) annotation.dataset.supplied = 'true'
+        annotation.textContent = part.suffix
+        label.append(annotation)
       }
-      if (!hasDetails(part.term)) {
-        const label = doc.createElement('strong')
-        label.dataset.kind = isName(part.term) ? '專名' : '術語'
-        label.textContent = part.text
-        fragment.append(label)
-        addTranslation()
-        continue
-      }
-      const button = doc.createElement('button')
-      button.type = 'button'
-      button.dataset.kind = isName(part.term) ? '專名' : '術語'
-      button.dataset.key = part.term
-      button.textContent = part.text
-      fragment.append(button)
-      addTranslation()
+      fragment.append(label)
     }
     node.replaceWith(fragment)
   }
