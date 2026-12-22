@@ -1858,8 +1858,6 @@ function App() {
           </div>
         </div>
         <Stacks nav={nav} data={data} personal={personal} />
-        <h2>離線書庫</h2>
-        <Offline />
         <div className="row between heading">
           <h2>我的收藏</h2>
           <button className="btn" onClick={memoryView}>
@@ -2242,10 +2240,8 @@ function App() {
   )
 }
 import Compare from './Compare'
-import Offline, { registerOffline } from './Offline'
 import { watchSiteUpdates } from './siteUpdates'
 createRoot(document.getElementById('root')!).render(<App />)
-registerOffline()
 if (import.meta.env.PROD) watchSiteUpdates(window)
 function GlossaryEntry({
   term,

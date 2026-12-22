@@ -258,18 +258,13 @@ export function NewDetail({ id, nav }: { id: string; nav: Navigate }) {
     </>
   )
 }
-function NotDownloaded({ retry, nav }: { retry: () => void; nav: Navigate }) {
+function ChapterError({ retry }: { retry: () => void }) {
   return (
     <div className="shelf-warning" role="status">
-      此章尚未下載或目前無法載入。上方仍可查閱摘要與定位。
-      <div className="row">
-        <button className="text-btn" onClick={retry}>
-          重試
-        </button>
-        <button className="text-btn" onClick={nav.library}>
-          管理離線書庫
-        </button>
-      </div>
+      暫時無法載入本章，請確認網路連線後再試。
+      <button className="text-btn" onClick={retry}>
+        重新載入本章
+      </button>
     </div>
   )
 }
@@ -512,7 +507,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
               )}
             </>
           ) : failed ? (
-            <NotDownloaded nav={nav} retry={retry} />
+            <ChapterError retry={retry} />
           ) : (
             <p role="status">正在讀取本章…</p>
           )}
@@ -620,7 +615,7 @@ function CompareCell({ id, nav, text, only }: { id: string; nav: Navigate; text:
         </details>
       )}
       <Afterword id={id} />
-      {failed && <NotDownloaded nav={nav} retry={retry} />}
+      {failed && <ChapterError retry={retry} />}
       <small>
         {edition(id)} · {countries(e?.ref || (p ? '書頁 ' + p.page + ' / PDF ' + (p.page + 4) : labelFor(id)))}
       </small>

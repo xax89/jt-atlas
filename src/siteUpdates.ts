@@ -21,7 +21,7 @@ export function watchSiteUpdates(page: Window) {
     if (checking || !active()) return
     checking = true
     try {
-      // A fixed public URL bypasses downloaded editions. Never transmit a reader's route.
+      // Check the public entry point without sending the reader's route.
       const response = await page.fetch('./index.html?check', {
         cache: 'no-store',
         credentials: 'omit',
@@ -48,4 +48,6 @@ export function watchSiteUpdates(page: Window) {
     if (event.persisted) void check()
   }, { signal })
   document.addEventListener('visibilitychange', check, { signal })
+  // GitHub Pages may serve a previously cached document on a fresh visit.
+  void check()
 }

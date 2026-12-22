@@ -390,7 +390,7 @@ class Account {
       }
       this.notify()
     } catch {
-      this.message('無法變更離線設定，請檢查儲存權限。')
+      this.message('無法變更裝置信任設定，請檢查儲存權限。')
     }
   }
 
@@ -958,11 +958,11 @@ function Panel({ account, close }: { account: Account; close: () => void }) {
             ))}
             {!local && (
               <section>
-                <h3>私人資料離線使用</h3>
+                <h3>信任這台裝置</h3>
                 <p>
                   {s.trusted
-                    ? '此裝置可離線讀寫筆記和卡片。關閉後移除離線副本與長期登入狀態。'
-                    : '目前僅在分頁內保留私人內容。完成同步後，可在自己的裝置啟用離線讀寫。'}
+                    ? '此瀏覽器會保留登入狀態和私人資料副本。取消信任會移除本機副本和長期登入狀態，已同步的資料仍在雲端。'
+                    : '目前僅在此分頁保留登入狀態與私人資料。完成同步後，可選擇在自己的裝置保留登入和資料副本。'}
                 </p>
                 <button
                   className="btn"
@@ -970,7 +970,7 @@ function Panel({ account, close }: { account: Account; close: () => void }) {
                   onClick={() => void account.trust(s)}
                 >
                   {s.trusted && <Check size={16} />}
-                  {s.trusted ? '關閉私人離線使用' : '信任這台裝置並啟用'}
+                  {s.trusted ? '取消信任這台裝置' : '信任這台裝置'}
                 </button>
               </section>
             )}
