@@ -3,6 +3,7 @@ import { locations, findStory, normalize } from './model'
 import { clearPages, pageIndex, findPages, reading } from './readingIndex'
 import { scopeState, scopeParams } from './MapFilters'
 import { metricFor } from './indicators'
+import { pairRegions } from './worldDiscovery'
 
 export const noFilter = { kind: '全部', ...blankScope }
 export const init = {
@@ -18,6 +19,7 @@ export const init = {
   volumeId: '',
   figure: -1,
   cross: '',
+  crossRegion: '',
   commodity: '',
   offset: 0,
   shelfQuery: '',
@@ -47,7 +49,12 @@ export function readView(hash: string): View {
       volumeId: id,
       figure: url.has('figure') ? Number(url.get('figure')) : -1,
     }
-  if (url.has('cross')) return { ...init, tab: 1, mode: 'cross', cross: url.get('cross') || '' }
+  if (url.has('cross')) {
+    const cross = url.get('cross') || ''
+    const region = url.get('region') || ''
+    const crossRegion = !cross && pairRegions.some((r) => r.label === region) ? region : ''
+    return { ...init, tab: 1, mode: 'cross', cross, crossRegion }
+  }
   if (url.has('supply')) {
     const product = normalize(url.get('supply') || '')
     return { ...init, tab: 1, mode: 'supply', commodity: products.includes(product) ? product : '黃豆' }
@@ -83,7 +90,10 @@ export function viewHash(v: View) {
     return v.tab === 3 ? (v.mode === 'lex' ? '#notes=lex' : '#notes') : v.tab === 4 ? '#review' : '#library'
   if (v.tab === 1) {
     if (v.mode === 'book') return '#read=' + v.volumeId + (v.figure >= 0 ? '&figure=' + v.figure : '')
-    if (v.mode === 'cross') return '#cross=' + encodeURIComponent(v.cross)
+    if (v.mode === 'cross') {
+      const region = !v.cross && v.crossRegion ? '&region=' + encodeURIComponent(v.crossRegion) : ''
+      return '#cross=' + encodeURIComponent(v.cross) + region
+    }
     if (v.mode === 'supply') return '#supply=' + encodeURIComponent(v.commodity)
     if (v.mode === 'graph') return '#graph=' + encodeURIComponent(v.focus)
     if (v.mode === 'pages')

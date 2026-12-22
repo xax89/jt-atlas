@@ -41,7 +41,8 @@ import {
   byScope,
 } from './shelf'
 import type { Scope, ReadingBody } from './shelf'
-import { connections, pairs } from './connections'
+import { connections } from './connections'
+import { findPairs, pairRegions, worldPairs } from './worldDiscovery'
 import type { Pairing } from './connections'
 import { labelKind, matchesObservation, legacyPeriod } from './figureModel'
 import { BookFigure, CopyRef } from './BookFigure'
@@ -50,7 +51,13 @@ import type { Doc } from './model'
 import { pageIndex, reading } from './readingIndex'
 import './AtlasBooks.css'
 
-type ReaderState = { shelfQuery: string; shelfKind: string; selection: string[]; differences: boolean }
+type ReaderState = {
+  shelfQuery: string
+  shelfKind: string
+  crossRegion: string
+  selection: string[]
+  differences: boolean
+}
 export type Navigate = {
   state: ReaderState
   adjust: (change: Partial<ReaderState>) => void
@@ -597,19 +604,13 @@ function CompareCell({ id, nav, text, only }: { id: string; nav: Navigate; text:
   )
 }
 export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
-  const { shelfKind, shelfQuery: q, differences: only, selection: checked } = nav.state
+  const { shelfKind, crossRegion, shelfQuery: q, differences: only, selection: checked } = nav.state
   const filter = shelfKind || '全部'
   const query = (shelfQuery: string) => nav.adjust({ shelfQuery })
   const set = (shelfKind: string) => nav.adjust({ shelfKind })
   const change = (differences: boolean) => nav.adjust({ differences })
   const pick = (selection: string[]) => nav.adjust({ selection })
-  const visible = pairs.filter(
-    (r) =>
-      (filter === '全部' || r.relation === filter) &&
-      normalize([r.title, r.common, r.place, ...r.refs.map(labelFor), ...r.evidence].join(' ')).includes(
-        normalize(q),
-      ),
-  )
+  const visible = findPairs(q, filter, crossRegion)
   const selected = checked.length ? checked : pair?.refs.slice(0, 2) || []
   if (!pair)
     return (
@@ -624,13 +625,24 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
             同書不同版
           </button>
         </div>
-        <p>沿著同一個問題，對照各書的時間、觀點與統計口徑。新舊發展分開列出。</p>
-        <div className="lens-row row">
+        <p>從六大洲的案例出發，對照不同書籍的觀點、年代與統計口徑。</p>
+        <div className="lens-row row pair-filters">
           {['全部', '同一事件', '後續發展', '同一議題'].map((s) => (
             <button key={s} className="chip" aria-pressed={filter === s} onClick={() => set(s)}>
               {s}
             </button>
           ))}
+          <select
+            aria-label="依對讀的主要地點篩選"
+            className="atlas-input"
+            value={crossRegion}
+            onChange={(e) => nav.adjust({ crossRegion: e.target.value })}
+          >
+            <option value="">全部地區</option>
+            {pairRegions.map(({ label }) => (
+              <option key={label} value={label}>{label}</option>
+            ))}
+          </select>
           <input
             className="atlas-input"
             placeholder="搜尋問題、地點或書籍"
@@ -639,6 +651,9 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
             onChange={(t) => query(t.target.value)}
           />
         </div>
+        <small className="pair-count" role="status">
+          共 {visible.length} 題　·　地區依每題的主要地點分類
+        </small>
         <div className="pair-grid">
           {visible.map((r) => (
             <button className="pair-tile" key={r.key} onClick={() => nav.cross(r.key)}>
@@ -656,10 +671,7 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
             沒有符合的對讀。
             <button
               className="text-btn"
-              onClick={() => {
-                query('')
-                set('全部')
-              }}
+              onClick={() => nav.adjust({ shelfQuery: '', shelfKind: '', crossRegion: '' })}
             >
               重設
             </button>
@@ -738,7 +750,7 @@ export function Duplex({ pair, nav }: { pair?: Pairing; nav: Navigate }) {
         </button>
       </div>
       <h3>沿著線索繼續讀</h3>
-      {pairs
+      {worldPairs
         .filter((x) => x !== pair && x.refs.some((id) => pair.refs.includes(id)))
         .map((x) => (
           <button className="story-item" key={x.key} onClick={() => nav.cross(x.key)}>

@@ -28,6 +28,7 @@ import {
   Compass,
   Share2,
   RotateCcw,
+  RefreshCw,
   ChartNoAxesCombined,
   Globe2,
   List,
@@ -83,10 +84,11 @@ import {
 } from './AtlasBooks'
 import type { Navigate } from './AtlasBooks'
 import { entries, volumes, items, bookOf, byScope, productMap, shortName, products, topicOf } from './shelf'
-import { annualKey, themesFor, themeLabel } from './themes'
+import { annualKey, themesFor, themeLabel, layers } from './themes'
 import { formatYear } from './chronology'
 import { combineEvents, timelineRows, byline } from './events'
 import { pairs } from './connections'
+import { findPairs, worldFeatures, worldPicks } from './worldDiscovery'
 import { Filters, scopeParams, scopeLabel } from './MapFilters'
 import { metricChoices, metricFor } from './indicators'
 const pages = ['關係地圖', '議題索引', '事件年表', '知識筆記', '複習中心', '我的書庫']
@@ -142,6 +144,7 @@ function App() {
   const [selected, select] = useState('')
   const expand = (drawer: number) => setV((s) => ({ ...s, drawer }))
   const [pageNo, setPageNo] = useState(0)
+  const [featureStart, setFeatureStart] = useState(0)
   const pane = useRef<HTMLElement>(null),
     touch = useRef(0)
 
@@ -219,6 +222,7 @@ function App() {
       drawer: 0,
       shelfQuery: '',
       shelfKind: '',
+      crossRegion: '',
       differences: false,
       selection: [],
       ...changes,
@@ -525,9 +529,7 @@ function App() {
     const foundFigures = q
       ? items.flatMap((e) => e.figures.map((f, k) => ({ e, f, k })).filter((x) => figureMatch(x.f, q)))
       : []
-    const crossHits = q
-      ? pairs.filter((r) => normalize([r.title, r.place, r.common, ...r.evidence].join(' ')).includes(q))
-      : []
+    const crossHits = q ? findPairs(query) : []
     const foundBooks = volumes.filter((b) => normalize(b.title + b.author + b.edition).includes(q))
     const foundGoods = products.filter((p) => normalize(p).includes(q))
     const terms = glossaryKeys.filter((t) => matchesGloss(t, query) || normalize(defs[t] || '').includes(q)),
@@ -539,22 +541,22 @@ function App() {
           <Search />
           <input
             autoFocus
-            placeholder="搜尋地點、事件、書頁、圖表或筆記"
+            aria-label="搜尋地點、事件、書名、書頁、圖表或筆記"
+            placeholder="搜尋地點、書名或事件"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
         {!q ? (
           <>
-            <h3>選一個地方開始</h3>
-            <div className="row">
-              {['台灣', '日本', '美國', '中國', '新加坡', '烏克蘭', '巴西', '南韓', '南非']
-                .filter((p) => locations[p])
-                .map((p) => (
-                  <button className="btn" key={p} onClick={() => openPlace(p, true)}>
-                    {countries(p)}
-                  </button>
-                ))}
+            <h3>從六大洲出發</h3>
+            <div className="world-shortcuts">
+              {worldPicks.map(({ region, place }) => (
+                <button key={place} className="btn" onClick={() => openPlace(place, true)}>
+                  <small>{region}</small>
+                  {countries(place)}
+                </button>
+              ))}
             </div>
             <h3>從書中探索</h3>
             <AtlasDoors nav={nav} />
@@ -564,10 +566,18 @@ function App() {
               </span>
               <ChevronRight />
             </button>
-            {['fisheries', 'ma-xi', 'yen']
-              .map(findStory)
-              .filter(Boolean)
-              .map((s) => slice(s!))}
+            <h3>世界選讀</h3>
+            {worldPicks.map(({ region, story }) => (
+              <button className="story-item world-pick" key={story.id} onClick={() => openStory(story.id)}>
+                <span>
+                  <small>
+                    {region} · {countries(keys(story.places)[0])}　／　{countries(shortName(story.id))}
+                  </small>
+                  {countries(story.title)}
+                </span>
+                <ChevronRight size={16} />
+              </button>
+            ))}
           </>
         ) : (
           <>
@@ -601,7 +611,7 @@ function App() {
                 {crossHits.map((p) => (
                   <button key={p.key} className="story-item" onClick={() => nav.cross(p.key)}>
                     <span>
-                      <small>{p.relation}</small>
+                      <small>{p.relation} · {countries(p.place)}</small>
                       {countries(p.title)}
                     </span>
                     <ChevronRight size={16} />
@@ -1284,34 +1294,42 @@ function App() {
           {home ? (
             <footer className="home-intro">
               <div className="home-copy">
-                <h1>從世界地圖讀歷史與經濟</h1>
+                <h1>從世界地圖探索六大洲</h1>
                 <p>
-                  JT 整理 {volumes.length + 1} 本書 · 收錄至 2024 年版
+                  {volumes.length + 1} 本書 · {layers.length} 個主題 · {visible.length} 個地點
                   <span className="desktop-how">
                     <br />
-                    點選地點，沿著連線讀事件與各方觀點。
+                    點選地點，看看各地的事件如何彼此影響。
                   </span>
                 </p>
               </div>
               <section className="home-cross" aria-label="跨書對讀精選">
-                <button className="cross-head" onClick={() => nav.cross('')}>
-                  <b>跨書對讀</b>
-                  <span>
+                <div className="cross-head">
+                  <button onClick={() => nav.cross('')} aria-label="查看全部跨書對讀">
+                    <b>跨書對讀</b>
+                  </button>
+                  <button
+                    className="swap-picks"
+                    onClick={() => setFeatureStart((i) => (i + 2) % worldFeatures.length)}
+                  >
+                    <RefreshCw size={14} aria-hidden="true" /> 換一組
+                  </button>
+                  <button onClick={() => nav.cross('')}>
                     全部 {pairs.length} 題 <ChevronRight size={15} />
-                  </span>
-                </button>
-                {['bank-run', 'roses']
-                  .map((key) => pairs.find((x) => x.key === key)!)
-                  .map((x) => (
-                    <button className="cross-tease" key={x.key} onClick={() => nav.cross(x.key)}>
-                      <span>{countries(x.title)}</span>
+                  </button>
+                </div>
+                <div aria-live="polite" aria-atomic="true">
+                  {worldFeatures.slice(featureStart, featureStart + 2).map(({ key, headline }) => (
+                    <button className="cross-tease" key={key} onClick={() => nav.cross(key)}>
+                      <span>{countries(headline)}</span>
                       <ArrowUpRight size={15} />
                     </button>
                   ))}
+                </div>
               </section>
-              <button className="btn primary home-start" onClick={() => openPlace('台灣', true)}>
-                <Compass size={18} />
-                {countries('從台灣出發')}
+              <button className="btn primary home-start" onClick={() => popup('places')}>
+                <Globe2 size={19} aria-hidden="true" />
+                按洲探索
               </button>
             </footer>
           ) : (

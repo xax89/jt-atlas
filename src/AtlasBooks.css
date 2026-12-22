@@ -189,6 +189,29 @@
   display: block;
   text-align: left;
 }
+.pair-filters input {
+  flex: 1 1 185px;
+}
+.pair-count {
+  display: block;
+}
+@media (max-width: 460px) {
+  .pair-filters {
+    gap: 6px;
+  }
+  .pair-filters .chip {
+    flex: 1;
+    white-space: nowrap;
+    font-size: 14px;
+    padding: 7px 3px;
+  }
+  .pair-filters select {
+    padding-inline: 5px;
+  }
+  .pair-filters input {
+    flex-basis: 52%;
+  }
+}
 .pair-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
