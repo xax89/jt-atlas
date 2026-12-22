@@ -12,7 +12,7 @@ const scope = '#timeline'
 
 test('六段年代跳轉以事件起始年定位，篩選後不跳至別的年代', () => {
   assert.deepEqual(targets.map((t) => t.label), ['史前', '古代', '中世紀', '近代', '20 世紀', '21 世紀'])
-  assert.deepEqual(targets.map((t) => rows[t.index].year), [-14000, -3500, 701, 1500, 1903, 2001])
+  assert.deepEqual(targets.map((t) => rows[t.index].year), [-14000, -3500, 601, 1500, 1903, 2001])
   const dates = [-3501, -3500, 499, 500, 1499, 1500, 1900, 1901, 2000, 2001]
   assert.deepEqual(eraTargets(dates.map((year) => ({ year }))).map((t) => t.index), [0, 1, 3, 5, 7, 9])
   const recent = rows.filter((r) => r.year > 2000)

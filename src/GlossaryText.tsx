@@ -17,6 +17,7 @@ const pictures = new Map<string, Picture>(
   Object.entries(images).map(([name, picture]) => [canonicalTerm(name), picture]),
 )
 const names = new Set([
+  '麥哲倫',
   '宮崎正勝',
   '哈拉瑞',
   '達利歐',

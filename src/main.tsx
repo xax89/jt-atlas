@@ -403,6 +403,7 @@ function App() {
   const nav: Navigate = {
     back,
     map: openStory,
+    volumeScope: (code, tab) => go({ books: [code], tab }, true),
     place: (p) => (v.mode === 'supply' ? go({ product: v.commodity, place: p }, true) : openPlace(p, true)),
     state: v,
     adjust: (changes) => setV((prev) => ({ ...prev, ...changes })),

@@ -53,6 +53,7 @@ import { findStory, normalize, unique, period } from './model'
 import type { Doc } from './model'
 import { pageIndex, reading } from './readingIndex'
 import { productGroups, sourceNote, supplyChain } from './supply'
+import { HistoryRoutes } from './HistoryRoutes'
 import './AtlasBooks.css'
 import './Supply.css'
 
@@ -70,6 +71,7 @@ export type Navigate = {
   cross: (key: string) => void
   products: (name?: string) => void
   map: (id: string) => void
+  volumeScope: (code: string, tab: 0 | 2) => void
   place: (name: string) => void
   charts: () => void
   library: () => void
@@ -140,6 +142,7 @@ const icons: Record<string, typeof BookMarked> = {
   g: Globe2,
   h: BookOpen,
   i: BookOpen,
+  j: Globe2,
 }
 export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; personal: boolean }) {
   return (
@@ -174,6 +177,12 @@ export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; pers
                 <button className="btn primary" onClick={() => nav.source(b.entries[0].id)}>
                   打開目錄
                 </button>
+                {b.code === 'j' && (
+                  <>
+                    <button className="text-btn" onClick={() => nav.volumeScope(b.code, 0)}>本書地圖</button>
+                    <button className="text-btn" onClick={() => nav.volumeScope(b.code, 2)}>本書年表</button>
+                  </>
+                )}
                 {resume && (
                   <button className="text-btn" onClick={() => nav.source(resume.id)}>
                     接續閱讀
@@ -400,7 +409,10 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
                   }}
                 >
                   {countries(r.title)}
-                  <small>{r.figures.length ? '圖表 ' + r.figures.length : '閱讀'}</small>
+                  <small>
+                    {/^j-\d\d$/.test(r.id) && r.id !== 'j-00' && '關鍵 ' + Number(r.id.slice(2)) + ' · '}
+                    {r.figures.length ? '圖表 ' + r.figures.length : '閱讀'}
+                  </small>
                 </button>
               </div>
             ))}
@@ -410,6 +422,20 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
         <article className="sheet-paper editorial volume-paper" key={id}>
           {turn}
           <div className="sheet-meta">{countries(e.chapter)}</div>
+          {b.code === 'j' && (
+            <div className="history-shortcuts">
+              {id !== 'j-00' && <button onClick={() => nav.source('j-00')}>卷首圖讀</button>}
+              <button onClick={() => nav.volumeScope('j', 0)}>本書地圖</button>
+              <button onClick={() => nav.volumeScope('j', 2)}>本書年表</button>
+              <select aria-label="直達 35 個關鍵" value={id !== 'j-00' && /^j-\d\d$/.test(id) ? id : ''}
+                onChange={(ev) => nav.source(ev.target.value)}>
+                <option disabled value="">直達 35 個關鍵</option>
+                {b.entries.filter((r) => /^j-\d\d$/.test(r.id) && r.id !== 'j-00').map((r) => (
+                  <option key={r.id} value={r.id}>{r.id.slice(2)}　{r.title}</option>
+                ))}
+              </select>
+            </div>
+          )}
           {themesFor(e.id).length > 0 && (
             <div className="theme-row">
               {themesFor(e.id).map((t) => (
@@ -444,12 +470,13 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
           <p>
             <b>書中記載</b>　{rich(e.summary)}
           </p>
+          {id === 'j-00' && <HistoryRoutes nav={nav} />}
           <details className="guide-detail">
             <summary>來源與版本</summary>
             <p>{countries(cite)}</p>
             <p>
               <GlossaryText text={b.author} /> ·{' '}
-              {b.code === 'd'
+              {b.code === 'd' || b.code === 'j'
                 ? '書頁依印刷頁碼，PDF 頁次另列。'
                 : b.code === 'f'
                   ? '頁碼沿用電子書內建標記，裝置分頁可能不同。'
@@ -475,6 +502,9 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
               {data.caution && (
                 <div className="sheet-note">
                   <b>校註</b>　<GlossaryText text={data.caution} />
+                  {data.verification?.map(({ source, url }) => (
+                    <a key={url} href={url} target="_blank" rel="noreferrer"> {source} ↗</a>
+                  ))}
                   {data.guide?.correctionUrl && (
                     <a href={data.guide.correctionUrl} target="_blank" rel="noreferrer">查核來源 ↗</a>
                   )}

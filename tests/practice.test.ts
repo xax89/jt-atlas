@@ -17,11 +17,11 @@ import { reasoning, recall, chapterReview } from '../src/cardPrompts'
 
 const ids = (cards: Card[]) => cards.map((c) => c.id)
 const setOfIds = (cards: Card[]) => new Set(ids(cards))
-const bookCodes = new Set(['w', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'])
+const bookCodes = new Set(['w', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'])
 const tied = () => 0
 const byId = new Map(fullDeck.map((c) => [c.id, c]))
 
-test('預設十五張，保留三種自評。預設輪次涵蓋十書，地圖和角色題不會淹沒其他題型', () => {
+test('預設十五張，保留三種自評。預設輪次涵蓋十一書，地圖和角色題不會淹沒其他題型', () => {
   assert.equal(defaultPracticeSize, 15)
   assert.deepEqual(practiceSizes, [10, 15, 20])
   assert.deepEqual(grades, ['忘記', '還不熟', '已熟悉'])
@@ -65,7 +65,7 @@ test('只抽篩選範圍內的卡，保留已選的首張，數量不足時不�
   assert.equal(practiceBatch(fullDeck.filter(isCrossBook), 20).length, 20)
 })
 
-test('十書問答都有具體問題，保留 2020 年版原有問答與因果題的識別碼', () => {
+test('十一書問答都有具體問題，保留 2020 年版原有問答與因果題的識別碼', () => {
   const storiesById = new Set(allStories.map((s) => s.id))
   for (const id of [...Object.keys(recall), ...Object.keys(reasoning)]) assert(storiesById.has(id), id)
   for (const s of allStories) {

@@ -189,6 +189,18 @@ export const recall: Record<string, string> = {
 // A missing answer here means use the matching 2020 event's detailed
 // explanation. Additional prompts carry the specific supported inference.
 export const reasoning: Record<string, [string, string?]> = {
+  'j-wars': [
+    '為何一國停止提供資金，其他國家的還款也可能受影響？',
+    '德國要付賠款給英法，英法又要還戰債給美國。美國若減少對德融資，另外兩段付款也可能吃緊。',
+  ],
+  'j-sugar': [
+    '為什麼只沿跨洋三角形讀圖，會低估種植園的依賴關係？',
+    '圖上還有北美殖民地往加勒比海運糧的支線。種植區需要補給，僅看糖的出口線會漏掉維持當地生活的物資。',
+  ],
+  'j-wind': [
+    '同一條印度洋航線來回，為什麼可能要在港口等幾個月？',
+    '季風隨季節改變，回程順風可能要等到另一個季節。等風期間就需要能停泊和補給的港口。',
+  ],
   'g-03': [
     '為什麼金銀可以存在銀行裡，市面上卻有更多承諾兌回金銀的票據？',
     '商人存入金銀後可用票據付款。銀行再把資金貸出，對外承諾兌付的總額就可能高於庫存金銀的價值。',
@@ -666,5 +678,25 @@ export const comparisons: [string, string, string, string, string, string, strin
     'h-21',
     '歷史記憶',
     '刺殺與後來的紀念活動發生於不同年代，各有政治背景。',
+  ],
+  [
+    'two-sea-times',
+    '同一次通往印度洋的航行，季風和港口各決定了什麼？',
+    'j-wind',
+    '風向與時機',
+    '季節改變風向，去程和回程各有適合開船的時段。',
+    'd-05',
+    '商路與轉運',
+    '波斯灣一帶的航運能把巴格達商人接到南亞與東亞市場。',
+  ],
+  [
+    'two-silver-routes',
+    '為何要分開看麥哲倫船隊的西航和馬尼拉的白銀貿易？',
+    'j-sail',
+    '航路',
+    '遠征船隊繞行南美洲南端，再進入太平洋。',
+    'd-13',
+    '交易',
+    '後來商人用美洲銀購買中國貨，馬尼拉成了轉運地。',
   ],
 ]

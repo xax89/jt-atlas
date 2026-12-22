@@ -56,7 +56,7 @@ test('詞條不會拆散國名、古國與網址，七書版的對照詞可搜�
   )
   assert.deepEqual(
     parts.filter((t) => t.term).map((t) => t.term),
-    ['國債'],
+    ['蒙古帝國', '國債'],
   )
   assert(
     !glossParts('人們大都知道道瓊斯和一千瓦特。').some(

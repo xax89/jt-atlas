@@ -25,7 +25,7 @@ import { pageIndex } from '../src/readingIndex'
 import { metricFor, metricChoices } from '../src/indicators'
 import { isValidPlot } from '../src/chartModel'
 
-test('九本增訂書目的目錄、章檔、知識、圖說與地名逐筆對應', () => {
+test('十本增訂書目的目錄、章檔、知識、圖說與地名逐筆對應', () => {
   assert.deepEqual(
     volumes.map((v) => [v.entries.length, v.packs.length, v.entries.flatMap((e) => e.figures).length]),
     [
@@ -38,10 +38,11 @@ test('九本增訂書目的目錄、章檔、知識、圖說與地名逐筆對�
       [16, 16, 9],
       [24, 24, 0],
       [24, 24, 1],
+      [70, 10, 32],
     ],
   )
   assert.equal(entries.size, items.length)
-  assert.equal(new Set(allStories.map((s) => s.id)).size, 656)
+  assert.equal(new Set(allStories.map((s) => s.id)).size, 726)
   for (let n = 1; n <= 83; n++) assert(entries.has('b-' + String(n).padStart(2, '0')))
   for (let n = 1; n <= 14; n++) assert(entries.has('b-app-' + String(n).padStart(2, '0')))
   for (const v of volumes) {
@@ -153,12 +154,12 @@ test('每張互動圖的資料表、單位、數值及指標地圖一致', () =>
         plots++
       })
   }
-  assert.deepEqual([plots, tables, text, paired], [125, 78, 1945, 1])
+  assert.deepEqual([plots, tables, text, paired], [129, 98, 1953, 1])
   assert(Object.keys(metricChoices).length > 60)
 })
 
 test('跨書對讀與跨書卡出處齊全，手改和刪卡在重建時保留', () => {
-  assert.equal(pairs.length, 48)
+  assert.equal(pairs.length, 58)
   assert.equal(new Set(pairs.map((p) => p.key)).size, pairs.length)
   assert.equal(fullDeck.length, new Set(fullDeck.map((c) => c.id)).size)
   assert.equal(crossCards.length, pairs.length)

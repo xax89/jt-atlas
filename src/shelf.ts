@@ -35,6 +35,7 @@ export type ReadingBody = {
   view?: string
   caution?: string
   figures: Figure[]
+  verification?: { source: string; url: string }[]
   guide?: {
     part: string
     illustrations: [afterParagraph: number, caption: string][]

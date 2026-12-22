@@ -4,20 +4,20 @@
 
 [開啟網站](https://xax89.github.io/jt-atlas/)
 
-## 十書合讀
+## 十一書合讀
 
-JT Atlas 3.1 收錄 209 個地點、140 則事件和 516 篇跨領域知識，保留各書的版本、作者觀點與統計年份。同一事件有多個來源時，地圖和年表整合顯示，書庫仍可逐篇開啟。
+JT Atlas 3.2 收錄 209 個地點、140 則事件和 586 篇跨領域知識，保留各書的版本、作者觀點與統計年份。同一事件有多個來源時，地圖和年表整合顯示，書庫仍可逐篇開啟。
 
-在地圖或年表開啟「圖層與時間」，可複選十個主題。任一主題符合就會列入，再按所選書籍、年份和地點縮小範圍。西元前年份可輸入負數。下表以未合併的 656 篇計算，同一篇可列入多個主題。
+在地圖或年表開啟「圖層與時間」，可複選十個主題。任一主題符合就會列入，再按所選書籍、年份和地點縮小範圍。西元前年份可輸入負數。下表以未合併的 726 篇計算，同一篇可列入多個主題。
 
 | 原有主題 | 篇數 | 新主題 | 篇數 |
 |---|---:|---|---:|
-| [政治](https://xax89.github.io/jt-atlas/#layers=政治) | 263 | [🌋 自然地理](https://xax89.github.io/jt-atlas/#layers=自然地理) | 91 |
-| [經濟](https://xax89.github.io/jt-atlas/#layers=經濟) | 415 | [🏛️ 文明與制度](https://xax89.github.io/jt-atlas/#layers=文明與制度) | 257 |
-| [能源](https://xax89.github.io/jt-atlas/#layers=能源) | 84 | [🔬 科技演進](https://xax89.github.io/jt-atlas/#layers=科技演進) | 135 |
-| [人口](https://xax89.github.io/jt-atlas/#layers=人口) | 120 | [🎭 社會文化](https://xax89.github.io/jt-atlas/#layers=社會文化) | 236 |
-| [產業](https://xax89.github.io/jt-atlas/#layers=產業) | 261 | | |
-| [歷史](https://xax89.github.io/jt-atlas/#layers=歷史) | 366 | | |
+| [政治](https://xax89.github.io/jt-atlas/#layers=政治) | 302 | [🌋 自然地理](https://xax89.github.io/jt-atlas/#layers=自然地理) | 109 |
+| [經濟](https://xax89.github.io/jt-atlas/#layers=經濟) | 455 | [🏛️ 文明與制度](https://xax89.github.io/jt-atlas/#layers=文明與制度) | 292 |
+| [能源](https://xax89.github.io/jt-atlas/#layers=能源) | 87 | [🔬 科技演進](https://xax89.github.io/jt-atlas/#layers=科技演進) | 154 |
+| [人口](https://xax89.github.io/jt-atlas/#layers=人口) | 134 | [🎭 社會文化](https://xax89.github.io/jt-atlas/#layers=社會文化) | 249 |
+| [產業](https://xax89.github.io/jt-atlas/#layers=產業) | 282 | | |
+| [歷史](https://xax89.github.io/jt-atlas/#layers=歷史) | 435 | | |
 
 | 新增書目 | 知識篇數 | 圖表與解讀 | 試讀 |
 |---|---:|---:|---|
@@ -30,12 +30,15 @@ JT Atlas 3.1 收錄 209 個地點、140 則事件和 516 篇跨領域知識，�
 | 瑞．達利歐《變化中的世界秩序》，2022 年繁中初版 | 16 | 9 | [阿姆斯特丹的遠洋貿易](https://xax89.github.io/jt-atlas/#read=g-09) |
 | 蔡增家《上一堂最好玩的日本學》，2017 年電子版 | 24 | 0 | [日本租屋的禮金](https://xax89.github.io/jt-atlas/#read=h-14) |
 | 蔡增家《上一堂最好玩的韓國學》，2017 年電子版 | 24 | 1 | [財閥與職涯選擇](https://xax89.github.io/jt-atlas/#read=i-09) |
+| 宮崎正勝《35個影響歷史的關鍵大事》，賴詩韻譯，2018 年繁中初版、2019 年三刷 | 70 | 32 | [沿著地圖讀歷史](https://xax89.github.io/jt-atlas/#read=j-00) |
 
-三本書包含 64 篇章節導讀與問答，《變化中的世界秩序》含兩篇附錄。章內「原書定位」另列 276 筆插圖位置，供對照電子書，未重製原圖。可從[日本禮金與南韓全租押金](https://xax89.github.io/jt-atlas/#cross=atlas-rent)或[荷蘭東印度公司的籌資與特許權](https://xax89.github.io/jt-atlas/#cross=atlas-voyage)開始跨書比較。
+《35個影響歷史的關鍵大事》按 412 頁 PDF 編排成卷首和九章，含 35 篇關鍵大事、26 篇延伸與 9 篇卷首導讀。卷首可切換八個地圖主題，點地名看角色，再從篇內選單跳到任一關鍵大事。現代地圖只供定位，連線表示文中關係或比較。[本書年表](https://xax89.github.io/jt-atlas/#timeline&books=j)只列有明確年代範圍的篇目。可比較[各地鐵路擴張](https://xax89.github.io/jt-atlas/#read=j-23&figure=0)，或閱讀[跨洋航行的年代校註](https://xax89.github.io/jt-atlas/#read=j-17)。
 
-- [跨書對讀](https://xax89.github.io/jt-atlas/#cross=)提供 48 個問題，每題附有可回查的來源和跨書卡。由[石油禁運](https://xax89.github.io/jt-atlas/#cross=embargo)延伸到[玫瑰產區與溫室成本](https://xax89.github.io/jt-atlas/#cross=roses)，可看到戰事、園藝、貿易和產業的時間差。
+《變化中的世界秩序》與日韓兩書包含 64 篇章節導讀與問答，《變化中的世界秩序》含兩篇附錄。章內「原書定位」另列 276 筆插圖位置，供對照電子書，未重製原圖。可從[日本禮金與南韓全租押金](https://xax89.github.io/jt-atlas/#cross=atlas-rent)或[荷蘭東印度公司的籌資與特許權](https://xax89.github.io/jt-atlas/#cross=atlas-voyage)開始跨書比較。
+
+- [跨書對讀](https://xax89.github.io/jt-atlas/#cross=)提供 58 個問題，每題附有可回查的來源和跨書卡。由[石油禁運](https://xax89.github.io/jt-atlas/#cross=embargo)延伸到[玫瑰產區與溫室成本](https://xax89.github.io/jt-atlas/#cross=roses)，可看到戰事、園藝、貿易和產業的時間差。
 - [商品供應鏈](https://xax89.github.io/jt-atlas/#supply=黃豆)收錄 48 個商品或類別。實際流向與並列比較分開表示，等寬線條不表示運量或航道。原料與成品依書中案例分開。
-- [跨書圖表集](https://xax89.github.io/jt-atlas/#figures=all)有 2,190 項，含 147 張互動圖、98 張比較表與 1,945 則文字解讀。《債務危機》含 1,705 個子圖判讀和一張跨案圖，94 個可比較數值保留正負號與零，另外兩段因起迄不清而留空。原書多圖合版會分開解讀，也有根據正文數字另繪的圖表。
+- [跨書圖表集](https://xax89.github.io/jt-atlas/#figures=all)有 2,222 項，含 151 張互動圖、118 張比較表與 1,953 則文字解讀。《債務危機》含 1,705 個子圖判讀和一張跨案圖，94 個可比較數值保留正負號與零，另外兩段因起迄不清而留空。原書多圖合版會分開解讀，也有根據正文數字另繪的圖表。
 - 原始電子書的重排頁數隨裝置而變，站上依章節、題號、段落或圖號定位。讀值有疑義時另附說明，未標值的曲線保留方向和趨勢。內容保留出版時的觀察，未用最新統計覆蓋。
 
 ## 首本書
@@ -61,7 +64,7 @@ JT Atlas 3.1 收錄 209 個地點、140 則事件和 516 篇跨領域知識，�
 - 個人功能有單機與登入模式。單機資料不會自動上傳。僅在自己的裝置保留離線私人資料。登入方式依 Supabase 的實際設定顯示。
 - 卡庫從事件欄位依規則建立。可以另加、修改、隱藏或刪除，預設練習 15 張，可改選 10 或 20 張，只在主動練習時記錄自評。
 - 記憶地圖僅採用以該地為考點的有效卡。已評卡至少一半「忘記」顯示紅色，全部有效卡均「已熟悉」顯示綠色，其餘有評分的地點為黃色「還不熟」。未自評不著色，閱讀進度另計。不排定複習日期。
-- 在「我的書庫」下載離線資料。地圖、2020 年版、索引和卡庫為共用檔案。另九本可按書或按章儲存，共 138 個章節檔案。下載完成並核對檔案後才切換離線版本。私有資料和登入請求不進入公開快取。
+- 在「我的書庫」下載離線資料。地圖、2020 年版、索引和卡庫為共用檔案。另十本可按書或按章儲存，共 148 個章節檔案。更新既有離線書單會保留原本的選擇，新書須另外下載。下載完成並核對檔案後才切換離線版本。私有資料和登入請求不進入公開快取。
 
 ## 本機開發與發布
 
