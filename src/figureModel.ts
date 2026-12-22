@@ -52,11 +52,16 @@ export function makePlot(f: Figure): Plot | undefined {
       slices: rows.map(([label, share]) => ({ label, share })),
     }
   if (f.kind === 'line') {
-    const points = rows.map(([label, value]) => ({ year: Number(label), value }))
+    const ordinal = /^第\s*(\d+)\s*年$/u
+    const relativeYears = rows.every(([label]) => ordinal.test(label))
+    const points = rows.map(([label, value]) => ({
+      year: Number(relativeYears ? ordinal.exec(label)?.[1] : label),
+      value,
+    }))
     const n = Math.max(...points.map((p) => p.value))
     const magnitude = 10 ** Math.floor(Math.log10(n || 1))
     const step = ([0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10].find((x) => n <= x * magnitude * 5) || 1) * magnitude
-    return { kind: '折線圖', step, unit, points }
+    return { kind: '折線圖', step, unit, points, relativeYears }
   }
 }
 export function asMetric(f: Figure) {

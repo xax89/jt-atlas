@@ -53,6 +53,7 @@ import { findStory, normalize, unique, period } from './model'
 import type { Doc } from './model'
 import { pageIndex, reading } from './readingIndex'
 import { productGroups, sourceNote, supplyChain } from './supply'
+import { BookPath, bookPaths, PacificSection, IndicatorComparison } from './BookPaths'
 import { HistoryRoutes } from './HistoryRoutes'
 import './AtlasBooks.css'
 import './Supply.css'
@@ -71,6 +72,7 @@ export type Navigate = {
   cross: (key: string) => void
   products: (name?: string) => void
   map: (id: string) => void
+  volumeFigures: (code: string) => void
   volumeScope: (code: string, tab: 0 | 2) => void
   place: (name: string) => void
   charts: () => void
@@ -143,6 +145,9 @@ const icons: Record<string, typeof BookMarked> = {
   h: BookOpen,
   i: BookOpen,
   j: Globe2,
+  k: Globe2,
+  l: BookOpen,
+  m: ChartNoAxesCombined,
 }
 export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; personal: boolean }) {
   return (
@@ -157,6 +162,7 @@ export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; pers
               Number((data['trail:' + a.id] as { date: number }).date),
           )[0]
         const figureCount = b.entries.reduce((n, e) => n + e.figures.length, 0)
+        const path = bookPaths[b.code]
         const Icon = icons[b.code] || BookMarked
         return (
           <section key={b.code} className={'shelf-' + b.code}>
@@ -165,10 +171,16 @@ export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; pers
               <small>VOL. {String(i + 2).padStart(2, '0')}</small>
             </div>
             <h2>{b.title}</h2>
+            {b.originalTitle && <small lang="en">{b.originalTitle}</small>}
             <p>
               <GlossaryText text={b.author} /> · <GlossaryText text={b.edition} />
             </p>
             <div>
+              {path && (
+                <button className="book-start" onClick={() => nav.source(path.stops[0][0])}>
+                  從{path.title}開始 <ArrowUpRight size={18} />
+                </button>
+              )}
               <small>
                 {b.entries.length} 篇{figureCount > 0 && ' · ' + figureCount + ' 則圖表解讀'}
               </small>
@@ -177,7 +189,7 @@ export function Stacks({ nav, data, personal }: { nav: Navigate; data: Doc; pers
                 <button className="btn primary" onClick={() => nav.source(b.entries[0].id)}>
                   打開目錄
                 </button>
-                {b.code === 'j' && (
+                {(b.code === 'j' || path) && (
                   <>
                     <button className="text-btn" onClick={() => nav.volumeScope(b.code, 0)}>本書地圖</button>
                     <button className="text-btn" onClick={() => nav.volumeScope(b.code, 2)}>本書年表</button>
@@ -388,7 +400,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
           <select aria-label="跳到章節" value={id} onChange={(ev) => nav.source(ev.target.value)}>
             {b.entries.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.ref} · {r.title}
+                {bookPaths[b.code] ? r.title + ' · ' + r.ref : r.ref + ' · ' + r.title}
               </option>
             ))}
           </select>
@@ -417,6 +429,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
         <article className="sheet-paper editorial volume-paper" key={id}>
           {turn}
           <div className="sheet-meta">{countries(e.chapter)}</div>
+          <BookPath id={id} nav={nav} />
           {b.code === 'j' && (
             <div className="history-shortcuts">
               {id !== 'j-00' && <button onClick={() => nav.source('j-00')}>卷首圖讀</button>}
@@ -443,7 +456,7 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
           </h1>
           <small>
             {countries(hasChapterPrefix ? e.ref.slice(e.chapter.length + 1) : e.ref)}
-            {(!hasChapterPrefix || e.years.length > 0) && '　·　' + displayDate(e)}
+            {((!hasChapterPrefix && !bookPaths[b.code]) || e.years.length > 0) && '　·　' + displayDate(e)}
           </small>
           <div className="row volume-tools">
             {Object.keys(e.places).length > 0 && (
@@ -465,13 +478,16 @@ export function BookReader({ id, figure, nav, rich, star, make, progress }: Read
           <p>
             <b>書中記載</b>　{rich(e.summary)}
           </p>
-          {id === 'j-00' && <HistoryRoutes nav={nav} />}
+          {['j-00', 'k-23', 'l-12'].includes(id) && <HistoryRoutes nav={nav} entry={id} />}
+          {id === 'k-27a' && <PacificSection />}
+          {(id === 'm-03' || id === 'm-25') && <IndicatorComparison id={id} nav={nav} />}
           <details className="guide-detail">
             <summary>來源與版本</summary>
             <p>{countries(cite)}</p>
+            {b.originalTitle && <p lang="en">{b.originalTitle}</p>}
             <p>
               <GlossaryText text={b.author} /> ·{' '}
-              {b.code === 'd' || b.code === 'j'
+              {b.code === 'd' || b.code === 'j' || bookPaths[b.code]
                 ? '書頁依印刷頁碼，PDF 頁次另列。'
                 : b.code === 'f'
                   ? '頁碼沿用電子書內建標記，裝置分頁可能不同。'

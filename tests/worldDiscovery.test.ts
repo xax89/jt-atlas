@@ -21,7 +21,7 @@ test('六洲搜尋捷徑和選讀各涵蓋每洲，並能開啟對應的地點�
   assert.equal(new Set(worldPicks.map((p) => bookOf(p.story.id))).size, six.length)
 })
 
-test('首頁三組連結對應對讀前六題，涵蓋十一書六洲，保留全部原文與舊網址', () => {
+test('首頁三組連結對應對讀前六題，涵蓋十四書六洲，保留全部原文與舊網址', () => {
   assert.equal(worldFeatures.length, 6)
   const opening = worldPairs.slice(0, 6)
   assert.deepEqual(opening.map((p) => p.key), worldFeatures.map((p) => p.key))

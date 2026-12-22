@@ -86,7 +86,18 @@
   font-weight: 650;
   white-space: nowrap;
 }
+.atlas-zero {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: #354a41;
+}
+.atlas-rail i.loss {
+  background: #aa482c;
+}
 .atlas-rail {
+  position: relative;
   display: block;
   height: 14px;
   background: var(--track);
@@ -538,12 +549,35 @@
   .atlas-pair > .row {
     font-size: 14px;
   }
-  .atlas-line:has(.atlas-point:nth-of-type(5)) .atlas-point:nth-of-type(4) strong {
+  .atlas-line:not([data-ordinal]):has(.atlas-point:nth-of-type(5)) .atlas-point:nth-of-type(4) strong {
     right: 7px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .atlas-ring path {
     transition: none;
+  }
+}
+
+/* Six short ordinal labels fit a phone. Longer calendar series still scroll. */
+.volume-scroll .atlas-line[data-ordinal] {
+  min-width: 160px;
+  margin-inline: 47px 22px;
+  margin-bottom: 54px;
+}
+.volume-scroll .atlas-line[data-ordinal] .atlas-year:last-child {
+  top: calc(100% + 24px);
+}
+@container (max-width: 315px) {
+  .volume-scroll .atlas-line[data-ordinal] button {
+    width: 32px;
+  }
+  .volume-scroll .atlas-line[data-ordinal] .atlas-point strong {
+    font-size: 12px;
+    right: auto;
+  }
+  .volume-scroll .atlas-line[data-ordinal] .atlas-gridline small {
+    font-size: 12px;
+    right: calc(100% + 19px);
   }
 }

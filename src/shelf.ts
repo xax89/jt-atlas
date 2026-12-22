@@ -58,6 +58,7 @@ export type Item = {
   figures: Omit<Figure, 'data' | 'note'>[]
 }
 export type Volume = {
+  originalTitle?: string
   title: string
   code: string
   author: string

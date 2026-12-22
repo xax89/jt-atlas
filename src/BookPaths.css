@@ -1,0 +1,71 @@
+.shelf-k { --spine: #247578; }
+.shelf-l { --spine: #875339; }
+.shelf-m { --spine: #4a5378; }
+.book-stacks .book-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  text-align: left;
+  color: var(--spine);
+  border-block: 1px solid var(--line);
+  font-weight: bold;
+  margin-bottom: 14px;
+  padding: 8px 0;
+}
+.book-stacks .book-start svg {
+  flex: none;
+}
+.book-stacks .book-start:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.history-routes.book-lab .history-tabs {
+  display: flex;
+  gap: 6px;
+}
+.book-lab .history-tabs button {
+  flex: 1;
+  min-height: 44px;
+}
+.book-lab .history-places button { font-size: .94rem; }
+.book-lab p { margin: .8rem 0; }
+.book-lab a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}
+.pacific-section {
+  display: block;
+  width: 100%;
+  max-width: 580px;
+  margin-inline: auto;
+  font-size: 14px;
+  text-anchor: middle;
+  font-weight: 600;
+  fill: #183c38;
+  border-radius: 5px;
+}
+.book-lab .metric-difference {
+  display: block;
+  margin-top: .35rem;
+  line-height: 1.65;
+}
+
+/* Chapter maps have no overlapping bottom panel. */
+.history-map .jt-geo-narrow .jt-geo-tools {
+  bottom: 7px;
+  right: 7px;
+}
+.history-map .jt-geo-narrow .jt-geo-tools button {
+  height: 40px;
+  width: 40px;
+}
+.history-routes:has(.history-tabs button:nth-child(9)) .history-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 370px) {
+  .history-routes:has(.history-tabs button:nth-child(9)) .history-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

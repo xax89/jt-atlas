@@ -403,6 +403,7 @@ function App() {
   const nav: Navigate = {
     back,
     map: openStory,
+    volumeFigures: (code) => go({ tab: 1, books: [code], mode: 'figures' }, true),
     volumeScope: (code, tab) => go({ books: [code], tab }, true),
     place: (p) => (v.mode === 'supply' ? go({ product: v.commodity, place: p }, true) : openPlace(p, true)),
     state: v,
@@ -548,7 +549,7 @@ function App() {
     const q = normalize(query)
     const groups = searchCatalog(query)
     const legacyBook = normalize('圖解簡明世界局勢 易博士 2020 年版').includes(q)
-    const foundBooks = volumes.filter((b) => normalize(b.title + b.author + b.edition).includes(q))
+    const foundBooks = volumes.filter((b) => normalize(b.title + b.author + b.edition + (b.originalTitle || '')).includes(q))
     const privateList = personal && q ? notes.filter((n) => normalize(n.body + n.title + n.tag).includes(q)) : []
     const personalMatches = personal && q
       ? cards.filter((c) => data['card:' + c.id] && normalize(c.q + c.a).includes(q))

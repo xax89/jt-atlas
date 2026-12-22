@@ -47,6 +47,17 @@ const matcher = new RegExp(terms.join('|'), 'gu')
 const segmenter =
   typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-Hant', { granularity: 'word' }) : undefined
 
+// Avoid turning everyday verbs or economic metaphors into physics definitions.
+const scientificContext = new Map<string, RegExp>([
+  ['速度', /速率|位移|距離|運動|物體|重力|加速|公尺|公里|秒|波速|光速|流速|風速|板塊|移動/],
+  ['密度', /物質|體積|質量|水溫|液體|固體|氣體|岩石|浮力|空氣|海水|大氣/],
+  ['動能', /動量|位能|機械能|運動|能量|動力|速度|質量|發電機/],
+  ['合力', /作用力|加速度|牛頓|平衡力|受力|摩擦力/],
+  ['擴散', /細胞|濃度|分子|粒子|滲透|氣體|溶液|半透膜/],
+  ['頻率', /波長|振動|頻譜|赫茲|音調|電磁波|聲波/],
+  ['振幅', /波長|振動|頻率|聲波|地震波/],
+])
+
 export type GlossPart = { text: string; term?: string; suffix?: string; supplied?: boolean }
 export function glossParts(text: string, seen = new Set<string>()): GlossPart[] {
   const result: GlossPart[] = []
@@ -62,6 +73,14 @@ export function glossParts(text: string, seen = new Set<string>()): GlossPart[] 
     if (titles.some((t) => t.index < at && at < t.index + t[0].length && key.length < t[0].length - 2))
       continue
     if (key === '年金' && /[0-9]\s*$/u.test(text.slice(0, at)) && text[at + 2] === '融') continue
+    if (key === '海嘯' && text.slice(0, at).endsWith('金融')) continue
+    if (key === '雨影' && text[at + 2] === '響') continue
+    if (key === '功率' && text[at - 1] === '成') continue
+    if (key === '動能' && /成長|發展|經濟|復甦|出口|增長|活動$/.test(text.slice(Math.max(0, at - 2), at))) continue
+    if (key === '動量' && text[at + 2] === '產') continue
+    if (key === '相變' && text[at - 1] === '互') continue
+    const context = scientificContext.get(key)
+    if (text !== key && context && !context.test(text)) continue
     if (key === '新政' && text[at + 2] === '府') continue
     if ((key === '外資' || key === '外債') && text[at - 1] === '海') continue
     breaks ??= protectedNameBreaks(text)

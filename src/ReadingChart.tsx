@@ -34,7 +34,10 @@ function Switch({
 function BarPlot({ plot }: { plot: Of<'橫條圖'> }) {
   const [metric, setMetric] = useState(0)
   const active = plot.metrics[metric]
-  const max = Math.max(...active.bars.map((x) => x.value))
+  const values = active.bars.map((x) => x.value)
+  const min = Math.min(0, ...values)
+  const max = Math.max(0, ...values)
+  const range = max - min
   return (
     <>
       <div className="atlas-plot-tools">
@@ -52,6 +55,7 @@ function BarPlot({ plot }: { plot: Of<'橫條圖'> }) {
           {countries(plot.context)} · {countries(active.unit)}
         </small>
       </div>
+      {min < 0 && <small>以直線為零，負值向左，正值向右。</small>}
       <div className="atlas-rank" aria-live="polite">
         {active.bars.map((b) => (
           <div key={b.label} className="atlas-bar">
@@ -60,7 +64,11 @@ function BarPlot({ plot }: { plot: Of<'橫條圖'> }) {
               {b.detail && <small>{countries(b.detail)}</small>}
             </div>
             <span className="atlas-rail" aria-hidden="true">
-              <i className={b.value === max ? 'peak' : ''} style={{ width: width(b.value, max) }} />
+              {min < 0 && <span className="atlas-zero" style={{ left: width(-min, range) }} />}
+              <i
+                className={b.value < 0 ? 'loss' : b.value === max ? 'peak' : ''}
+                style={{ marginLeft: width(Math.min(0, b.value) - min, range), width: width(Math.abs(b.value), range) }}
+              />
             </span>
             <strong>{b.shown}</strong>
           </div>
@@ -149,6 +157,7 @@ function TariffPlot({ plot }: { plot: Of<'分組長條圖'> }) {
 
 function LinePlot({ plot }: { plot: Of<'折線圖'> }) {
   const { points, step, unit } = plot
+  const describeYear = (year: number) => (plot.relativeYears ? '第 ' : '') + year + ' 年'
   const [selected, setSelected] = useState(points.length - 1)
   const id = useId().replaceAll(':', '')
   const top = Math.ceil(Math.max(...points.map((d) => d.value)) / step) * step || step
@@ -168,11 +177,11 @@ function LinePlot({ plot }: { plot: Of<'折線圖'> }) {
     <>
       <div className="atlas-plot-tools">
         <b>
-          {from}–{to} 年
+          {plot.relativeYears && '第 '}{from}–{to} 年
         </b>
-        <small>{unit === '億元' ? '新台幣（億元）' : countries(unit)} · 點選年份看變化</small>
+        <small>{unit === '億元' ? '新台幣（億元）' : countries(unit)} · 點選{plot.relativeYears ? '年次' : '年份'}看變化</small>
       </div>
-      <div className="atlas-line" role="group" aria-label="各年數值">
+      <div className="atlas-line" data-ordinal={plot.relativeYears || undefined} role="group" aria-label="各年數值">
         {ticks.map((t) => (
           <span className="atlas-gridline" key={t} style={{ bottom: width(t, top) }}>
             <small>{formatValue(t)}</small>
@@ -199,7 +208,7 @@ function LinePlot({ plot }: { plot: Of<'折線圖'> }) {
             className="atlas-point"
             type="button"
             key={year}
-            aria-label={year + ' 年，' + formatValue(value) + ' ' + unit}
+            aria-label={describeYear(year) + '，' + formatValue(value) + ' ' + unit}
             aria-pressed={selected === i}
             onClick={() => setSelected(i)}
             style={{ left: x + '%', top: y + '%' }}
@@ -224,14 +233,13 @@ function LinePlot({ plot }: { plot: Of<'折線圖'> }) {
       </div>
       <div className="atlas-spot" aria-live="polite">
         <b>
-          {chosen.year} 年　{formatValue(chosen.value)} {countries(unit)}
+          {describeYear(chosen.year)}　{formatValue(chosen.value)} {countries(unit)}
         </b>
         <span>
           {countries(
             previous
               ? '比 ' +
-                  previous.year +
-                  ' 年' +
+                  describeYear(previous.year) +
                   (chosen.value === previous.value
                     ? '持平'
                     : (chosen.value > previous.value ? '增加 ' : '減少 ') +

@@ -9,6 +9,7 @@ for (const name of ['南北韓', '兩韓']) flags.set(name, '🇰🇷🇰🇵')
 // Consume the whole expression first. E.g. 開發中國家 isn't a reference to 中國,
 // and 白俄羅斯 is a country in its own right, not a prefix followed by 俄羅斯.
 const skip = [
+  '新幾內亞島',
   '開發中國家',
   '發展中國家',
   '歐美國家',

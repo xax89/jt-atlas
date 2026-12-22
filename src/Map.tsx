@@ -18,6 +18,7 @@ type MapProps = {
   selected: string
   memory?: Record<string, string>
   indicator?: Record<string, number>
+  fitVisible?: boolean
   supplyRoles?: Record<string, string[]>
   blind?: boolean
   focus?: string
@@ -420,6 +421,7 @@ export default function AtlasMap({
   selected,
   memory,
   indicator,
+  fitVisible = false,
   supplyRoles,
   onPlace,
   onStory,
@@ -532,7 +534,7 @@ export default function AtlasMap({
   }, [names, places, endpoints, primary, selectedNames, memory, blind, focus, indicator, roles, pins])
 
   const cameras = useRef(blind ? new Map<string, ZoomTransform>() : mapViews)
-  const framePoints = blind
+  const framePoints = fitVisible ? [...names].sort() : blind
     ? focus
       ? [focus]
       : []
@@ -549,7 +551,7 @@ export default function AtlasMap({
   // A manual zoom on direct links should not hide newly revealed endpoints.
   const key = blind
     ? 'quiz:' + (focus || '')
-    : [w, h, center, selected, coordinates, indicator ? Object.keys(indicator).join() : ''].join(':')
+    : [w, h, center, selected, coordinates, indicator ? Object.keys(indicator).sort().join() : ''].join(':')
   const currentKey = useRef(key)
 
   useLayoutEffect(() => {
@@ -653,6 +655,7 @@ export default function AtlasMap({
   const pinColor = (name: string) => {
     if (memory) return grades[memory[name]]?.color ?? '#687672'
     if (blind) return name === focus ? green : name === center ? red : ink
+    if (indicator) return regions.get(places[name][2])?.fill ?? green
     if (roles) return pins.get(name)?.marker ?? '#687672'
     const link =
       activeLinks.find((l) => (l.from === name || l.to === name) && l.id === selected) ||

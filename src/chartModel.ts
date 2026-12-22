@@ -5,7 +5,7 @@ export type Bar = { label: string; value: number; shown: string; detail?: string
 export type Metric = { title: string; unit: string; bars: Bar[] }
 type ChartData =
   | { kind: '橫條圖'; metrics: Metric[]; context: string }
-  | { kind: '折線圖'; points: { year: number; value: number }[]; unit: string; step: number }
+  | { kind: '折線圖'; relativeYears?: boolean; points: { year: number; value: number }[]; unit: string; step: number }
   | {
       kind: '圓環圖'
       slices: { label: string; share: number; amount?: number }[]
@@ -159,7 +159,7 @@ export function isValidPlot(plot: ChartData): boolean {
         Math.abs(plot.slices.reduce((sum, d) => sum + d.share, 0) - 100) < 1e-6
       )
     case '橫條圖':
-      return plot.metrics.every((m) => m.bars.length && m.bars.every((b) => valid(b.value)))
+      return plot.metrics.every((m) => m.bars.length && m.bars.every((b) => Number.isFinite(b.value)))
     case '雙向長條圖':
       return plot.products.every((p) =>
         [p.sell, p.buy].every((x) => x.country && valid(x.share) && x.share <= 100),

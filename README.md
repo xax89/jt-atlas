@@ -4,20 +4,20 @@
 
 [開啟網站](https://xax89.github.io/jt-atlas/)
 
-## 十一書合讀
+## 十四書合讀
 
-JT Atlas 3.2 收錄 209 個地點、140 則事件和 586 篇跨領域知識，保留各書的版本、作者觀點與統計年份。同一事件有多個來源時，地圖和年表整合顯示，書庫仍可逐篇開啟。
+JT Atlas 3.3 收錄 219 個地點、140 則事件和 742 篇跨領域知識，保留各書的版本、作者觀點與統計年份。同一事件有多個來源時，地圖和年表整合顯示，書庫仍可逐篇開啟。
 
-在地圖或年表開啟「圖層與時間」，可複選十個主題。任一主題符合就會列入，再按所選書籍、年份和地點縮小範圍。西元前年份可輸入負數。下表以未合併的 726 篇計算，同一篇可列入多個主題。
+在地圖或年表開啟「圖層與時間」，可複選十個主題。任一主題符合就會列入，再按所選書籍、年份和地點縮小範圍。西元前年份可輸入負數。下表以未合併的 882 篇計算，同一篇可列入多個主題。
 
 | 原有主題 | 篇數 | 新主題 | 篇數 |
 |---|---:|---|---:|
-| [政治](https://xax89.github.io/jt-atlas/#layers=政治) | 302 | [🌋 自然地理](https://xax89.github.io/jt-atlas/#layers=自然地理) | 109 |
-| [經濟](https://xax89.github.io/jt-atlas/#layers=經濟) | 455 | [🏛️ 文明與制度](https://xax89.github.io/jt-atlas/#layers=文明與制度) | 292 |
-| [能源](https://xax89.github.io/jt-atlas/#layers=能源) | 87 | [🔬 科技演進](https://xax89.github.io/jt-atlas/#layers=科技演進) | 154 |
-| [人口](https://xax89.github.io/jt-atlas/#layers=人口) | 134 | [🎭 社會文化](https://xax89.github.io/jt-atlas/#layers=社會文化) | 249 |
-| [產業](https://xax89.github.io/jt-atlas/#layers=產業) | 282 | | |
-| [歷史](https://xax89.github.io/jt-atlas/#layers=歷史) | 435 | | |
+| [政治](https://xax89.github.io/jt-atlas/#layers=政治) | 346 | [🌋 自然地理](https://xax89.github.io/jt-atlas/#layers=自然地理) | 161 |
+| [經濟](https://xax89.github.io/jt-atlas/#layers=經濟) | 523 | [🏛️ 文明與制度](https://xax89.github.io/jt-atlas/#layers=文明與制度) | 352 |
+| [能源](https://xax89.github.io/jt-atlas/#layers=能源) | 103 | [🔬 科技演進](https://xax89.github.io/jt-atlas/#layers=科技演進) | 199 |
+| [人口](https://xax89.github.io/jt-atlas/#layers=人口) | 160 | [🎭 社會文化](https://xax89.github.io/jt-atlas/#layers=社會文化) | 288 |
+| [產業](https://xax89.github.io/jt-atlas/#layers=產業) | 315 | | |
+| [歷史](https://xax89.github.io/jt-atlas/#layers=歷史) | 498 | | |
 
 | 新增書目 | 知識篇數 | 圖表與解讀 | 試讀 |
 |---|---:|---:|---|
@@ -31,14 +31,23 @@ JT Atlas 3.2 收錄 209 個地點、140 則事件和 586 篇跨領域知識，�
 | 蔡增家《上一堂最好玩的日本學》，2017 年電子版 | 24 | 0 | [日本租屋的禮金](https://xax89.github.io/jt-atlas/#read=h-14) |
 | 蔡增家《上一堂最好玩的韓國學》，2017 年電子版 | 24 | 1 | [財閥與職涯選擇](https://xax89.github.io/jt-atlas/#read=i-09) |
 | 宮崎正勝《35個影響歷史的關鍵大事》，賴詩韻譯，2018 年繁中初版、2019 年三刷 | 70 | 32 | [沿著地圖讀歷史](https://xax89.github.io/jt-atlas/#read=j-00) |
+| Workman Publishing 編《自然科學大筆記》，Michael Geisen 審訂，2016 年英文版 | 57 | 108 | [板塊與氣候地圖](https://xax89.github.io/jt-atlas/#read=k-23) |
+| Ximena Vengoechea《世界史大筆記》，2016 年英文版 | 54 | 69 | [從馬雅文明到非洲獨立](https://xax89.github.io/jt-atlas/#read=l-12) |
+| 希爾帆．巴雅許、揚．唐貝侯、賽德利克．德利耶《經濟學．視覺資訊全解讀》，陳郁雯譯，2020 年繁中初版 | 45 | 90 | [GDP 總量與人均比較](https://xax89.github.io/jt-atlas/#read=m-03) |
+
+《自然科學大筆記》和《世界史大筆記》為站內簡稱。兩本英文書的完整原名可在「來源與版本」查看。三本書都能依書頁和 PDF 頁次回查。相關圖例會合併解讀，統計資料保留出版時使用的年份與口徑。
+
+- 自然科學涵蓋 11 個單元、49 章。第六單元（PDF 238–301 頁）另編成 13 篇，可從[地震與海嘯](https://xax89.github.io/jt-atlas/#read=k-23a)讀到[聖嬰與反聖嬰的海水剖面](https://xax89.github.io/jt-atlas/#read=k-27a)。
+- 世界史涵蓋 9 個單元、44 章。可從[南美洲獨立](https://xax89.github.io/jt-atlas/#read=l-27b)、[瓜分非洲](https://xax89.github.io/jt-atlas/#read=l-32)和[戰後非洲獨立](https://xax89.github.io/jt-atlas/#read=l-42a)查看相關地點。現代邊界只供定位。
+- 經濟學以 6 章、45 個問題串聯指標。可切換 2016 年八地的購買力平價 GDP 總量與人均值，看[通膨試算](https://xax89.github.io/jt-atlas/#read=m-10&figure=1)，或比較[歐洲 28 國的整體與青年失業率](https://xax89.github.io/jt-atlas/#read=m-25)。失業率圖未註明年份，圖旁另附統計口徑說明。
 
 《35個影響歷史的關鍵大事》按 412 頁 PDF 編排成卷首和九章，含 35 篇關鍵大事、26 篇延伸與 9 篇卷首導讀。卷首可切換八個地圖主題，點地名看角色，再從篇內選單跳到任一關鍵大事。現代地圖只供定位，連線表示文中關係或比較。[本書年表](https://xax89.github.io/jt-atlas/#timeline&books=j)只列有明確年代範圍的篇目。可比較[各地鐵路擴張](https://xax89.github.io/jt-atlas/#read=j-23&figure=0)，或閱讀[跨洋航行的年代校註](https://xax89.github.io/jt-atlas/#read=j-17)。
 
 《變化中的世界秩序》與日韓兩書包含 64 篇章節導讀與問答，《變化中的世界秩序》含兩篇附錄。章內「原書定位」另列 276 筆插圖位置，供對照電子書，未重製原圖。可從[日本禮金與南韓全租押金](https://xax89.github.io/jt-atlas/#cross=atlas-rent)或[荷蘭東印度公司的籌資與特許權](https://xax89.github.io/jt-atlas/#cross=atlas-voyage)開始跨書比較。
 
-- [跨書對讀](https://xax89.github.io/jt-atlas/#cross=)提供 58 個問題，每題附有可回查的來源和跨書卡。由[石油禁運](https://xax89.github.io/jt-atlas/#cross=embargo)延伸到[玫瑰產區與溫室成本](https://xax89.github.io/jt-atlas/#cross=roses)，可看到戰事、園藝、貿易和產業的時間差。
+- [跨書對讀](https://xax89.github.io/jt-atlas/#cross=)提供 70 個問題，每題附有可回查的來源和跨書卡。由[石油禁運](https://xax89.github.io/jt-atlas/#cross=embargo)延伸到[玫瑰產區與溫室成本](https://xax89.github.io/jt-atlas/#cross=roses)，可看到戰事、園藝、貿易和產業的時間差。
 - [商品供應鏈](https://xax89.github.io/jt-atlas/#supply=黃豆)收錄 48 個商品或類別。實際流向與並列比較分開表示，等寬線條不表示運量或航道。原料與成品依書中案例分開。
-- [跨書圖表集](https://xax89.github.io/jt-atlas/#figures=all)有 2,222 項，含 151 張互動圖、118 張比較表與 1,953 則文字解讀。《債務危機》含 1,705 個子圖判讀和一張跨案圖，94 個可比較數值保留正負號與零，另外兩段因起迄不清而留空。原書多圖合版會分開解讀，也有根據正文數字另繪的圖表。
+- [跨書圖表集](https://xax89.github.io/jt-atlas/#figures=all)有 2,489 項，含 199 張互動圖、185 張比較表與 2,105 則文字解讀。《債務危機》含 1,705 個子圖判讀和一張跨案圖，94 個可比較數值保留正負號與零，另外兩段因起迄不清而留空。原書多圖合版會分開解讀，也有根據正文數字另繪的圖表。
 - 原始電子書的重排頁數隨裝置而變，站上依章節、題號、段落或圖號定位。讀值有疑義時另附說明，未標值的曲線保留方向和趨勢。內容保留出版時的觀察，未用最新統計覆蓋。
 
 ## 首本書
