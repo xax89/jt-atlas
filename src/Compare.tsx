@@ -3,6 +3,7 @@ import { ArrowUpRight, Download, FilePlus2, X } from 'lucide-react'
 import editions from './editions.json'
 import { findStory, normalize, num, period, source, stories } from './model'
 import { countries } from './CountryText'
+import { bilingual } from './glossary'
 
 type Entry = {
   eventId: string
@@ -378,7 +379,7 @@ export default function Compare({ initial, openStory }: { initial: string; openS
               return (
                 <div key={book.id} className="ja-pair-text">
                   <small>只在 {i ? 'B' : 'A'} 的詞條清單中</small>
-                  {countries(terms.join('、') || '無')}
+                  {countries(terms.map(bilingual).join('、') || '無')}
                 </div>
               )
             })}

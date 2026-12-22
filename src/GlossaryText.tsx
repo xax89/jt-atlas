@@ -1,6 +1,6 @@
 import { createContext, Fragment, useContext } from 'react'
 import { countries } from './CountryText'
-import { canonicalTerm, glossParts, type GlossPart } from './glossary'
+import { canonicalTerm, glossParts, termNames, termSuffix, type GlossPart } from './glossary'
 import definitions from './definitions.json'
 import images from './glossaryMedia.json'
 import './GlossaryText.css'
@@ -225,6 +225,26 @@ export const isName = (term: string) => names.has(canonicalTerm(term)) || pictur
 export const hasDetails = (term: string) =>
   Object.hasOwn(definitions, term) || pictures.has(canonicalTerm(term))
 export const OpenGlossary = createContext<(term: string) => void>(() => {})
+export function GlossaryLabel({ term }: { term: string }) {
+  const suffix = termSuffix(term)
+  return (
+    <span className="gloss-label">
+      {countries(term)}{suffix && <span className="gloss-suffix">{suffix}</span>}
+    </span>
+  )
+}
+
+export function GlossaryAliases({ term }: { term: string }) {
+  const aliases = termNames(term).slice(1)
+  if (!aliases.length) return null
+  return (
+    <span className="gloss-aliases">
+      <span>別名</span>
+      <span>{aliases.map((name) => <GlossaryLabel key={name} term={name} />)}</span>
+    </span>
+  )
+}
+
 export function GlossaryText({
   text,
   parts,

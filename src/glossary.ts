@@ -2,7 +2,13 @@ import { protectedNameBreaks } from './countryParts'
 import labels from './originals.json'
 import { glossaryAliases } from './glossaryAliases'
 
-export const originals: Readonly<Record<string, string>> = labels
+// Keep source spellings intact, including the Dutch name used in the book.
+export const originals: Readonly<Record<string, string>> = {
+  ...labels,
+  荷蘭東印度公司: 'Dutch East India Company / ' + labels.荷蘭東印度公司,
+  WIC: labels.荷蘭西印度公司,
+  GMT: labels.格林威治標準時間,
+}
 const groups = new Map<string, readonly string[]>()
 for (const [key, aliases] of Object.entries(glossaryAliases)) {
   const names = [key, ...aliases]
@@ -13,10 +19,11 @@ export const termNames = (name: string): readonly string[] => groups.get(name) ?
 export const glossaryKeys = Object.keys(originals).filter((key) => canonicalTerm(key) === key)
 export const hasOriginal = (key: string) => Object.hasOwn(originals, key)
 export const originalOf = (key: string) => (hasOriginal(key) ? originals[key] : '')
-export function bilingual(key: string) {
+export function termSuffix(key: string) {
   const original = originalOf(key)
-  return original && original !== key ? key + '（' + original + '）' : key
+  return original && original !== key ? '（' + original + '）' : ''
 }
+export const bilingual = (key: string) => key + termSuffix(key)
 
 const fold = (text: string) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s/g, '').replaceAll('臺', '台')

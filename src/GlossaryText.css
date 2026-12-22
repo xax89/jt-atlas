@@ -19,11 +19,54 @@
   -webkit-user-select: none;
   user-select: none;
 }
-.gloss-heading {
-  margin: 0 0 1rem;
-  font-weight: 750;
-  color: #12613b;
+.gloss-label {
   overflow-wrap: anywhere;
+}
+.gloss-suffix {
+  font-size: .92em;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+.gloss-title {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.gloss-title h1 {
+  min-width: 0;
+  flex: 1;
+  text-wrap: pretty;
+}
+.gloss-title .gloss-suffix {
+  display: inline-block;
+  max-width: 100%;
+  font-family: system-ui, sans-serif;
+  font-size: .65em;
+  line-height: 1.4;
+}
+.gloss-aliases {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+  font-size: .9rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.gloss-aliases .gloss-label {
+  display: block;
+}
+.gloss-aliases .gloss-label + .gloss-label {
+  margin-top: 5px;
+}
+.gloss-aliases .gloss-suffix {
+  font-weight: 400;
+}
+.favorite .gloss-label {
+  text-align: left;
+}
+.graph-terms {
+  margin-top: 10px;
 }
 .gloss-source {
   display: block;

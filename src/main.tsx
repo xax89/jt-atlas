@@ -1,5 +1,7 @@
-import { GlossaryText, GlossaryPicture, OpenGlossary, hasDetails, isName } from './GlossaryText'
-import { bilingual, canonicalTerm, glossParts, mentionsTerm, originalOf, termNames } from './glossary'
+import {
+  GlossaryAliases, GlossaryLabel, GlossaryPicture, GlossaryText, OpenGlossary, hasDetails, isName,
+} from './GlossaryText'
+import { bilingual, canonicalTerm, glossParts, mentionsTerm, termNames } from './glossary'
 import { init, noFilter, readView, viewHash, type View } from './routes'
 import { useAtlasHistory } from './useAtlasHistory'
 import { useEffect, useLayoutEffect, useState, useRef, useMemo, useCallback, Fragment } from 'react'
@@ -1427,6 +1429,7 @@ function App() {
                 left: 50 + 38 * Math.sin((i * Math.PI * 2) / chosen.length) + '%',
                 top: 50 - 40 * Math.cos((i * Math.PI * 2) / chosen.length) + '%',
               }}
+              aria-label={item.type === '詞條' ? bilingual(item.name) : undefined}
               onClick={item.action}
             >
               <small>{item.type}</small>
@@ -1434,6 +1437,15 @@ function App() {
             </button>
           ))}
         </div>
+        {chosen.some((item) => item.type === '詞條') && (
+          <div className="row graph-terms" role="group" aria-label="圖中詞條">
+            {chosen.filter((item) => item.type === '詞條').map((item) => (
+              <button key={item.name} className="chip" onClick={item.action}>
+                <GlossaryLabel term={item.name} />
+              </button>
+            ))}
+          </div>
+        )}
         {items.length > 8 && (
           <button className="btn" onClick={() => setPageNo((pageNo + 1) % Math.ceil(items.length / 8))}>
             其他關聯 {pageNo + 1}/{Math.ceil(items.length / 8)}
@@ -1448,7 +1460,7 @@ function App() {
                 <small>
                   {countries(
                     unique([
-                      ...o.terms.map(canonicalTerm).filter((t) => terms.includes(t)),
+                      ...o.terms.map(canonicalTerm).filter((t) => terms.includes(t)).map(bilingual),
                       ...keys(s.places).filter((t) => o.places[t]),
                     ]).join('、') || '同一章節',
                   )}
@@ -1731,11 +1743,8 @@ function App() {
           <div className="index-grid">
             {findTerms(v.needle).map((k) => (
               <GlossaryEntry key={k} term={k} open={word}>
-                <b className={isName(k) ? 'violet' : 'term'}>{countries(k)}</b>
-                {originalOf(k) !== k && (
-                  <p className={isName(k) ? 'gloss-heading violet' : 'gloss-heading'}>{originalOf(k)}</p>
-                )}
-                {termNames(k).length > 1 && <small>別名　{countries(termNames(k).slice(1).join('、'))}</small>}
+                <b className={isName(k) ? 'violet' : 'term'}><GlossaryLabel term={k} /></b>
+                <GlossaryAliases term={k} />
                 {defs[k] && <p>{countries(defs[k])}</p>}
               </GlossaryEntry>
             ))}
@@ -1873,7 +1882,7 @@ function App() {
               return (
                 <div key={k} className="row favorite">
                   <button className="text-btn grow" onClick={() => openItem(k)}>
-                    {countries(label || '已移除的項目')}
+                    {type === 'term' ? <GlossaryLabel term={id} /> : countries(label || '已移除的項目')}
                   </button>
                   <input
                     aria-label="收藏標籤"
@@ -2136,21 +2145,18 @@ function App() {
               />
             ) : pop === 'term' ? (
               <>
-                <div className="row between">
-                  <h1 className={isName(keyword) ? 'violet' : 'term'}>{countries(keyword)}</h1>
+                <div className="gloss-title">
+                  <h1 className={isName(keyword) ? 'violet' : 'term'}><GlossaryLabel term={keyword} /></h1>
                   {star('term:' + (names.find((name) => saved('term:' + name)) ?? keyword))}
                 </div>
-                {originalOf(keyword) !== keyword && (
-                  <p className={isName(keyword) ? 'gloss-heading violet' : 'gloss-heading'}>{originalOf(keyword)}</p>
-                )}
-                {names.length > 1 && <p className="muted">別名　{countries(names.slice(1).join('、'))}</p>}
+                <GlossaryAliases term={keyword} />
                 {Object.hasOwn(defs, keyword) && <p className="gloss-definition">{countries(defs[keyword])}</p>}
                 {otherDefinitions.length > 0 && (
                   <details className="guide-detail">
                     <summary>別名的原有釋義</summary>
                     {otherDefinitions.map((text) => (
                       <p key={text}>
-                        <b>{names.filter((name) => defs[name] === text).join('、')}</b>　{countries(text)}
+                        <b>{names.filter((name) => defs[name] === text).map(bilingual).join('、')}</b>　{countries(text)}
                       </p>
                     ))}
                   </details>
