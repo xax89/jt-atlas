@@ -211,19 +211,29 @@ function service(manifest) {
       !/^assets\/[A-Za-z0-9_.-]+\.(js|css|woff2?|png|svg|webp)$/.test(path)
     )
       return
+    async function backup() {
+      try {
+        const saved = await get()
+        if (saved?.files.includes(path))
+          return await caches.match(url(path), { cacheName: bucket(saved) })
+      } catch {
+        // A blocked or unreadable public cache must not prevent online access.
+      }
+    }
+
+    // Only content-addressed URLs can safely be reused across releases.
+    if (path.startsWith('assets/') || path.startsWith('chapters/')) {
+      event.respondWith(backup().then((saved) => saved || fetch(req)))
+      return
+    }
+    // The document selects the JS and CSS release. Never let a downloaded
+    // edition or the browser's HTTP cache pin an online reader to an old site.
     event.respondWith(
-      (async () => {
-        try {
-          const saved = await get()
-          if (saved?.files.includes(path)) {
-            const response = await caches.match(url(path), { cacheName: bucket(saved) })
-            if (response) return response
-          }
-        } catch {
-          /* Network remains usable if local storage has been revoked. */
-        }
-        return fetch(req)
-      })(),
+      fetch(req, { cache: 'no-store' }).catch(async (error) => {
+        const saved = await backup()
+        if (saved) return saved
+        throw error
+      }),
     )
   })
 }

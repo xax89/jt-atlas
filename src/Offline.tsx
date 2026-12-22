@@ -40,7 +40,7 @@ let startup: Promise<ServiceWorkerRegistration> | undefined
 
 export async function readyWorker(service: Pick<ServiceWorkerContainer, 'controller' | 'register' | 'ready'>) {
   // ready never rejects, even when the browser has refused registration.
-  const attempt = service.register('./sw.js')
+  const attempt = service.register('./sw.js', { updateViaCache: 'none' })
   if (service.controller) {
     // The existing worker can still serve downloads when the update check fails offline.
     attempt.catch(() => {})
@@ -176,7 +176,7 @@ export default function Offline() {
         if (refreshed) setReload(true)
         report(
           refreshed
-            ? '已下載新版。請先儲存編輯內容，再重新載入。'
+            ? '已更新離線檔案。請先儲存編輯內容，再重新載入。'
             : command === 'save'
               ? '已加入離線清單，可在此裝置閱讀。'
               : pack?.complete
@@ -204,7 +204,7 @@ export default function Offline() {
   return (
     <section aria-label="離線閱讀" aria-busy={waiting} style={{ marginBlock: '1.5rem', lineHeight: 1.65 }}>
       <h3>離線閱讀</h3>
-      <p>下載整套、單本或章節，離線時仍可閱讀和查看出處。</p>
+      <p>連線時會自動載入新版網站。以下下載只供離線閱讀，依需要選擇書籍或章節。</p>
       <p className="muted">
         首筆下載包含共用地圖、2020
         年版、書目摘要與卡庫。其他書籍的詳細內容及圖表依勾選章節下載。移除最後一項會清除共用檔案，私人資料不受影響。
@@ -225,15 +225,15 @@ export default function Offline() {
               <b>
                 全套 {fmt(pack.size)} · 共用 {fmt(pack.baseSize || 0)}
               </b>{' '}
-              · 版本 {pack.version.slice(0, 8)}
+              · 可下載版本 {pack.version.slice(0, 8)}
               <div className="muted">
                 {saved
-                  ? '本機版本 ' +
+                  ? '離線副本 ' +
                     pack.savedVersion.slice(0, 8) +
                     ' · ' +
                     (pack.complete ? fmt(pack.savedSize) : '檔案不完整，請更新')
                   : '本機尚未下載'}
-                {changed && ' · 有新版本'}
+                {changed && ' · 離線檔案可更新'}
               </div>
             </div>
             {saved && (

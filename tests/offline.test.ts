@@ -31,8 +31,9 @@ test('瀏覽器拒絕註冊時不等待永遠未就緒的服務，網路或空�
 test('正常註冊與離線重開既有版本都能取得就緒的服務', async () => {
   const registration = {} as ServiceWorkerRegistration
   const ready = Promise.resolve(registration)
-  const register = async (script: string | URL) => {
+  const register = async (script: string | URL, options?: RegistrationOptions) => {
     assert.equal(script, './sw.js')
+    assert.equal(options?.updateViaCache, 'none')
     return registration
   }
   assert.equal(await readyWorker({ controller: null, register, ready }), registration)

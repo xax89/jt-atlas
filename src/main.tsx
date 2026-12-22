@@ -2243,8 +2243,10 @@ function App() {
 }
 import Compare from './Compare'
 import Offline, { registerOffline } from './Offline'
+import { watchSiteUpdates } from './siteUpdates'
 createRoot(document.getElementById('root')!).render(<App />)
 registerOffline()
+if (import.meta.env.PROD) watchSiteUpdates(window)
 function GlossaryEntry({
   term,
   open,
