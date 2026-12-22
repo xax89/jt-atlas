@@ -58,6 +58,13 @@
 .jt-geo-land {
   stroke-width: 0.7;
 }
+.jt-geo-supply .jt-geo-active {
+  fill-opacity: 0.68;
+}
+.jt-geo-supply .jt-geo-label {
+  stroke-opacity: 1;
+  stroke-width: 4px;
+}
 .jt-geo-active,
 .jt-geo-pin,
 .jt-geo-wire {

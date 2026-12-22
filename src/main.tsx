@@ -60,6 +60,7 @@ import './style.css'
 import './Home.css'
 import { countries } from './CountryText'
 import { mapLinks } from './mapLinks'
+import { stages, supplyChain, supplyLinks } from './supply'
 import { Afterword, PlateNote } from './Afterword'
 import { glossarySources, markedSentences, followUps, followUpFor } from './editorial'
 import { PlaceList } from './PlaceList'
@@ -172,13 +173,22 @@ function App() {
         : unique(reading.filter((r) => matchesSection(r, v.kind)).flatMap((r) => r.places)),
     [v.lo, v.hi, v.kind, v.memory, v.layers, v.product, v.books],
   )
+  // Text matches can remain in the reading index without adding unrelated
+  // places to a commodity map. Only the book's product-specific roles are drawn.
+  const supply = v.product && !metric && !v.memory && v.tab === 0
+    ? supplyChain(v.product, '', new Set(mapStories.map((s) => s.id)))
+    : undefined
   const visible =
     metric && !v.memory
       ? Object.keys(metric.values)
-      : unique(mapStories.flatMap((s) => keys(s.places)).concat(place ? [place] : story ? [] : bookPlaces))
-  const eventLinks = (metric ? [] : story ? [story] : place ? local : v.product ? combined : []).flatMap((s) =>
-    s.links.map(([from, to, type]) => ({ from, to, type, id: s.id })),
-  )
+      : supply
+        ? keys(supply.colors)
+        : unique(mapStories.flatMap((s) => keys(s.places)).concat(place ? [place] : story ? [] : bookPlaces))
+  const eventLinks = supply
+    ? supplyLinks(mapStories, supply.colors)
+    : (metric ? [] : story ? [story] : place ? local : v.product ? combined : []).flatMap((s) =>
+        s.links.map(([from, to, type]) => ({ from, to, type, id: s.id })),
+      )
   const [expandedLinks, showLinks] = useState(false)
   useEffect(() => showLinks(false), [place, v.id])
   const directLinks = mapLinks(eventLinks, place)
@@ -1182,6 +1192,7 @@ function App() {
           center={place}
           links={links}
           selected={v.id}
+          supplyRoles={supply?.colors}
           memory={memory}
           indicator={v.memory ? undefined : metric?.values}
           onPlace={(p) => openPlace(p)}
@@ -1199,18 +1210,28 @@ function App() {
             <small>斜紋為未列資料 · 回到圖表 ↗</small>
           </button>
         )}
-        <div className="map-legend" hidden={!!metric} style={metric ? { display: 'none' } : undefined}>
+        <div
+          className={'map-legend' + (supply ? ' supply-legend' : '')}
+          hidden={!!metric}
+          style={metric ? { display: 'none' } : undefined}
+        >
           {v.memory ? (
             grades.map((g, i) => (
               <span className={'g' + i} key={g}>
                 {['！', '△', '✓'][i]} {g}
               </span>
             ))
-          ) : story || place || v.product ? (
-            (v.product
-              ? ['供應', '比較']
-              : ['互動', '影響', '地點', '比較', ...(links.some((l) => l.type === '供應') ? ['供應'] : [])]
-            ).map((t) => (
+          ) : supply ? (
+            <>
+              {stages.map((stage) => (
+                <span key={stage.key}>
+                  <i style={{ background: stage.color }} />{stage.short}
+                </span>
+              ))}
+              {links.length > 0 && <span className="swatch k供應">供應</span>}
+            </>
+          ) : story || place ? (
+            ['互動', '影響', '地點', '比較', ...(links.some((l) => l.type === '供應') ? ['供應'] : [])].map((t) => (
               <span className={'swatch k' + t} key={t}>
                 {countries(t)}
               </span>
@@ -1346,7 +1367,9 @@ function App() {
               <p>
                 {v.memory
                   ? '有自評才會著色，閱讀進度另計。'
-                  : visible.length + ' 個地點 · ' + active.length + ' 篇　選地點或沿連線探索'}
+                  : supply
+                    ? '多色表示兼具多種角色。' + (links.length ? '箭頭只標書中記載的供應方向。' : '書中未列雙邊流向。')
+                    : visible.length + ' 個地點 · ' + active.length + ' 篇　選地點或沿連線探索'}
               </p>
               {!active.length ? (
                 <button className="btn primary start" onClick={() => go({}, true)}>
@@ -2010,7 +2033,10 @@ function App() {
                   <Supply
                     nav={nav}
                     product={v.commodity}
-                    select={(commodity) => setV((prev) => ({ ...prev, commodity, shelfKind: '' }))}
+                    select={(commodity) => {
+                      pane.current?.scrollTo(0, 0)
+                      setV((prev) => ({ ...prev, commodity, shelfKind: '', offset: 0 }))
+                    }}
                     onMap={() => go({ product: v.commodity }, true)}
                   />
                 ) : v.mode === 'graph' ? (

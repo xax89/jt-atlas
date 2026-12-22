@@ -4,13 +4,16 @@ import { useContext } from 'react'
 import { themesFor, themeLabel, themeInfo } from './themes'
 import { Afterword, PlateNote } from './Afterword'
 import { countries } from './CountryText'
-import { useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   ChevronRight,
+  ChevronDown,
+  ListFilter,
+  Wheat,
   BookOpen,
   BookOpenCheck,
   ChartNoAxesCombined,
@@ -49,7 +52,9 @@ import { BookFigure, CopyRef } from './BookFigure'
 import { findStory, normalize, unique, period } from './model'
 import type { Doc } from './model'
 import { pageIndex, reading } from './readingIndex'
+import { productGroups, sourceNote, supplyChain } from './supply'
 import './AtlasBooks.css'
+import './Supply.css'
 
 type ReaderState = {
   shelfQuery: string
@@ -777,83 +782,146 @@ export function Supply({
   onMap: () => void
 }) {
   const { shelfKind: role, shelfQuery: needle } = nav.state
-  const choose = (shelfKind: string) => nav.adjust({ shelfKind })
-  const search = (shelfQuery: string) => nav.adjust({ shelfQuery })
-  const options = products
-    .filter((p) => normalize(p).includes(normalize(needle)))
-    .sort((a, b) => a.localeCompare(b, 'zh-TW'))
-  const sources = items.filter((e) => goodsFor(e).includes(product))
-  const fields = sources.flatMap((e) =>
-    Object.entries(e.goods || {})
-      .filter(([k]) => goodsName(k) === product)
-      .flatMap(([, places]) => Object.entries(places).map(([p, r]) => ({ p, r, e }))),
-  )
-  const types: [string, RegExp][] = [
-    ['產地', /生產|種植|栽培|開採|礦藏|儲量|產區|資源/],
-    ['加工', /壓榨|加工|煉製|冶煉|製造|精煉|回收/],
-    ['出口', /出口|供應/],
-    ['轉運', /中轉|轉運|集散/],
-    ['進口', /進口|輸入/],
-    ['消費', /需求|消費|使用/],
-  ]
-  const match = (r: string) => !role || types.find(([t]) => t === role)?.[1].test(r)
-  const all = unique(fields.filter((x) => match(x.r)).map((x) => x.p))
+  const [expanded, setExpanded] = useState(false)
+  const category = productGroups.find((g) => g.names.includes(product))?.title
+  const options = productGroups
+    .map((g) => ({ ...g, names: g.names.filter((p) => normalize(p).includes(normalize(needle))) }))
+    .filter((g) => g.names.length)
+  const { summary, sources, filters, columns } = supplyChain(product, role)
+  const shown = columns.filter((c) => !role || c.countries.length)
   const trade = pageIndex.get(215)?.table?.rows.find((r) => goodsName(r[0]) === product)
+  const comparisons = unique(sources.flatMap((e) => connections(e.id)))
   return (
-    <>
-      <button className="text-btn" onClick={nav.back}>
-        <ArrowLeft size={16} />
-        返回
-      </button>
-      <div className="heading row between">
-        <h1>商品供應鏈</h1>
-        <button className="btn" onClick={() => nav.source('p215')}>
-          原料進出口圖 <ArrowUpRight size={16} />
+    <div className="supply-page">
+      <div className="row between supply-nav">
+        <button className="text-btn" onClick={nav.back}>
+          <ArrowLeft size={16} /> 返回
+        </button>
+        <button className="text-btn" onClick={() => nav.source('p215')}>
+          原料進出口圖 <ArrowUpRight size={15} />
         </button>
       </div>
-      <div className="volume-layout">
-        <aside className="volume-index supply-list">
-          <label className="sheet-query">
-            <Search size={16} />
-            <input
-              type="search"
-              aria-label="搜尋商品"
-              placeholder="找商品，例如大豆"
-              value={needle}
-              onChange={(e) => search(e.target.value)}
-            />
-          </label>
-          <div className="row">
-            {options.map((p) => (
-              <button
-                className="chip"
-                aria-pressed={p === product}
-                key={p}
-                onClick={() => {
-                  choose('')
-                  select(p)
-                }}
-              >
-                {countries(p)}
-              </button>
+      <div className="supply-layout">
+        <aside className="supply-list" aria-label="商品分類">
+          <button
+            className="supply-toggle"
+            aria-expanded={expanded}
+            aria-controls="supply-options"
+            onClick={() => setExpanded(!expanded)}
+          >
+            <span><ListFilter size={16} /> {expanded ? '收合商品' : '選擇商品'} · {products.length} 項</span>
+            <ChevronDown size={17} />
+          </button>
+          <div id="supply-options" data-open={expanded}>
+            <label className="sheet-query">
+              <Search size={16} />
+              <input
+                type="search"
+                aria-label="搜尋商品"
+                placeholder="找商品，例如大豆"
+                value={needle}
+                onChange={(e) => nav.adjust({ shelfQuery: e.target.value })}
+              />
+            </label>
+            {options.map(({ title, names }) => (
+              <section key={title}>
+                <h3>{title}</h3>
+                <div className="row">
+                  {names.map((p) => (
+                    <button
+                      className="chip"
+                      aria-pressed={p === product}
+                      key={p}
+                      onClick={() => {
+                        setExpanded(false)
+                        select(p)
+                      }}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+              </section>
             ))}
-            {!options.length && <p>查無商品，請換個名稱。</p>}
+            {!options.length && <p role="status">查無商品，請換個名稱。</p>}
           </div>
         </aside>
-        <article className="sheet-paper route-paper">
-          <div className="row between">
-            <h1>
-              {product}
-              {product === '黃豆' ? '（大豆）' : ''}
-            </h1>
-            <button className="btn primary" onClick={onMap}>
-              <MapPin size={17} />
-              在地圖檢視
-            </button>
-          </div>
-          <p>
-            同一地點可以兼具多種角色。點地名看相關事件，點右欄回書中查證。箭頭只標書中有記載的供應方向，線寬不代表數量。
-          </p>
+        <article className="supply-content">
+          <section className="supply-card" aria-labelledby="supply-title">
+            <header>
+              <div>
+                <div className="supply-kicker"><Wheat size={17} /> 商品供應鏈 · {category}</div>
+                <h1 id="supply-title">{product}{product === '黃豆' && <small>（大豆）</small>}</h1>
+              </div>
+              <button className="btn primary" onClick={onMap}>
+                <MapPin size={16} /> 在地圖檢視
+              </button>
+            </header>
+            <p className="supply-summary">{countries(summary)}</p>
+            <div className="row supply-filters" role="group" aria-label="篩選供應環節">
+              {['', ...filters].map((f) => (
+                <button
+                  className="chip"
+                  key={f}
+                  aria-pressed={role === f}
+                  onClick={() => nav.adjust({ shelfKind: role === f ? '' : f })}
+                >
+                  {f || '全部環節'}
+                </button>
+              ))}
+            </div>
+            <div className="supply-flow" data-filtered={!!role}>
+              {shown.map((column, index) => (
+                <Fragment key={column.key}>
+                  {index > 0 && <ArrowRight className="flow-next" aria-hidden="true" size={19} />}
+                  <section
+                    className={'flow-stage flow-' + column.key}
+                    aria-label={column.label}
+                    style={{ '--stage': column.color } as CSSProperties}
+                  >
+                    <h2>{column.label}<small>{column.countries.length}</small></h2>
+                    <div className="flow-countries">
+                      {column.countries.map(({ name, labels, sources: refs }) => (
+                        <button
+                          className="flow-country"
+                          key={name}
+                          title={name + ' · ' + labels.join('、') + ' · ' + labelFor(refs[0].id)}
+                          onClick={() => nav.source(refs[0].id)}
+                        >
+                          <span className="flow-name">
+                            {countries(name)}
+                            {refs.filter((s) => s !== sources[0]).map((s) => (
+                              <sup key={s.id}>[{sources.indexOf(s) + 1}]</sup>
+                            ))}
+                          </span>
+                          <small>{labels.join('、')}</small>
+                        </button>
+                      ))}
+                      {!column.countries.length && <small>書中未列此環節</small>}
+                    </div>
+                  </section>
+                </Fragment>
+              ))}
+            </div>
+            <small className="supply-note">
+              點國家讀書中原文。同一地點可有多種角色，地圖只標出書中記載的流向。
+            </small>
+            <footer className="supply-refs" aria-label="出處">
+              <strong>出處</strong>
+              <div>
+                {sources.map((e, i) => (
+                  <button key={e.id} onClick={() => nav.source(e.id)} title={e.ref}>
+                    {sources.length > 1 && <b>[{i + 1}]</b>}
+                    <span>
+                      {i > 0 && countries(sourceNote(e, product))}
+                      《{countries(shortName(e.id))}》{e.years.length ? displayDate(e) : e.ref}
+                    </span>
+                    <ArrowUpRight size={13} />
+                  </button>
+                ))}
+              </div>
+            </footer>
+          </section>
           {trade && (
             <button className="trade-pair" onClick={() => nav.source('p215')}>
               <span>
@@ -867,52 +935,26 @@ export function Supply({
               <small>《圖解簡明世界局勢》215 頁 · 統計年未列。兩側分母不同，無法據此推算雙邊交易。↗</small>
             </button>
           )}
-          <div className="row lens-row">
-            {['', ...types.filter(([, r]) => fields.some((f) => r.test(f.r))).map(([t]) => t)].map((t) => (
-              <button className="chip" key={t} aria-pressed={role === t} onClick={() => choose(t)}>
-                {t || '全部環節'}
-              </button>
-            ))}
-          </div>
-          {all.map((p) => (
-            <div key={p} className="supply-row">
-              <button className="text-btn" onClick={() => nav.place(p)}>
-                {countries(p)}
-                <ArrowUpRight size={14} />
-              </button>
-              <div>
-                {fields
-                  .filter((f) => f.p === p && match(f.r))
-                  .map(({ r, e }) => (
-                    <button key={e.id} onClick={() => nav.source(e.id)}>
-                      {countries(r)}
-                      <small>
-                        {shortName(e.id)} · {displayDate(e)}
-                      </small>
-                    </button>
-                  ))}
-              </div>
+          <section className="supply-reading" aria-label="延伸閱讀">
+            <h2>延伸閱讀</h2>
+            <div>
+              {sources.map((e) => (
+                <button key={e.id} onClick={() => nav.source(e.id)}>
+                  <small><BookOpen size={15} /> {countries(shortName(e.id))}</small>
+                  <span>{countries(e.title)}</span>
+                </button>
+              ))}
+              {comparisons.map((r) => (
+                <button className="flow-comparison" key={r.key} onClick={() => nav.cross(r.key)}>
+                  <small><Split size={15} /> 跨書對讀</small>
+                  <span>{countries(r.title)}</span>
+                </button>
+              ))}
             </div>
-          ))}
-          <h3>用途、交易與市場變化</h3>
-          {sources.map((e) => (
-            <button className="story-item" key={e.id} onClick={() => nav.source(e.id)}>
-              <span>
-                <b>{countries(e.title)}</b>
-                <small>{countries(e.summary)}</small>
-              </span>
-              <ChevronRight size={18} />
-            </button>
-          ))}
-          {unique(sources.flatMap((e) => connections(e.id))).map((r) => (
-            <button className="story-item" key={r.key} onClick={() => nav.cross(r.key)}>
-              <Split size={16} />
-              {countries(r.title)}
-            </button>
-          ))}
+          </section>
         </article>
       </div>
-    </>
+    </div>
   )
 }
 export function CombinedCharts({ nav, scope, controls }: { nav: Navigate; scope: Scope; controls: ReactNode }) {

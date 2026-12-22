@@ -114,8 +114,7 @@
 .multi-doors button:hover,
 .shelf-folds summary:hover,
 .pair-tile:hover,
-.volume-items button:hover,
-.supply-row button:hover {
+.volume-items button:hover {
   background: #efeedd;
 }
 .related-books {
@@ -144,7 +143,6 @@
 .sheet-ref small,
 .shelf-topic small,
 .volume-items small,
-.supply-row small,
 .pair-side > small {
   display: block;
   margin-top: 4px;
@@ -176,16 +174,14 @@
 .shelf-folds h3 {
   color: var(--spine);
 }
-.shelf-topic,
-.supply-row {
+.shelf-topic {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   border-top: 1px solid var(--line);
   padding: 12px 0;
 }
-.shelf-topic > button:first-child,
-.supply-row > div > button {
+.shelf-topic > button:first-child {
   display: block;
   text-align: left;
 }
@@ -422,26 +418,6 @@
 .figure-index .story-item span {
   min-width: 0;
 }
-.supply-list > .row {
-  max-height: calc(100dvh - 260px);
-  overflow: auto;
-}
-.supply-row {
-  grid-template-columns: minmax(5em, 26%) 1fr;
-  align-items: baseline;
-  gap: 15px;
-}
-.supply-row > button {
-  justify-content: flex-start;
-  text-align: left;
-}
-.supply-row > div > button {
-  width: 100%;
-  padding: 4px;
-}
-.supply-row > div > button + button {
-  margin-top: 6px;
-}
 .trade-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -580,9 +556,6 @@
   .volume-items.searching {
     display: block;
     max-height: 210px;
-  }
-  .supply-list > .row {
-    max-height: 144px;
   }
   .atlas-controls .lens-toggle span {
     display: block;

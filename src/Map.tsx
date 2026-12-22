@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { geoGraticule, geoNaturalEarth1, geoPath, select, zoom, zoomIdentity } from 'd3'
 import type { ZoomTransform, ZoomBehavior, D3ZoomEvent } from 'd3'
@@ -6,6 +6,7 @@ import { feature, merge } from 'topojson-client'
 import type { Topology, GeometryCollection } from 'topojson-specification'
 import { Maximize, Minus, Plus, RefreshCw } from 'lucide-react'
 import type { MapLink as Link } from './mapLinks'
+import { stages } from './supply'
 import './Map.css'
 
 type Place = [number, number, string, string]
@@ -17,6 +18,7 @@ type MapProps = {
   selected: string
   memory?: Record<string, string>
   indicator?: Record<string, number>
+  supplyRoles?: Record<string, string[]>
   blind?: boolean
   focus?: string
   onPlace: (name: string) => void
@@ -164,6 +166,25 @@ function activate(e: KeyboardEvent, fn: () => void) {
   }
 }
 
+// A country can occupy several stages. Use one set of hard colour stops
+// per combination, repeated across land and shown once across each pin.
+function supplyPaints(prefix: string, roles: MapProps['supplyRoles']) {
+  const combinations = new Map<string, string[]>()
+  const pins = new Map<string, { land: string; marker: string; description: string }>()
+  for (const [name, colors] of Object.entries(roles || {})) {
+    if (!colors.length) continue
+    const id = prefix + '-supply-' + colors.map((c) => c.slice(1)).join('-')
+    if (colors.length > 1) combinations.set(id, colors)
+    pins.set(name, {
+      land: colors.length > 1 ? 'url(#' + id + '-land)' : colors[0],
+      marker: colors.length > 1 ? 'url(#' + id + '-pin)' : colors[0],
+      description:
+        name + '，' + stages.filter((s) => colors.includes(s.color)).map((s) => s.short).join('、'),
+    })
+  }
+  return { pins, combinations }
+}
+
 const BaseMap = memo(function BaseMap({
   chart,
   regions,
@@ -228,6 +249,7 @@ function layoutPoints(
   keyNames: Set<string>,
   primary: string,
   blind: boolean,
+  supply: boolean,
 ) {
   const points: Point[] = []
   const { w, h, compact } = view
@@ -237,7 +259,7 @@ function layoutPoints(
     if (ox < -10 || ox > w + 10 || oy < -10 || oy > h + 10) continue
     const featured = name === primary
     const emphasis = keyNames.has(name) || featured
-    const gap = emphasis && !blind ? (compact ? 24 : 21) : compact ? 13 : 11
+    const gap = emphasis && !blind ? (supply ? 28 : compact ? 24 : 21) : compact ? 13 : 11
     let x = ox,
       y = oy
     const close = () =>
@@ -257,7 +279,14 @@ function layoutPoints(
   }
   return points
 }
-function layoutLabels(points: Point[], view: View, scale: number, blind: boolean, focus?: string) {
+function layoutLabels(
+  points: Point[],
+  view: View,
+  scale: number,
+  blind: boolean,
+  focus?: string,
+  supplyArrows?: Box[],
+) {
   const { w, h, compact, inset } = view
   const labels = new Map<string, Label>()
   const occupied: Box[] = points.map(({ x, y, featured }) => ({
@@ -266,6 +295,7 @@ function layoutLabels(points: Point[], view: View, scale: number, blind: boolean
     w: featured ? 32 : 18,
     h: featured ? 32 : 18,
   }))
+  if (supplyArrows) occupied.push(...supplyArrows)
   if (compact && !blind) occupied.push({ x: w / 2, y: 22, w, h: 54 })
   occupied.push(
     compact ? { x: w - 66, y: h - (w <= 340 ? 73 : 27), w: 132, h: 53 } : { x: w - 34, y: 91, w: 70, h: 145 },
@@ -275,7 +305,7 @@ function layoutLabels(points: Point[], view: View, scale: number, blind: boolean
   for (const p of points) {
     const { name, x, y, featured, emphasis } = p
     if (blind && focus !== name) continue
-    if (compact && points.length > 10 && scale < 1.55 && !featured && labels.size >= 7) continue
+    if (!supplyArrows && compact && points.length > 10 && scale < 1.55 && !featured && labels.size >= 7) continue
     if (!emphasis && scale < 1.55 && !main.has(name)) continue
     const badge = featured
     const size = badge ? (compact ? 15 : 19) : emphasis ? (compact ? 13 : 16) : compact ? 13 : 17
@@ -390,6 +420,7 @@ export default function AtlasMap({
   selected,
   memory,
   indicator,
+  supplyRoles,
   onPlace,
   onStory,
   blind = false,
@@ -442,6 +473,13 @@ export default function AtlasMap({
     () => new Set(activeLinks.filter((l) => l.id === selected).flatMap((l) => [l.from, l.to])),
     [activeLinks, selected],
   )
+  const prefix = useId()
+  const roles = blind || memory || indicator ? undefined : supplyRoles
+  const { pins, combinations } = useMemo(() => supplyPaints(prefix, roles), [prefix, roles])
+  const emphasized = useMemo(
+    () => (pins.size ? new Set([...endpoints, ...pins.keys()]) : endpoints),
+    [endpoints, pins],
+  )
   const primary = focus || center
   const names = useMemo(() => {
     const preferred = (n: string) =>
@@ -449,7 +487,7 @@ export default function AtlasMap({
         ? 1e5
         : selectedNames.has(n)
           ? 1e4
-          : endpoints.has(n)
+          : emphasized.has(n)
             ? 1000 + (highlights.includes(n) ? 99 - highlights.indexOf(n) : 0)
             : memory && grades[memory[n]]
               ? 100
@@ -459,7 +497,7 @@ export default function AtlasMap({
     return Array.from(new Set([...visible, ...endpoints, primary]))
       .filter((n) => n && places[n])
       .sort((a, b) => preferred(b) - preferred(a))
-  }, [visible, endpoints, primary, places, memory, selectedNames])
+  }, [visible, endpoints, primary, places, memory, selectedNames, emphasized])
   const regions = useMemo(() => {
     const result = new Map<string, { name: string; fill: string }>()
     const ext = indicator ? Object.values(indicator) : []
@@ -468,6 +506,10 @@ export default function AtlasMap({
     for (const name of names) {
       const id = places[name][2]
       if (!id || result.has(id) || shape(name) !== 'place') continue
+      if (roles) {
+        result.set(id, { name, fill: pins.get(name)?.land ?? '#eeeada' })
+        continue
+      }
       const fill = memory
         ? (grades[memory[name]]?.land ?? '#eeeada')
         : blind
@@ -487,7 +529,7 @@ export default function AtlasMap({
       })
     }
     return result
-  }, [names, places, endpoints, primary, selectedNames, memory, blind, focus, indicator])
+  }, [names, places, endpoints, primary, selectedNames, memory, blind, focus, indicator, roles, pins])
 
   const cameras = useRef(blind ? new Map<string, ZoomTransform>() : mapViews)
   const framePoints = blind
@@ -498,7 +540,9 @@ export default function AtlasMap({
       ? [...selectedNames]
       : center
         ? [...new Set([center, ...endpoints])]
-        : []
+        : roles
+          ? names.filter((n) => pins.has(n))
+          : []
   const coordinates = JSON.stringify(
     framePoints.filter((name) => places[name]).map((name) => places[name].slice(0, 2)),
   )
@@ -572,22 +616,24 @@ export default function AtlasMap({
     if (reduced()) node.call(z.transform, next)
     else node.transition().duration(220).call(z.transform, next)
   }
-  const points = layoutPoints(names, places, view, t, endpoints, primary, blind)
+  const points = layoutPoints(names, places, view, t, emphasized, primary, blind, !!roles)
+  const wires = buildLinks(activeLinks, points, view, places, t).sort(
+    (a, b) => Number(a.id === selected) - Number(b.id === selected),
+  )
   const labels = layoutLabels(
-    endpoints.size ? points.filter((p) => p.emphasis) : points,
+    emphasized.size ? points.filter((p) => p.emphasis) : points,
     view,
     t.k,
     blind,
     focus,
+    roles ? wires.map((l) => ({ x: l.mx, y: l.my, w: 16, h: 16 })) : undefined,
   )
-  const wires = buildLinks(activeLinks, points, view, places, t).sort(
-    (a, b) => Number(a.id === selected) - Number(b.id === selected),
-  )
-  const tooltipPin = points.find((p) => p.name === hover && !labels.has(p.name))
+  const tooltipPin = points.find((p) => p.name === hover && (pins.has(p.name) || !labels.has(p.name)))
+  const describePlace = (name: string) => pins.get(name)?.description ?? name
   const tooltipLine = wires.find((l) => l.key === overLine)
   const heading =
     tooltipPin && !blind
-      ? tooltipPin.name
+      ? describePlace(tooltipPin.name)
       : tooltipLine
         ? [
             tooltipLine.from,
@@ -607,13 +653,17 @@ export default function AtlasMap({
   const pinColor = (name: string) => {
     if (memory) return grades[memory[name]]?.color ?? '#687672'
     if (blind) return name === focus ? green : name === center ? red : ink
+    if (roles) return pins.get(name)?.marker ?? '#687672'
     const link =
       activeLinks.find((l) => (l.from === name || l.to === name) && l.id === selected) ||
       activeLinks.find((l) => l.from === name || l.to === name)
     return link ? (styles[link.type]?.color ?? red) : green
   }
   return (
-    <div className={'jt-geo' + (compact ? ' jt-geo-narrow' : '')} ref={container}>
+    <div
+      className={'jt-geo' + (compact ? ' jt-geo-narrow' : '') + (roles ? ' jt-geo-supply' : '')}
+      ref={container}
+    >
       <svg
         className="jt-geo-svg"
         ref={svg}
@@ -648,6 +698,30 @@ export default function AtlasMap({
       >
         {chart && w > 0 && (
           <>
+            {combinations.size > 0 && (
+              <defs>
+                {Array.from(combinations, ([id, colors]) => (
+                  <Fragment key={id}>
+                    <linearGradient id={id + '-pin'}>
+                      {colors.map((color, i) => (
+                        <Fragment key={color}>
+                          <stop offset={i / colors.length} stopColor={color} />
+                          <stop offset={(i + 1) / colors.length} stopColor={color} />
+                        </Fragment>
+                      ))}
+                    </linearGradient>
+                    <linearGradient
+                      id={id + '-land'}
+                      href={'#' + id + '-pin'}
+                      gradientUnits="userSpaceOnUse"
+                      gradientTransform="rotate(35)"
+                      spreadMethod="repeat"
+                      x2={(4 * colors.length) / (view.scale * t.k)}
+                    />
+                  </Fragment>
+                ))}
+              </defs>
+            )}
             <g transform={t.toString() + ' translate(' + view.x + ',' + view.y + ') scale(' + view.scale + ')'}>
               <BaseMap hatched={!!indicator} chart={chart} regions={regions} onPlace={onPlace} />
             </g>
@@ -745,8 +819,11 @@ export default function AtlasMap({
               const label = labels.get(name)
               const grade = memory && grades[memory[name]]
               const color = pinColor(name)
-              const radius = grade ? 8.6 : emphasis || blind || hover === name ? 6.1 : compact ? 4.2 : 4.8
+              const isSupplyPin = pins.has(name)
+              const radius =
+                grade || isSupplyPin ? 8.6 : emphasis || blind || hover === name ? 6.1 : compact ? 4.2 : 4.8
               const isDim =
+                !isSupplyPin &&
                 !blind &&
                 ((selectedNames.size > 0 && !selectedNames.has(name)) ||
                   (endpoints.size > 0 && !endpoints.has(name))) &&
@@ -760,7 +837,9 @@ export default function AtlasMap({
                   tabIndex={0}
                   opacity={isDim ? 0.53 : 1}
                   aria-label={
-                    blind && !focus ? '地圖標記 ' + (i + 1) : name + (grade ? '，' + memory![name] : '')
+                    blind && !focus
+                      ? '地圖標記 ' + (i + 1)
+                      : describePlace(name) + (grade ? '，' + memory![name] : '')
                   }
                   onClick={() => onPlace(name)}
                   onKeyDown={(e) => activate(e, () => onPlace(name))}
@@ -774,7 +853,7 @@ export default function AtlasMap({
                     <circle r={compact ? 12 : 15} fill="none" stroke={memory ? color : red} strokeWidth="1.4" />
                   )}
                   {hover === name && <circle r={11} fill="none" stroke={ink} strokeWidth={1.65} />}
-                  {featured && !memory ? (
+                  {featured && !memory && !isSupplyPin ? (
                     <>
                       <circle r={compact ? 8 : 10} stroke={paper} strokeWidth={2.5} fill={red} />
                       <circle r="2.8" fill={paper} />
