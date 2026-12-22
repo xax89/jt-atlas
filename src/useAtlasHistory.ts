@@ -56,8 +56,17 @@ export function useAtlasHistory(
     const views = cache.current
     views.set(key, view)
     if (views.size > 80) views.delete(views.keys().next().value!)
+    // The timeline's keyed <main> can be detached before layout cleanup.
+    // Track its last position while it still has a rendered scroll area.
+    const timeline = view.tab === 2 ? pane.current : null
+    let offset = timeline?.scrollTop ?? view.offset
+    const track = () => {
+      if (timeline?.isConnected) offset = timeline.scrollTop
+    }
+    timeline?.addEventListener('scroll', track, { passive: true })
     const remember = () => {
-      if (views.has(key)) views.set(key, { ...view, offset: pane.current?.scrollTop ?? view.offset })
+      track()
+      if (views.has(key)) views.set(key, { ...view, offset: timeline ? offset : pane.current?.scrollTop ?? view.offset })
     }
     const navigate = () => {
       if (signingIn()) return
@@ -77,6 +86,7 @@ export function useAtlasHistory(
     window.addEventListener('popstate', navigate)
     window.addEventListener('hashchange', navigate)
     return () => {
+      timeline?.removeEventListener('scroll', track)
       window.removeEventListener('popstate', navigate)
       window.removeEventListener('hashchange', navigate)
       remember()

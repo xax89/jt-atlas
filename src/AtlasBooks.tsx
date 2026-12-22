@@ -1,5 +1,5 @@
 import { GlossaryText, OpenGlossary, hasDetails, isName } from './GlossaryText'
-import { bilingual, matchesGloss } from './glossary'
+import { bilingual, canonicalTerm, matchesGloss } from './glossary'
 import { useContext } from 'react'
 import { themesFor, themeLabel, themeInfo } from './themes'
 import { Afterword, PlateNote } from './Afterword'
@@ -32,7 +32,6 @@ import {
   entries,
   volumes,
   displayDate,
-  items,
   edition,
   shortName,
   chapterOf,
@@ -47,7 +46,8 @@ import type { Scope, ReadingBody } from './shelf'
 import { connections } from './connections'
 import { findPairs, pairRegions, worldPairs } from './worldDiscovery'
 import type { Pairing } from './connections'
-import { labelKind, matchesObservation, legacyPeriod } from './figureModel'
+import { indexedFigures } from './search'
+import { matchesObservation, legacyPeriod } from './figureModel'
 import { BookFigure, CopyRef } from './BookFigure'
 import { findStory, normalize, unique, period } from './model'
 import type { Doc } from './model'
@@ -80,13 +80,6 @@ export type Navigate = {
   write: (id: string) => void
 }
 const nameOf = (id: string) => findStory(id)?.title || pageIndex.get(+id.slice(1))?.title || ''
-export const figureMatch = (
-  f: { title: string; ref: string; period?: string; kind?: string; unit?: string },
-  q: string,
-) =>
-  normalize(
-    [f.ref, f.title, f.period, f.unit, labelKind(f), f.kind === 'pie' ? '圓餅圖' : ''].join(' '),
-  ).includes(normalize(q))
 export function useBody(id: string) {
   const [value, setValue] = useState<{ id: string; data?: ReadingBody; failed?: boolean }>({ id: '' })
   const [attempt, retry] = useState(0)
@@ -275,7 +268,7 @@ function ReadingTerms({ terms }: { terms: string[] }) {
   const open = useContext(OpenGlossary)
   return (
     <div className="row smallspace">
-      {terms.map((term) =>
+      {unique(terms.map(canonicalTerm)).map((term) =>
         !hasDetails(term) ? (
           <span className={isName(term) ? 'term violet' : 'term'} key={term}>
             {countries(bilingual(term))}
@@ -973,17 +966,15 @@ export function CombinedCharts({ nav, scope, controls }: { nav: Navigate; scope:
       period: legacyPeriod(r.page, r.table!.rows),
       text: r.text,
     }))
-  const expanded = items.flatMap((e) =>
-    e.figures.map((f, idx) => ({
-      id: e.id,
-      idx,
-      title: f.title,
-      ref: f.ref,
-      kind: labelKind(f),
-      period: f.observations || f.period || '',
-      text: e.title + ' ' + e.ref + ' ' + Object.keys(e.places).join(' ') + ' ' + e.terms.join(' '),
-    })),
-  )
+  const expanded = indexedFigures.map(({ entry, figure, index, title, citation, kind }) => ({
+    id: entry.id,
+    idx: index,
+    title,
+    ref: citation,
+    kind,
+    period: figure.observations || figure.period || '',
+    text: entry.title + ' ' + entry.ref + ' ' + Object.keys(entry.places).join(' ') + ' ' + entry.terms.join(' '),
+  }))
   const options = [...w, ...expanded]
   const results = options.filter((f) => {
     if (scope.books.length && !scope.books.includes(bookOf(f.id))) return false
@@ -1076,10 +1067,7 @@ export function CombinedCharts({ nav, scope, controls }: { nav: Navigate; scope:
                 {shortName(f.id)}　·　{f.kind}　{countries(f.period)}
               </small>
               <b>{countries(f.title)}</b>
-              {/^e-0[89]-/.test(f.id) && (
-                <small>案例 · {countries(entries.get(f.id)?.title.split(' · ')[0])}</small>
-              )}
-              <small>{countries(f.ref)}</small>
+              {f.ref && <small>{countries(f.ref)}</small>}
             </span>
             <ArrowUpRight size={17} />
           </button>

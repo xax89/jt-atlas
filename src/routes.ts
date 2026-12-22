@@ -4,6 +4,7 @@ import { clearPages, pageIndex, findPages, reading } from './readingIndex'
 import { scopeState, scopeParams } from './MapFilters'
 import { metricFor } from './indicators'
 import { pairRegions } from './worldDiscovery'
+import type { TimelineWindow } from './timeline'
 
 export const noFilter = { kind: '全部', ...blankScope }
 export const init = {
@@ -22,6 +23,7 @@ export const init = {
   crossRegion: '',
   commodity: '',
   offset: 0,
+  timelineWindow: undefined as TimelineWindow | undefined,
   shelfQuery: '',
   shelfKind: '',
   differences: false,

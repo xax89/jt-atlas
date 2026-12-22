@@ -17,15 +17,46 @@ const title = (part: string) =>
   part === '全部'
     ? '全部書籍'
     : titles[part] || volumes.flatMap((b) => b.packs).find((p) => p.key === part)?.chapter || part + '篇'
-const enabled =
-  import.meta.env.PROD &&
-  typeof navigator !== 'undefined' &&
-  'serviceWorker' in navigator &&
-  typeof window !== 'undefined' &&
-  window.isSecureContext
+const unsupported = '此瀏覽器不支援離線閱讀'
+function availability() {
+  try {
+    if (
+      typeof window === 'undefined' ||
+      !window.isSecureContext ||
+      typeof window.caches?.open !== 'function' ||
+      typeof MessageChannel !== 'function' ||
+      typeof navigator.serviceWorker?.register !== 'function' ||
+      !('ready' in navigator.serviceWorker)
+    )
+      return unsupported
+  } catch {
+    // Some privacy settings expose the property but deny access to it.
+    return unsupported
+  }
+  return import.meta.env?.PROD ? '' : '請在正式建置的網站使用離線下載。'
+}
+const unavailable = availability()
+let startup: Promise<ServiceWorkerRegistration> | undefined
+
+export async function readyWorker(service: Pick<ServiceWorkerContainer, 'controller' | 'register' | 'ready'>) {
+  // ready never rejects, even when the browser has refused registration.
+  const attempt = service.register('./sw.js')
+  if (service.controller) {
+    // The existing worker can still serve downloads when the update check fails offline.
+    attempt.catch(() => {})
+  } else await attempt
+  return service.ready
+}
+
+export function registerOffline() {
+  if (unavailable) return
+  startup = readyWorker(navigator.serviceWorker)
+  // The library may open long after registration has failed. Keep the rejection for connect().
+  startup.catch(() => console.info('此瀏覽器無法啟用離線閱讀。'))
+}
 
 async function connect(update: boolean) {
-  const registration = await navigator.serviceWorker.ready
+  const registration = await (startup ?? readyWorker(navigator.serviceWorker))
   if (registration.scope !== new URL('./', window.location.href).href) throw Error('scope')
   if (update && navigator.onLine) await registration.update()
   const next = registration.installing || registration.waiting
@@ -78,7 +109,9 @@ function send(command: Command, section = ''): Promise<Pack> {
   })
 }
 
-function explanation(err: unknown) {
+export function explanation(err: unknown) {
+  if (['SecurityError', 'NotAllowedError', 'NotSupportedError'].includes((err as Error)?.name))
+    return unsupported
   switch ((err as Error)?.message) {
     case 'quota':
       return '裝置空間不足。請先備份私人資料，再釋放儲存空間後重試。'
@@ -95,14 +128,14 @@ function explanation(err: unknown) {
 
 export default function Offline() {
   const [pack, setPack] = useState<Pack>()
-  const [waiting, setWaiting] = useState(enabled)
+  const [waiting, setWaiting] = useState(!unavailable)
   const [confirm, setConfirm] = useState('')
-  const [message, report] = useState('')
+  const [message, report] = useState(unavailable)
   const [reload, setReload] = useState(false)
   const saved = !!pack?.sections.length
   const changed = saved && pack?.version !== pack?.savedVersion
   useEffect(() => {
-    if (!enabled) return
+    if (unavailable) return
     let live = true
     send('status')
       .then((info) => {
@@ -158,6 +191,16 @@ export default function Offline() {
     }
   }
 
+  if (unavailable || message === unsupported) {
+    return (
+      <section aria-label="離線閱讀" aria-busy={false} style={{ marginBlock: '1.5rem', lineHeight: 1.65 }}>
+        <h3>離線閱讀</h3>
+        <p role="status" className="muted">
+          {message}
+        </p>
+      </section>
+    )
+  }
   return (
     <section aria-label="離線閱讀" aria-busy={waiting} style={{ marginBlock: '1.5rem', lineHeight: 1.65 }}>
       <h3>離線閱讀</h3>
@@ -166,13 +209,6 @@ export default function Offline() {
         首筆下載包含共用地圖、2020
         年版、書目摘要與卡庫。其他書籍的詳細內容及圖表依勾選章節下載。移除最後一項會清除共用檔案，私人資料不受影響。
       </p>
-      {!enabled && (
-        <p className="muted">
-          {import.meta.env.PROD
-            ? '請用支援離線儲存的瀏覽器，從 HTTPS 網址開啟。'
-            : '請在正式建置的網站使用離線下載。'}
-        </p>
-      )}
       {pack && (
         <>
           <div
@@ -346,8 +382,15 @@ export default function Offline() {
       <div role="status" aria-live="polite" style={{ marginBlock: 12 }}>
         {waiting ? '正在處理離線檔案…' : message}
       </div>
-      {enabled && !pack && !waiting && (
-        <button type="button" className="btn" onClick={() => act('status')}>
+      {!pack && !waiting && (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            registerOffline()
+            act('status')
+          }}
+        >
           重新檢查
         </button>
       )}

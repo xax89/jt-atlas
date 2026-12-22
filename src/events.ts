@@ -1,6 +1,7 @@
 import type { Story } from './model'
 import { connections } from './connections'
 import { bookOf, entries } from './shelf'
+import { formatYear } from './chronology'
 
 // An episode is narrower than its chapter. Preserve other dated milestones and
 // distinguish a chapter about long-term oil markets from the embargo itself.
@@ -46,9 +47,26 @@ export function combineEvents(input: Story[]) {
   }
   return [...joined.values()]
 }
+// Two separate observations are different from a period spanning both years.
+// Only the timeline label changes. Keep the source dates and other views intact.
+const comparisons = new Set([
+  'f-06-3', // Hammurabi's code and the Declaration of Independence
+  'd-oil', // the two oil shocks
+  'd-panama', // the canal opening and its expansion
+  'g-08', // Westphalia and the Congress of Vienna
+  'g-09', // the Dutch East India Company and the Bank of Amsterdam
+])
+function timelineDate(id: string, date: string) {
+  const entry = entries.get(id)
+  if (!entry || entry.years.length !== 2 || entry.years[0] === entry.years[1]) return date
+  const observed = entry.figures.some((f) => f.period === entry.years.join('、') + ' 年')
+  if (!observed && !comparisons.has(id)) return date
+  return entry.years.map((year) => formatYear(year).replace('西元前', '西元前 ')).join('／')
+}
+
 export function timelineRows(input: Story[], lo: number, hi: number) {
   const inRange = (year: number) => year >= (lo || -Infinity) && year <= (hi || Infinity)
-  const result: { s: Story; t: string; desc: string; p: number; paired: boolean }[] = []
+  const result: { s: Story; t: string; year: number; desc: string; p: number; paired: boolean }[] = []
   for (const s of input) {
     const event = episodes[s.id]
     const target = Object.values(episodes).find(([id]) => id === s.id)
@@ -60,16 +78,17 @@ export function timelineRows(input: Story[], lo: number, hi: number) {
         (event && inRange(event[1])) ||
         (target && (year === target[1] || (inRange(target[1]) && entries.get(s.id)?.years.includes(target[1]))))
       )
-      const t = event && paired ? String(event[1]) : date
+      const t = event && paired ? String(event[1]) : timelineDate(s.id, date)
       const prior = paired && result.find((r) => r.t === t && r.s.id === s.id)
       if (prior) {
         prior.desc += desc
         continue
       }
-      result.push({ s, t, desc: paired || !event ? desc : '背景時段 · ' + entries.get(s.id)!.title, p, paired })
+      result.push({
+        s, t, year: event && paired ? event[1] : year,
+        desc: paired || !event ? desc : '背景時段 · ' + entries.get(s.id)!.title, p, paired,
+      })
     }
   }
-  const order = (row: (typeof result)[number]) =>
-    row.paired ? parseInt(row.t, 10) : (entries.get(row.s.id)?.years[0] ?? parseInt(row.t, 10))
-  return result.sort((a, b) => order(a) - order(b) || a.t.localeCompare(b.t))
+  return result.sort((a, b) => a.year - b.year || a.t.localeCompare(b.t))
 }

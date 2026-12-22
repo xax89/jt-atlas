@@ -1,6 +1,6 @@
 import { createContext, Fragment, useContext } from 'react'
 import { countries } from './CountryText'
-import { glossParts, type GlossPart } from './glossary'
+import { canonicalTerm, glossParts, type GlossPart } from './glossary'
 import definitions from './definitions.json'
 import images from './glossaryMedia.json'
 import './GlossaryText.css'
@@ -13,34 +13,9 @@ type Picture = {
   licenseUrl: string
   file: string
 }
-const pictures = new Map<string, Picture>(Object.entries(images))
-const aliases: Record<string, string> = {
-  凱恩斯: '凱因斯',
-  '巴夏爾・阿薩德': '阿薩德',
-  安倍: '安倍晉三',
-  達賴: '達賴喇嘛',
-  艾爾段: '艾爾多安',
-  默克爾: '梅克爾',
-  '葛瑞塔．桑柏格': '桑柏格',
-  蘇丹總統巴席爾: '巴席爾',
-  阿塞德: '阿薩德',
-  蘋果: '蘋果公司',
-  亞投行: '亞洲基礎設施投資銀行',
-  OPEC: '石油輸出國組織',
-  石油輸出國家組織: '石油輸出國組織',
-  WTO: '世界貿易組織',
-  WHO: '世界衛生組織',
-  亞太經合會: 'APEC',
-  歐洲聯盟: '歐盟',
-  美聯準會: '聯準會',
-  美國聯準會: '聯準會',
-  日本銀行: '日本央行',
-  日銀: '日本央行',
-  歐洲中央銀行: '歐洲央行',
-  國際貨幣基金組織: '國際貨幣基金',
-  人權理事會: '聯合國人權理事會',
-  美國太空總署: '太空總署',
-}
+const pictures = new Map<string, Picture>(
+  Object.entries(images).map(([name, picture]) => [canonicalTerm(name), picture]),
+)
 const names = new Set([
   '宮崎正勝',
   '哈拉瑞',
@@ -245,10 +220,10 @@ const names = new Set([
   'John Law',
   'Daniel Kahneman',
   'LINE Bank',
-])
-export const isName = (term: string) => names.has(term) || pictures.has(aliases[term] || term)
+].map(canonicalTerm))
+export const isName = (term: string) => names.has(canonicalTerm(term)) || pictures.has(canonicalTerm(term))
 export const hasDetails = (term: string) =>
-  Object.hasOwn(definitions, term) || pictures.has(aliases[term] || term)
+  Object.hasOwn(definitions, term) || pictures.has(canonicalTerm(term))
 export const OpenGlossary = createContext<(term: string) => void>(() => {})
 export function GlossaryText({
   text,
@@ -276,7 +251,7 @@ export function GlossaryText({
 }
 
 export function GlossaryPicture({ term }: { term: string }) {
-  const p = pictures.get(aliases[term] || term)
+  const p = pictures.get(canonicalTerm(term))
   if (!p) return null
   return (
     <figure className={'gloss-picture ' + p.kind}>

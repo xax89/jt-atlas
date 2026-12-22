@@ -1,0 +1,57 @@
+.timeline-eras {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 5px;
+  padding-block: 8px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.timeline-eras button {
+  min-height: 38px;
+  min-width: 72px;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 5px;
+  color: var(--green);
+}
+.timeline-eras button:not(:disabled):hover {
+  background: #e3e9dd;
+}
+.timeline-eras button[aria-current='location'],
+.timeline-eras button[aria-current='location']:hover {
+  background: var(--green);
+  color: #fffcf3;
+}
+.timeline-more {
+  min-height: 46px;
+  width: 100%;
+  color: var(--green);
+  font-weight: 600;
+}
+.timeline-more:hover {
+  text-decoration: underline;
+}
+.timeline-eras ~ .timeline-more,
+.timeline-eras ~ div > .chron {
+  scroll-margin-top: 58px;
+}
+@media (max-width: 660px) {
+  .timeline-eras {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .timeline-eras button {
+    min-width: 0;
+    padding: 5px;
+    font-size: 14px;
+  }
+  .timeline-eras ~ .timeline-more,
+  .timeline-eras ~ div > .chron {
+    scroll-margin-top: 98px;
+  }
+}

@@ -1,8 +1,16 @@
 import { protectedNameBreaks } from './countryParts'
 import labels from './originals.json'
+import { glossaryAliases } from './glossaryAliases'
 
 export const originals: Readonly<Record<string, string>> = labels
-export const glossaryKeys = Object.keys(originals)
+const groups = new Map<string, readonly string[]>()
+for (const [key, aliases] of Object.entries(glossaryAliases)) {
+  const names = [key, ...aliases]
+  for (const name of names) groups.set(name, names)
+}
+export const canonicalTerm = (name: string) => groups.get(name)?.[0] ?? name
+export const termNames = (name: string): readonly string[] => groups.get(name) ?? [name]
+export const glossaryKeys = Object.keys(originals).filter((key) => canonicalTerm(key) === key)
 export const hasOriginal = (key: string) => Object.hasOwn(originals, key)
 export const originalOf = (key: string) => (hasOriginal(key) ? originals[key] : '')
 export function bilingual(key: string) {
@@ -12,12 +20,16 @@ export function bilingual(key: string) {
 
 const fold = (text: string) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s/g, '').replaceAll('臺', '台')
-const aliases = new Map(glossaryKeys.map((key) => [key, fold(key + ' ' + originals[key])]))
-export const matchesGloss = (key: string, query: string) => aliases.get(key)?.includes(fold(query)) || false
+const searchLabels = new Map(
+  glossaryKeys.map((key) => [key, termNames(key).map((name) => fold(name + ' ' + originalOf(name))).join('\n')]),
+)
+export const matchesGloss = (key: string, query: string) =>
+  searchLabels.get(canonicalTerm(key))?.includes(fold(query)) ?? false
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // Prefer a whole term and keep acronym matches out of longer Latin words.
-const terms = [...glossaryKeys]
+// Keep matching the exact spelling in prose even when the index presents a single entry.
+const terms = Object.keys(originals)
   .sort((a, b) => b.length - a.length)
   .map((key) => {
     const before = /^[A-Za-z0-9]/.test(key) ? '(?<![A-Za-z0-9_])' : ''
@@ -81,4 +93,10 @@ export function glossParts(text: string, seen = new Set<string>()): GlossPart[] 
   }
   if (end < text.length) result.push({ text: text.slice(end) })
   return result
+}
+
+// Reuse the text matcher's word boundaries for backlinks (OPEC is not OPEC+).
+export function mentionsTerm(text: string | undefined, key: string) {
+  if (!text || !termNames(key).some((name) => text.includes(name))) return false
+  return glossParts(text).some((part) => part.term && canonicalTerm(part.term) === canonicalTerm(key))
 }

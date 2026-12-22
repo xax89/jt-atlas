@@ -1,4 +1,4 @@
-import { originalOf } from './glossary'
+import { originalOf, termNames } from './glossary'
 import { additional, entries, labelFor, shortName, displayDate, goodsName } from './shelf'
 import { crossCards } from './connections'
 import { recall, reasoning, comparisons, chapterReview, milestones } from './cardPrompts'
@@ -53,8 +53,8 @@ export const searchStory = (s: Story, q: string) =>
       s.detail,
       s.n,
       topics[s.n - 1],
-      s.terms.join(' '),
-      s.terms.map(originalOf).join(' '),
+      s.terms.flatMap(termNames).join(' '),
+      s.terms.flatMap(termNames).map(originalOf).join(' '),
       s.time.flat().join(' '),
       keys(s.places)
         .map((n) => n + ' ' + (locations[n]?.[3] || ''))
