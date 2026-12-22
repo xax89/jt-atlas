@@ -418,7 +418,7 @@ mark {
   height: 23px;
 }
 .atlas-board.split {
-  grid-template-columns: minmax(0, 1fr) clamp(390px, 33.5vw, 550px);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   grid-template-rows: 1fr;
 }
 .split .map-legend {
@@ -426,6 +426,36 @@ mark {
   padding: 6px 12px;
   border-radius: 4px;
   background: #faf6ebeb;
+}
+@media (min-width: 821px) {
+  .split .atlas-controls {
+    max-width: calc(100% - 2.45vw - 84px);
+  }
+  .split .lens-toggle {
+    min-width: 0;
+  }
+  /* On narrow maps the zoom controls move to the bottom right. */
+  .split .jt-geo-narrow ~ .atlas-controls {
+    max-width: calc(100% - 5vw);
+  }
+  .split .jt-geo-narrow ~ :is(.map-legend, .metric-key) {
+    left: 12px;
+    max-width: min(365px, 100% - 136px);
+    bottom: 10px;
+  }
+  .split .jt-geo-narrow ~ .metric-key {
+    padding: 6px 8px;
+  }
+  .split .jt-geo-narrow ~ .map-legend {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .split .jt-geo-narrow ~ .map-legend span {
+    gap: 4px;
+    white-space: nowrap;
+  }
 }
 .split .map-credit {
   display: none;
@@ -920,9 +950,6 @@ button.term:hover {
   }
 }
 @media (max-width: 950px) {
-  .atlas-board.split {
-    grid-template-columns: 1fr 365px;
-  }
   .mast {
     height: 65px;
   }
@@ -1024,7 +1051,7 @@ button.term:hover {
   }
   .atlas-board.split {
     grid-template-columns: 100%;
-    grid-template-rows: minmax(0, 42fr) minmax(0, 58fr);
+    grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
   }
   .atlas-board.split.tall {
     grid-template-rows: minmax(0, 16fr) minmax(0, 84fr);
